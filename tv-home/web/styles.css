@@ -230,3 +230,21 @@
 .style-midnight .c-wn .ic { color: #7b808b; }
 .style-midnight .c-big .dt { font-size: 0.125em; margin-top: 1.2em; }
 .style-midnight .c-big .tm i { opacity: 0.28; }
+
+/* ---------- the household's clock face and Big size (Home settings, Look, Clock) ---------- */
+.c-big.cf-bold .tm { font-weight: 800; letter-spacing: -0.045em; }
+.c-big.cf-thin .tm { font-weight: 200; letter-spacing: -0.03em; }
+.c-big.cf-glass .tm span, .c-big.cf-liquid .tm span { color: transparent; -webkit-text-stroke: 0.012em rgba(255, 255, 255, 0.7);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0.3)); -webkit-background-clip: text; background-clip: text; }
+.c-big.cf-liquid .tm span { background: linear-gradient(165deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.16)); }
+.has-accent .c-big.cf-glass .tm span, .has-accent .c-big.cf-liquid .tm span { -webkit-text-stroke-color: rgba(var(--ac-rgb), 0.85); }
+.c-big.big .dt { font-size: 2rem; margin-top: 0.9rem; }
+.c-big.big .tm { line-height: 0.88; }
+/* Big with no font chosen: the Night look's own digits */
+.c-big.nf .tm { font-family: "Antonio", "Arial Narrow", sans-serif; font-weight: 300; letter-spacing: -0.02em; line-height: 0.95; }
+.c-big.big.nf .tm i { opacity: 0.8; }
+.st-font-cormorant .c-big.nf .tm, .st-font-cormorant .c-big.big .tm { font-size: 1em; }
+/* the household's font (Home settings, Look, Font) wins over the style's own */
+html.has-font .sw { --sw-font: var(--hf); --sw-disp: var(--hf); --sw-lbl: var(--hf); --sw-dw: var(--hdw, 300); --sw-bw: 600; --sw-ls: -0.02em; }
+html.has-font .c-word .lbl { font-style: normal; text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.36em; font-weight: 600; }
+html.has-font .c-word .a, html.has-font .c-word .b { font-style: normal; }

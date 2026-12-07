@@ -151,6 +151,7 @@
     f.addEventListener("load", function () { try { f.focus(); f.contentWindow.focus(); } catch (e) {} });
     document.body.appendChild(f);
     layer = f;
+    document.documentElement.classList.add("tw-hold");   // the look's widgets step aside while Home settings is up
     layerUp = false;
     clearTimeout(layerWait);
     layerWait = setTimeout(function () {
@@ -166,6 +167,7 @@
     layer = null;
     clearTimeout(layerWait);
     if (f.parentNode) f.parentNode.removeChild(f);
+    document.documentElement.classList.remove("tw-hold");
     try { window.focus(); } catch (e) {}
     // a change (the apps, the language) shows in the theme the next time it draws
     if (changed) location.reload();
@@ -195,4 +197,53 @@
       }
     };
   }
+  // Widgets over the look (docs/STYLES.md, "Widgets over a film look"): when Home settings chose some for
+  // this look (ST.look_widgets[<look id>]), load the Styles' widget files and theme-widgets.js after the
+  // page has drawn. Nothing is added otherwise, and a file that is missing never stops the theme.
+  function wantedWidgets() {
+    var keys = /[?&]mock\b/.test(location.search) ? ["mock:tvhome.settings", "tvhome.settings"] : ["tvhome.settings"];
+    var id = (location.pathname.match(/^\/([^\/]+)\//) || [])[1] || "";
+    for (var i = 0; i < keys.length && id; i++) {
+      var raw = null;
+      try { if (OS && typeof OS.kept === "function") raw = OS.kept(keys[i]); } catch (e) {}
+      if (!raw) try { raw = localStorage.getItem(keys[i]); } catch (e) {}
+      var rec = null;
+      try { rec = raw ? JSON.parse(raw) : null; } catch (e) {}
+      if (rec && rec.s && typeof rec.s === "object" && !Array.isArray(rec.s)) {
+        var list = rec.s.look_widgets && rec.s.look_widgets[id];
+        return Array.isArray(list) && list.length ? { look: id, settings: rec.s, list: list } : null;
+      }
+    }
+    return null;
+  }
+  function loadWidgets() {
+    var w = wantedWidgets();
+    if (!w) return;
+    window.TWBoot = { look: w.look, settings: w.settings };
+    var files = ["styles.css", "theme-widgets.css", "i18n.js", "config.js", "style-widgets.js"];
+    if (w.list.indexOf("sports") >= 0) files.push("sports.css", "sports.js");
+    files.push("theme-widgets.js");
+    (function next() {
+      var f = files.shift();
+      if (!f) return;
+      if (/\.css$/.test(f)) {
+        var l = document.createElement("link");
+        l.rel = "stylesheet"; l.href = "/tv/" + f;
+        document.head.appendChild(l);
+        next();
+        return;
+      }
+      var s = document.createElement("script");
+      s.src = "/tv/" + f;
+      s.async = false;
+      s.onload = s.onerror = next;   // scripts run one after another; a missing one is skipped
+      document.head.appendChild(s);
+    })();
+  }
+  (function () {
+    var done = false;
+    function go() { if (done) return; done = true; try { loadWidgets(); } catch (e) { note("widgets", "failed (" + e + ")"); } }
+    if (document.readyState === "complete") setTimeout(go, 0);
+    else { window.addEventListener("load", function () { setTimeout(go, 0); }); setTimeout(go, 8000); }
+  })();
 })();

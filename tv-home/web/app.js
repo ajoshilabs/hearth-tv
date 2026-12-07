@@ -233,8 +233,9 @@
     SOUND_STYLE = ["system", "soft", "off"].indexOf(ST.nav_sound || HOME.nav_sound) >= 0 ? (ST.nav_sound || HOME.nav_sound) : "system";
     document.documentElement.classList.toggle("glass-icons", GLASS_ICONS);
     GLASS_AMT = glassAmount();
-    CLOCK_LIQUID = (ST.clock_style || HOME.clock_style) === "liquid";
-    glassClasses();
+    FONT = pickOf(FONTS, ST.font)[0]; ACCENT = pickOf(ACCENTS, ST.accent)[0]; BG_COL = pickOf(BG_COLS, ST.bg_colour)[0];
+    CLOCK_FACE = faceSetting();
+    applyLook();
     // a link set in Home settings wins over home.video_url; one from config.json alone means on
     VIDEO_URL = typeof ST.video_url === "string" ? ST.video_url : typeof HOME.video_url === "string" ? HOME.video_url : "";
     VIDEO_ON = !!VIDEO_URL && (typeof ST.video === "boolean" ? ST.video : true);
@@ -293,7 +294,7 @@
     if (!S || !S.init) return;
     S.init({ mock: MOCK, night: function () { return NIGHT; }, clock24: function () { return CLOCK24; },
       t: t, time: timeText, day: clockDay, weather: styleWeather, calendar: styleCalendar, photo: stylePhoto,
-      lighter: function () { return LIGHTER; }, hidden: styleHidden,
+      lighter: function () { return LIGHTER; }, hidden: styleHidden, accent: styleAccent, clockCfg: styleClockCfg,
       motd: function () { return lastMotd && lastMotd.text ? { text: lastMotd.text, from: motdFrom(lastMotd) } : null; },
       music: function () { return NP_ON && music ? { title: music.title || "", artist: music.artist || music.album || "", cover: music.art || "", playing: music.state === "playing" } : null; },
       person: function () { var p = PEOPLE[whoIndex()]; return p && !NOBODY ? { id: p.id, name: p.name } : null; } });
@@ -667,9 +668,38 @@
     drawClocks(el, s, glassShown);
   }
 
+  // The other faces (Bold, Thin, Flip, Analogue) are drawn as plain markup in the same box; app.css styles them.
+  function flipHtml(hm) {
+    var h = '<span class="flip">';
+    for (var i = 0; i < hm.length; i++) {
+      var ch = hm.charAt(i);
+      h += ch === ":" ? '<span class="fgap"></span>' : '<b class="fcard"><u>' + ch + "</u><s>" + ch + "</s></b>";
+    }
+    return h + "</span>";
+  }
+  function analogueHtml() {
+    var d = new Date(), m = d.getMinutes(), h = (d.getHours() % 12) + m / 60, i, svg = '<svg class="ana" viewBox="0 0 200 200"><circle class="af" cx="100" cy="100" r="97"/>';
+    for (i = 0; i < 12; i++) {
+      var a = i * Math.PI / 6, q = i % 3 === 0, r1 = q ? 76 : 83;
+      svg += '<line class="at' + (q ? " q" : "") + '" x1="' + (100 + Math.sin(a) * r1).toFixed(1) + '" y1="' + (100 - Math.cos(a) * r1).toFixed(1) +
+        '" x2="' + (100 + Math.sin(a) * 91).toFixed(1) + '" y2="' + (100 - Math.cos(a) * 91).toFixed(1) + '"/>';
+    }
+    var hand = function (deg, len, cls) {
+      var r = deg * Math.PI / 180;
+      return '<line class="' + cls + '" x1="100" y1="100" x2="' + (100 + Math.sin(r) * len).toFixed(1) + '" y2="' + (100 - Math.cos(r) * len).toFixed(1) + '"/>';
+    };
+    return svg + hand(h * 30, 50, "ah") + hand(m * 6, 76, "am") + '<circle class="ap" cx="100" cy="100" r="6"/></svg>';
+  }
   function drawClocks(el, s, hm) {
     if (!hm) return;
     var cs = el.querySelectorAll(".gclock");
+    if (document.documentElement.classList.contains("cf-alt")) {
+      for (var j = 0; j < cs.length; j++) {
+        cs[j].style.clipPath = "";
+        cs[j].innerHTML = CLOCK_FACE === "flip" ? flipHtml(hm) : CLOCK_FACE === "analogue" ? analogueHtml() : '<span class="solid">' + hm + "</span>";
+      }
+      return;
+    }
     for (var k = 0; k < cs.length; k++) {
       var c = cs[k];
       c.innerHTML = '<span class="edge">' + hm + '</span><span class="fill">' + hm + '</span><span class="sheen">' + hm + '</span><span class="rim">' + hm + "</span>";
@@ -844,7 +874,7 @@
 
   // the settings screen covers the scenes, so they wait (one less thing for a small TV stick to draw)
   function nextScene() {
-    if (zone !== "settings") {
+    if (zone !== "settings" && !BG_COL) {   // a solid colour has one scene's clock and holds still
       if (SUN_SYNC) applySunSync();
       else showScene(nextFrom(scene));
     }
@@ -2147,8 +2177,7 @@
   // Saved on this TV (page storage and the launcher's own store, TVOS.keep) and, with a bridge,
   // also on the computer (/api/settings), so the phone and the TV agree.
   var ST_KEY = "tvhome.settings";
-  var SECS = [["language", "globe"], ["location", "pin"], ["weather", "cloud"], ["look", "look"],
-    ["apps", "apps"], ["people", "person"], ["quick", "bolt"], ["messages", "note"], ["calendar", "note"], ["art", "art"], ["about", "info"]];
+  var SECS = [["look", "look"], ["background", "picture"], ["home", "apps"], ["weather", "cloud"], ["msgcal", "note"], ["art", "art"], ["system", "gear"]];
   var SET = { col: "secs", sec: 0, ri: 0, keyFocus: null, sub: null, lift: null, confirm: null, dirty: false, typing: null,
     msg: "", geo: { q: "", list: null, busy: false, err: false } };
   var REPO_URL = "github.com/ajoshilabs/hearth-tv";
@@ -2243,20 +2272,15 @@
   function info(key, label, value, sub) { return { kind: "info", key: key, label: label, value: value, sub: sub }; }
 
   function sectionRows(id) {
-    if (id === "updates") return updateRows();
-    if (id === "language") return languageRows();
-    if (id === "location") return locationRows();
-    if (id === "weather") return weatherRows();
     if (id === "look") return lookRows();
+    if (id === "background") return backgroundRows();
     if (id === "themes") return themeRows();
-    if (id === "apps") return appsRows();
-    if (id === "people") return peopleRows();
-    if (id === "quick") return quickRows();
-    if (id === "messages") return messagesRows();
-    if (id === "calendar") return calendarRows();
+    if (id === "home") return homeRows();
+    if (id === "weather") return weatherSectionRows();
+    if (id === "msgcal") return msgCalRows();
     if (id === "sports") return sportsRows();
     if (id === "art") return artSectionRows();
-    return aboutRows();
+    return systemRows();
   }
 
   // Sports rows come from sports.js, built with these helpers (h):
@@ -2711,8 +2735,129 @@
     SET.msg = r.ok ? t("ts_freed", { size: tsSize(r.freed) }) : tsErr("busy");
     if (r.ok && lookSetting() === id) { ST.look = "night"; keep("tvhome.look", "night"); saveSettings(); }
   }
+  // ---- Font, accent colour, background colour and the Night clock's face (Home settings, Look) ----
+  var FONTS = [["", "font_style", ""], ["inter", "font_inter", '"Inter", system-ui, sans-serif', 500],
+    ["antonio", "font_antonio", '"Antonio", "Arial Narrow", sans-serif', 300], ["jost", "font_jost", '"Jost", sans-serif', 500],
+    ["nunito", "font_nunito", '"Nunito", sans-serif', 500], ["cormorant", "font_cormorant", '"Cormorant Garamond", serif', 600]];
+  var ACCENTS = [["", "accent_style", ""], ["gold", "accent_gold", "#ffd27a"], ["amber", "accent_amber", "#ffb347"], ["coral", "accent_coral", "#ff8a75"],
+    ["rose", "accent_rose", "#ff8fb3"], ["violet", "accent_violet", "#b79bff"], ["sky", "accent_sky", "#7cc4ff"], ["teal", "accent_teal", "#5fd8cf"],
+    ["mint", "accent_mint", "#8ee6a8"], ["white", "accent_white", "#ffffff"]];
+  var BG_COLS = [["", "bg_off", ""], ["midnight", "bg_midnight", "#14213d"], ["charcoal", "bg_charcoal", "#26272b"], ["green", "bg_green", "#12302a"],
+    ["plum", "bg_plum", "#34203d"], ["sand", "bg_sand", "#6b5c46"], ["slate", "bg_slate", "#3b4655"], ["black", "bg_black", "#000000"]];
+  // Big (a Style's clock at the Night look's size): Antonio 400 px is the Night clock; other fonts are narrower in height
+  // for the same width, so they get the size that fills the same room (measured: "10:42" about 860 px wide)
+  var BIG_PX = { inter: 326, jost: 325, nunito: 326, cormorant: 460, antonio: 400 };
+  var FACES = ["glass", "liquid", "bold", "thin", "flip", "analogue"];
+  var FONT = "", ACCENT = "", BG_COL = "", CLOCK_FACE = "glass";
+  function pickOf(list, id) { for (var i = 0; i < list.length; i++) if (list[i][0] === id) return list[i]; return list[0]; }
+  function hexRgb(h) { var n = parseInt(String(h).slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function mixHex(h, to, k) { var a = hexRgb(h), o = []; for (var i = 0; i < 3; i++) o.push(Math.round(a[i] + (to - a[i]) * k)); return "rgb(" + o.join(",") + ")"; }
+  function faceSetting() {
+    if (FACES.indexOf(ST.clock_face) >= 0) return ST.clock_face;
+    return (ST.clock_style || HOME.clock_style) === "liquid" ? "liquid" : "glass";
+  }
+  // What a Style's clock should do: a face of its own choosing (ST.style_clock) and Big (ST.clock_big)
+  function styleClockCfg() { var face = FACES.indexOf(ST.style_clock) >= 0 ? ST.style_clock : "";
+    var ant = FONT === "antonio" || (!FONT && (face === "" || face === "glass" || face === "liquid"));   // Night's own digits
+    return { face: face, big: ST.clock_big === true, px: ant ? 400 : BIG_PX[FONT || "inter"], night: ant && !FONT }; }
+  function styleAccent() { return pickOf(ACCENTS, ACCENT)[2] || ""; }
+  // Put the chosen font, accent colour, background colour and clock face on the page (classes and
+  // variables on <html>, app.css does the rest). Seen straight away.
+  function applyLook() {
+    var r = document.documentElement, f = pickOf(FONTS, FONT), a = pickOf(ACCENTS, ACCENT), b = pickOf(BG_COLS, BG_COL), i;
+    r.classList.toggle("has-font", !!f[2]);
+    if (f[2]) { r.style.setProperty("--hf", f[2]); r.style.setProperty("--hfw", f[3]); r.style.setProperty("--hdw", f[0] === "cormorant" ? 400 : 300); }
+    else { r.style.removeProperty("--hf"); r.style.removeProperty("--hfw"); r.style.removeProperty("--hdw"); }
+    r.classList.toggle("has-accent", !!a[2]);
+    if (a[2]) { r.style.setProperty("--ac", a[2]); r.style.setProperty("--ac-rgb", hexRgb(a[2]).join(",")); }
+    else { r.style.removeProperty("--ac"); r.style.removeProperty("--ac-rgb"); }
+    r.classList.toggle("bg-col", NIGHT && !!b[2]);
+    if (b[2]) { r.style.setProperty("--bgc-a", mixHex(b[2], 255, 0.1)); r.style.setProperty("--bgc-b", b[2]); }
+    for (i = 0; i < FACES.length; i++) r.classList.toggle("cf-" + FACES[i], CLOCK_FACE === FACES[i]);
+    r.classList.toggle("cf-alt", ["bold", "thin", "flip", "analogue"].indexOf(CLOCK_FACE) >= 0);
+    CLOCK_LIQUID = CLOCK_FACE === "liquid";
+    glassClasses();
+  }
+  function relook() {
+    applyLook(); glassShown = "";
+    if (NIGHT) clock();
+    var fam = pickOf(FONTS, FONT)[2];
+    if (fam && document.fonts && document.fonts.load) document.fonts.load("500 20px " + fam.split(",")[0]).then(function () { glassShown = ""; if (NIGHT) clock(); });
+    if (window.HearthStyles && styleOn()) window.HearthStyles.apply(window.HearthStyles.active());
+  }
+  function stepList(list, cur, d) { var i = 0; for (var k = 0; k < list.length; k++) if (list[k][0] === cur) i = k; return list[(i + d + list.length) % list.length][0]; }
+  // a row of round colour swatches: left and right move, OK steps on (like How clear)
+  function swatchRow(key, label, sub, list, cur, set) {
+    var p = pickOf(list, cur);
+    return { kind: "swatch", key: key, label: label, sub: sub, value: t(p[1]), swatches: list.map(function (x) { return { colour: x[2], on: x[0] === p[0] }; }),
+      adjust: function (dx) { set(stepList(list, cur, dx)); }, act: function () { set(stepList(list, cur, 1)); } };
+  }
+  function faceRow() {
+    var st = styleOn(), cur = st ? (FACES.indexOf(ST.style_clock) >= 0 ? ST.style_clock : "style") : CLOCK_FACE;
+    var list = (st ? ["style"] : []).concat(FACES);
+    return { kind: "cycle", key: "clock-face", label: t("clock_face"), sub: t("clock_face_sub"), value: t("face_" + cur), act: function () {
+      var nx = list[(list.indexOf(cur) + 1) % list.length];
+      if (st) ST.style_clock = nx;
+      else { CLOCK_FACE = nx; ST.clock_face = nx; ST.clock_style = nx === "liquid" ? "liquid" : "frosted"; }
+      saveSettings(); relook();
+    } };
+  }
+  function sizeRow() {
+    var S = window.HearthStyles, id = S.active(), hid = S.bigHides ? S.bigHides(id, styleClockCfg().face) : [], big = ST.clock_big === true;
+    var nm = (S.list().filter(function (p) { return p.id === id; })[0] || {}).name || id;
+    var names = hid.map(function (x) { var k = "tile_" + x.replace(/-/g, "_"), w = t(k); return w === k ? x : w; });
+    return { kind: "cycle", key: "clock-size", label: t("clock_size"), sub: names.length ? t("size_hides", { name: nm, list: names.join(", ") }) : t("size_hides_none", { name: nm }),
+      value: big ? t("size_big") : t("size_style"), act: function () { ST.clock_big = !big; saveSettings(); relook(); } };
+  }
+
+  // ---- widgets on the film looks (Home settings, Look): what the film home draws over its picture ----
+  var LW_TYPES = ["clock", "weather", "calendar", "message", "sports", "nowplaying"];
+  var LW_POS = ["auto", "tr", "tl", "br", "bl"];
+  function lwOf(id) { var a = ST.look_widgets && ST.look_widgets[id]; return Array.isArray(a) ? a.filter(function (x) { return LW_TYPES.indexOf(x) >= 0; }) : []; }
+  function lwPos(id) { var p = ST.look_widgets_pos && ST.look_widgets_pos[id]; return LW_POS.indexOf(p) >= 0 ? p : "auto"; }
+  function lwRows(id, pre) {
+    var rows = [];
+    LW_TYPES.forEach(function (ty) {
+      rows.push({ kind: "check", key: pre + ty, label: t("lw_" + ty), checked: lwOf(id).indexOf(ty) >= 0, act: function () {
+        var all = ST.look_widgets && typeof ST.look_widgets === "object" ? ST.look_widgets : {}, on = lwOf(id), i = on.indexOf(ty);
+        if (i >= 0) on.splice(i, 1); else on.push(ty);
+        all[id] = LW_TYPES.filter(function (x) { return on.indexOf(x) >= 0; });
+        ST.look_widgets = all; saveSettings();
+      } });
+    });
+    var pos = lwPos(id);
+    rows.push({ kind: "cycle", key: pre + "where", label: t("lw_where"), sub: t("lw_where_sub"), value: t("lw_pos_" + pos), act: function () {
+      var all = ST.look_widgets_pos && typeof ST.look_widgets_pos === "object" ? ST.look_widgets_pos : {};
+      all[id] = LW_POS[(LW_POS.indexOf(pos) + 1) % LW_POS.length];
+      ST.look_widgets_pos = all; saveSettings();
+    } });
+    return rows;
+  }
+  function lwName(x) { return lookWord("look_" + x.id, x.name); }
+  function openLookWidgets(x) {
+    SET.sub = { back: "lwn:" + x.id, crumb: t("sec_look"), title: function () { return t("lw_head_on", { name: lwName(x) }); },
+      rows: function () { return lwRows(x.id, "lw:"); } };
+    SET.keyFocus = "lw:clock";
+  }
+  function lwSection(rows) {
+    var films = filmLooks();
+    if (!films.length) return;
+    var cur = lookSetting(), now = films.filter(function (x) { return x.id === cur; })[0];
+    if (now) {
+      rows.push(head(t("lw_head_on", { name: lwName(now) })));
+      lwRows(now.id, "lwc:").forEach(function (r) { rows.push(r); });
+    }
+    rows.push(head(t("lw_head")));
+    films.forEach(function (x) {
+      var n = lwOf(x.id).length;
+      rows.push({ kind: "nav", key: "lwn:" + x.id, label: lwName(x), value: n ? t("lw_n_on", { n: n }) : t("lw_none"), act: function () { openLookWidgets(x); } });
+    });
+    rows.push(info("lw-note", t("lw_note")));
+  }
+
+  // Look: the look, Style, font and colour, clock, glass, motion and sound
   function lookRows() {
-    var looks = lookList(), st = sceneState(), rows = [];
+    var looks = lookList(), rows = [];
     var look = looks.some(function (x) { return x.id === lookSetting(); }) ? lookSetting() : "night";
     rows.push(head(t("look_head")));
     looks.forEach(function (x) {
@@ -2739,6 +2884,77 @@
         });
       }
     }
+    // font and accent colour
+    rows.push(head(t("fc_head")));
+    rows.push({ kind: "cycle", key: "font", label: t("font"), sub: t("font_sub"), value: t(pickOf(FONTS, FONT)[1]), act: function () {
+      FONT = stepList(FONTS, FONT, 1); ST.font = FONT; saveSettings(); relook();
+    } });
+    rows.push(swatchRow("accent", t("accent"), t("accent_sub"), ACCENTS, ACCENT, function (id) {
+      if (id === ACCENT) return;
+      ACCENT = id; ST.accent = id; saveSettings(); relook();
+    }));
+    // the clock
+    rows.push(head(t("clock_head")));
+    rows.push(faceRow());
+    if (styleOn()) rows.push(sizeRow());
+    rows.push({ kind: "cycle", key: "clock", label: t("clock"), value: CLOCK24 ? t("clock_24") : t("clock_12"), act: function () {
+      CLOCK24 = !CLOCK24; ST.clock = CLOCK24 ? "24h" : "12h"; saveSettings(); glassShown = ""; clock();
+      if (window.HearthStyles && styleOn()) window.HearthStyles.update("all");
+    } });
+    // glass panels: off, on, on with no blur (for slower TVs)
+    rows.push(head(t("glass_head")));
+    rows.push({ kind: "cycle", key: "glass", label: t("glass"), value: GLASS === "lite" ? t("glass_lite") : GLASS === "on" ? t("on") : t("off"), act: function () {
+      GLASS = GLASS === "off" ? "on" : GLASS === "on" ? "lite" : "off"; ST.glass = GLASS; saveSettings(); movingTiles();
+    } });
+    // how clear, 1 to 5 (#29): left and right on the row, or OK to step; seen straight away
+    var setAmt = function (n) {
+      n = Math.max(1, Math.min(5, n));
+      if (n === GLASS_AMT) return;
+      GLASS_AMT = n; ST.glass_amount = n; glassClasses(); glassShown = ""; saveSettings();
+    };
+    rows.push({ kind: "slider", key: "glass-amount", label: t("glass_amount"), value: t("glass_amt_" + GLASS_AMT), level: GLASS_AMT,
+      adjust: function (dx) { setAmt(GLASS_AMT + dx); }, act: function () { setAmt(GLASS_AMT === 5 ? 1 : GLASS_AMT + 1); } });
+    rows.push({ kind: "toggle", key: "glass-icons", label: t("glass_icons"), value: GLASS_ICONS ? t("on") : t("off"), act: function () {
+      GLASS_ICONS = !GLASS_ICONS; ST.glass_icons = GLASS_ICONS; saveSettings();
+      document.documentElement.classList.toggle("glass-icons", GLASS_ICONS);   // seen straight away
+      clearIcons();
+    } });
+    // with glass app icons: the focused app shows its own colours, or stays glass (#32)
+    if (GLASS_ICONS) rows.push({ kind: "cycle", key: "glass-focus", label: t("glass_focus"),
+      value: GLASS_FOCUS === "glass" ? t("glass_focus_glass") : t("glass_focus_colour"), act: function () {
+        GLASS_FOCUS = GLASS_FOCUS === "glass" ? "colour" : "glass"; ST.glass_focus = GLASS_FOCUS; saveSettings();
+        document.documentElement.classList.toggle("gi-stay", GLASS_FOCUS === "glass");   // seen straight away
+      } });
+    // motion and sound
+    rows.push(head(t("motion_head")));
+    // the focused tile's slow sway: off by itself with glass "lite", and here for a TV that flickers (#52)
+    rows.push({ kind: "toggle", key: "moving-tiles", label: t("moving_tiles"), value: MOVING ? t("on") : t("off"), act: function () {
+      if (LIGHTER) return;   // held still while Lighter home is on
+      MOVING = !MOVING; ST.moving_tiles = MOVING; saveSettings(); movingTiles();
+    } });
+    // a slow box (#58): no blur, no soft shadows, a still photo and smaller pictures, all in one switch
+    rows.push({ kind: "toggle", key: "lighter", label: t("lighter"), value: LIGHTER ? t("on") : t("off"), act: function () {
+      LIGHTER = !LIGHTER; ST.lighter = LIGHTER; saveSettings();
+      document.documentElement.classList.toggle("lighter", LIGHTER); movingTiles(); renderShelf(); paintFocus();
+    } });
+    // the sound on every arrow and OK (#32): the TV's own, a softer one, or none
+    rows.push({ kind: "cycle", key: "nav-sound", label: t("nav_sound"), value: t("nav_sound_" + SOUND_STYLE), act: function () {
+      SOUND_STYLE = SOUND_STYLE === "system" ? "soft" : SOUND_STYLE === "soft" ? "off" : "system";
+      ST.nav_sound = SOUND_STYLE; saveSettings(); blip(0, 0);
+    } });
+    // Now playing (#31): the card with the song and its buttons; it needs the computer or the on-TV app
+    rows.push({ kind: "toggle", key: "now-playing", label: t("np_head"), value: NP_ON ? t("on") : t("off"), act: function () {
+      NP_ON = !NP_ON; ST.now_playing = NP_ON; saveSettings(); refreshMusic();
+    } });
+    rows.push(info("np-note", t(OFFLINE ? "np_note_offline" : "np_note")));
+    rows.push(info("glass-note", t("glass_note", { keep: t("keep_watching") }) + " " + t("glass_icons_note") + " " + t("glass_amount_note") + " " + t("moving_tiles_note") + " " + t("lighter_note")));
+    lwSection(rows);
+    return rows;
+  }
+
+  // Background: the scenes, the household's own photos, a moving background, a solid colour, the TV's screensaver
+  function backgroundRows() {
+    var st = sceneState(), rows = [];
     rows.push(head(t("scenes_head")));
     st.order.forEach(function (id) {
       var sc = sceneById(id);
@@ -2756,58 +2972,17 @@
       var i = SECS_STEPS.indexOf(secs), n = i < 0 ? 20 : SECS_STEPS[(i + 1) % SECS_STEPS.length];
       ST.scene_seconds = n; SCENE_MS = n * 1000; saveSettings();
     } });
-    rows.push({ kind: "cycle", key: "clock", label: t("clock"), value: CLOCK24 ? t("clock_24") : t("clock_12"), act: function () {
-      CLOCK24 = !CLOCK24; ST.clock = CLOCK24 ? "24h" : "12h"; saveSettings(); glassShown = ""; clock();
+    rows.push(head(t("photos_head")));
+    if (canPick()) rows.push({ kind: "action", key: "photo-pick", label: t("photos_pick"), sub: t("photos_pick_sub"), act: pickPhotos });
+    else rows.push(info("photo-nopick", t("photos_no_pick"), "", t("photos_no_pick_sub")));
+    rows.push({ kind: "input", key: "photo-url", label: t("photos_url"), act: function () {
+      startTyping({ label: t("photos_url_type"), value: "", url: true, submit: addPhotoUrl });
     } });
-    // the TV's own screensaver (Google TV's Ambient mode) and the albums it shows
-    rows.push(head(t("ambient_head")));
-    rows.push({ kind: "action", key: "ambient", label: t("ambient_settings"), sub: t("ambient_settings_sub"),
-      act: function () { openAmbientSettings(); } });
-    // glass panels: off, on, on with no blur (for slower TVs)
-    rows.push(head(t("glass_head")));
-    rows.push({ kind: "cycle", key: "glass", label: t("glass"), value: GLASS === "lite" ? t("glass_lite") : GLASS === "on" ? t("on") : t("off"), act: function () {
-      GLASS = GLASS === "off" ? "on" : GLASS === "on" ? "lite" : "off"; ST.glass = GLASS; saveSettings(); movingTiles();
-    } });
-    // the focused tile's slow sway: off by itself with glass "lite", and here for a TV that flickers (#52)
-    rows.push({ kind: "toggle", key: "moving-tiles", label: t("moving_tiles"), value: MOVING ? t("on") : t("off"), act: function () {
-      if (LIGHTER) return;   // held still while Lighter home is on
-      MOVING = !MOVING; ST.moving_tiles = MOVING; saveSettings(); movingTiles();
-    } });
-    // a slow box (#58): no blur, no soft shadows, a still photo and smaller pictures, all in one switch
-    rows.push({ kind: "toggle", key: "lighter", label: t("lighter"), value: LIGHTER ? t("on") : t("off"), act: function () {
-      LIGHTER = !LIGHTER; ST.lighter = LIGHTER; saveSettings();
-      document.documentElement.classList.toggle("lighter", LIGHTER); movingTiles(); renderShelf(); paintFocus();
-    } });
-    rows.push({ kind: "toggle", key: "glass-icons", label: t("glass_icons"), value: GLASS_ICONS ? t("on") : t("off"), act: function () {
-      GLASS_ICONS = !GLASS_ICONS; ST.glass_icons = GLASS_ICONS; saveSettings();
-      document.documentElement.classList.toggle("glass-icons", GLASS_ICONS);   // seen straight away
-      clearIcons();
-    } });
-    // with glass app icons: the focused app shows its own colours, or stays glass (#32)
-    if (GLASS_ICONS) rows.push({ kind: "cycle", key: "glass-focus", label: t("glass_focus"),
-      value: GLASS_FOCUS === "glass" ? t("glass_focus_glass") : t("glass_focus_colour"), act: function () {
-        GLASS_FOCUS = GLASS_FOCUS === "glass" ? "colour" : "glass"; ST.glass_focus = GLASS_FOCUS; saveSettings();
-        document.documentElement.classList.toggle("gi-stay", GLASS_FOCUS === "glass");   // seen straight away
-      } });
-    // how clear, 1 to 5 (#29): left and right on the row, or OK to step; seen straight away
-    var setAmt = function (n) {
-      n = Math.max(1, Math.min(5, n));
-      if (n === GLASS_AMT) return;
-      GLASS_AMT = n; ST.glass_amount = n; glassClasses(); glassShown = ""; saveSettings();
-    };
-    rows.push({ kind: "slider", key: "glass-amount", label: t("glass_amount"), value: t("glass_amt_" + GLASS_AMT), level: GLASS_AMT,
-      adjust: function (dx) { setAmt(GLASS_AMT + dx); }, act: function () { setAmt(GLASS_AMT === 5 ? 1 : GLASS_AMT + 1); } });
-    // the Night clock: frosted (the photo's frosted copy) or liquid glass (#25)
-    rows.push({ kind: "cycle", key: "clock-style", label: t("clock_style"), value: CLOCK_LIQUID ? t("clock_liquid") : t("clock_frosted"), act: function () {
-      CLOCK_LIQUID = !CLOCK_LIQUID; ST.clock_style = CLOCK_LIQUID ? "liquid" : "frosted"; glassClasses(); saveSettings();
-    } });
-    rows.push(info("glass-note", t("glass_note", { keep: t("keep_watching") }) + " " + t("glass_icons_note") + " " + t("glass_amount_note") + " " + t("moving_tiles_note") + " " + t("lighter_note")));
-    // the sound on every arrow and OK (#32): the TV's own, a softer one, or none
-    rows.push(head(t("sound_head")));
-    rows.push({ kind: "cycle", key: "nav-sound", label: t("nav_sound"), value: t("nav_sound_" + SOUND_STYLE), act: function () {
-      SOUND_STYLE = SOUND_STYLE === "system" ? "soft" : SOUND_STYLE === "soft" ? "off" : "system";
-      ST.nav_sound = SOUND_STYLE; saveSettings(); blip(0, 0);
-    } });
+    (Array.isArray(ST.photos) ? ST.photos : []).forEach(function (p, i) {
+      rows.push({ kind: "action", key: "photo-rm:" + p.id, label: t("photo_remove", { n: i + 1 }), thumb: photoSrc(p), danger: true,
+        act: function () { removePhoto(p.id); } });
+    });
+    rows.push(info("photos-note", t("photos_note")));
     // the video background: its switch only once there is a link
     rows.push(head(t("video_head")));
     if (VIDEO_URL) {
@@ -2823,24 +2998,34 @@
       ST.video_url = ""; VIDEO_URL = ""; ST.video = false; saveSettings();
     } });
     rows.push(info("video-note", t("video_note")));
-    // Now playing (#31): the card with the song and its buttons; it needs the computer or the on-TV app
-    rows.push(head(t("np_head")));
-    rows.push({ kind: "toggle", key: "now-playing", label: t("np_show"), value: NP_ON ? t("on") : t("off"), act: function () {
-      NP_ON = !NP_ON; ST.now_playing = NP_ON; saveSettings(); refreshMusic();
-    } });
-    rows.push(info("np-note", t(OFFLINE ? "np_note_offline" : "np_note")));
-    rows.push(head(t("photos_head")));
-    if (canPick()) rows.push({ kind: "action", key: "photo-pick", label: t("photos_pick"), sub: t("photos_pick_sub"), act: pickPhotos });
-    else rows.push(info("photo-nopick", t("photos_no_pick"), "", t("photos_no_pick_sub")));
-    rows.push({ kind: "input", key: "photo-url", label: t("photos_url"), act: function () {
-      startTyping({ label: t("photos_url_type"), value: "", url: true, submit: addPhotoUrl });
-    } });
-    (Array.isArray(ST.photos) ? ST.photos : []).forEach(function (p, i) {
-      rows.push({ kind: "action", key: "photo-rm:" + p.id, label: t("photo_remove", { n: i + 1 }), thumb: photoSrc(p), danger: true,
-        act: function () { removePhoto(p.id); } });
-    });
-    rows.push(info("photos-note", t("photos_note")));
+    // a flat colour
+    rows.push(head(t("bg_colour_head")));
+    rows.push(swatchRow("bg-colour", t("bg_colour"), t("bg_colour_sub"), BG_COLS, BG_COL, function (id) {
+      if (id === BG_COL) return;
+      BG_COL = id; ST.bg_colour = id; saveSettings(); relook();
+    }));
+    // the TV's own screensaver (Google TV's Ambient mode) and the albums it shows
+    rows.push(head(t("ambient_head")));
+    rows.push({ kind: "action", key: "ambient", label: t("ambient_settings"), sub: t("ambient_settings_sub"),
+      act: function () { openAmbientSettings(); } });
     return rows;
+  }
+  // Home screen: people, the quick buttons and the apps
+  function homeRows() {
+    return [head(t("sec_people"))].concat(peopleRows(), [head(t("sec_quick"))], quickRows(), appsRows());
+  }
+  // Weather: where, then what to show
+  function weatherSectionRows() {
+    return [head(t("sec_location"))].concat(locationRows(), [head(t("sec_weather"))], weatherRows());
+  }
+  function msgCalRows() {
+    return [head(t("sec_messages"))].concat(messagesRows(), [head(t("sec_calendar"))], calendarRows());
+  }
+  // System: language, updates (where the launcher has them), about
+  function systemRows() {
+    var rows = [head(t("sec_language"))].concat(languageRows());
+    if (updRead() && UPD.supported) rows = rows.concat([head(t("sec_updates"))], updateRows());
+    return rows.concat([head(t("sec_about"))], aboutRows());
   }
   function setScenes(st) { ST.scene_order = st.order; ST.scenes_off = st.off; saveSettings(); }
   function toggleScene(id) {
@@ -3364,7 +3549,11 @@
     else if (r.kind === "choice") tail = r.checked ? '<i class="smark">' + ICONS.check + "</i>" : "";
     else if (r.kind === "check") tail = '<i class="sbox' + (r.checked ? " on" : "") + '">' + (r.checked ? ICONS.check : "") + "</i>";
     else if (r.kind === "nav" || r.kind === "input") tail = '<i class="smark dim">' + ICONS.chevron + "</i>";
-    else if (r.kind === "slider") {
+    else if (r.kind === "swatch") {
+      tail = '<span class="sswatches">' + r.swatches.map(function (x) {
+        return '<i class="sswatch' + (x.colour ? "" : " none") + (x.on ? " on" : "") + '"' + (x.colour ? ' style="background:' + x.colour + '"' : "") + "></i>";
+      }).join("") + "</span>";
+    } else if (r.kind === "slider") {
       for (var lv = 1; lv <= 5; lv++) tail += '<i class="sstep' + (lv <= r.level ? " on" : "") + '"></i>';
       tail = '<span class="sslide">' + tail + "</span>";
     }
@@ -3391,6 +3580,8 @@
       var cls = "ssec" + (i === SET.sec ? (SET.col === "secs" ? " focus" : " on") : "");
       return '<div class="' + cls + '"><i>' + ICONS[sc[1]] + "</i><span>" + esc(t("sec_" + sc[0])) + "</span></div>";
     }).join("");
+    var secEl = $("set-secs").children[SET.sec];
+    if (secEl) try { secEl.scrollIntoView({ block: "nearest" }); } catch (e) {}
     $("set-crumb").textContent = SET.sub ? SET.sub.crumb : "";
     $("set-head").textContent = SET.sub ? SET.sub.title() : t("sec_" + SECS[SET.sec][0]);
     var box = $("set-rows");
@@ -3785,10 +3976,10 @@
     readConfig();
     staticText();
     initSettings();
-    // Home settings gets an Updates section, before About, where the launcher can update itself
-    if (TV && TV.themeCatalog) SECS.splice(SECS.map(function (x) { return x[0]; }).indexOf("look") + 1, 0, ["themes", "download"]);
-    if (updRead() && UPD.supported) SECS.splice(SECS.length - 1, 0, ["updates", "download"]);
-    if (window.HearthSports && window.HearthSports.settingsRows) SECS.splice(SECS.map(function (x) { return x[0]; }).indexOf("calendar") + 1, 0, ["sports", "ball"]);
+    // System (Home settings) gets Updates, where the launcher can update itself
+    if (TV && TV.themeCatalog) SECS.splice(SECS.map(function (x) { return x[0]; }).indexOf("background") + 1, 0, ["themes", "download"]);
+    updRead();
+    if (window.HearthSports && window.HearthSports.settingsRows) SECS.splice(SECS.map(function (x) { return x[0]; }).indexOf("msgcal") + 1, 0, ["sports", "ball"]);
     if (OVERLAY) {
       document.documentElement.classList.add("overlay");
       sportsStart();

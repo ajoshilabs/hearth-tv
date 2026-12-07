@@ -114,7 +114,7 @@
     else if (p.ap && opts.ampm !== false) h += '<em class="ap">' + p.ap + "</em>";
     h += "</div>";
     if (opts.date !== false) h += '<div class="dt">' + esc(dayStr(ctx, d)) + "</div>";
-    put(el, opts, "", wrapIn("c-big", opts, h));
+    put(el, opts, "", wrapIn("c-big" + (/^[a-z]+$/.test(opts.face || "") ? " cf-" + opts.face : "") + (opts.big ? " big" : "") + (opts.night ? " nf" : ""), opts, h));
   }
 
   function flipCard(ch) { return '<b class="fc"><u>' + ch + "</u><s>" + ch + "</s></b>"; }

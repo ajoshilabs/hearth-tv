@@ -1,0 +1,33 @@
+/* Widgets over a film look (theme-widgets.js). The glass panel, corners, fonts and the widgets themselves
+   come from styles.css; this lays them out in a column. Sizes are in rem (1rem = 16 px on a 1920 screen);
+   theme-widgets.js scales the whole column to the screen. Display only: nothing here takes focus or clicks. */
+#theme-widgets {
+  position: fixed; z-index: 30; width: 27.5rem; box-sizing: border-box; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: 0.625rem; pointer-events: none; user-select: none;
+  /* a film look may set these on its page; the widgets read as plain text whatever it did */
+  font-size: 1rem; font-style: normal; font-weight: 450; line-height: 1.2; letter-spacing: normal; text-transform: none;
+  text-align: left; text-indent: 0; text-shadow: none; white-space: normal; will-change: transform;
+}
+#theme-widgets .sw {
+  position: relative; left: auto; top: auto; width: 100%; flex: none; padding: 0.8rem 1.4rem;
+  display: flex; flex-direction: column; justify-content: center; overflow: hidden;
+}
+/* a touch darker than Home's lighter panel: these sit on bright skies and busy art, and there is no blur here */
+#theme-widgets.st-panel-glass .sw { background: rgba(14, 16, 22, 0.74); border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+#theme-widgets .sw.tw-drop { display: none !important; }
+#theme-widgets .c-big .tm { white-space: nowrap; }
+#theme-widgets .c-big .dt { font-size: 1.25rem; margin-top: 0.4rem; }
+#theme-widgets .c-big .tm .ap { font-size: 1.25rem; }
+/* the weather: the temperature and the words side by side, the high and low under them */
+#theme-widgets .c-wn { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 1rem; }
+#theme-widgets .c-wn .wn { grid-column: 1; grid-row: 1; }
+#theme-widgets .c-wn .tx { grid-column: 2; grid-row: 1; margin-top: 0; font-size: 1.05em; }
+#theme-widgets .c-wn .hl { grid-column: 1 / -1; grid-row: 2; margin-top: 0.15em; }
+#theme-widgets .c-wn .lbl { grid-column: 1 / -1; font-size: 0.8rem; margin-top: 0.3em; }
+/* the calendar's rows: the day and time on one line, the title under it */
+#theme-widgets .c-ag .ar { grid-template-columns: auto 1fr; grid-template-areas: "dy ti" "tt tt"; row-gap: 0.1em; padding: 0.28em 0; }
+#theme-widgets .c-ag .dy { grid-area: dy; }
+#theme-widgets .c-ag .ti { grid-area: ti; }
+#theme-widgets .c-ag .tt { grid-area: tt; }
+#theme-widgets .c-ag .dy::after { content: " ·"; opacity: 0.6; }
+html.tw-hold #theme-widgets { visibility: hidden !important; }

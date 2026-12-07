@@ -83,7 +83,7 @@ body {
 .qbtn svg .fill { fill: currentColor; stroke: none; }
 .qbtn.set { background: rgba(16, 16, 20, 0.66); box-shadow: inset 0 0 0 0.125rem rgba(255, 255, 255, 0.5); }
 .qbtn.off { color: rgba(255, 255, 255, 0.55); }
-.qbtn.focus { background: #fff; color: #111; transform: scale(1.08); box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.35); }
+.qbtn.focus { background: var(--ac, #fff); color: #111; transform: scale(1.08); box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.35); }
 /* the sleep choices: a short list straight under the Sleep timer button (app.js sets its right edge) */
 .sleep-menu {
   display: none; position: absolute; right: 0; top: calc(100% + 0.75rem); z-index: 5; flex-direction: column; gap: 0.25rem;
@@ -93,7 +93,7 @@ body {
 }
 .sleep-menu.on { display: flex; }
 .sleep-menu .opt { white-space: nowrap; padding: 0 1.25rem; border-radius: 1.25rem; font-size: 1.375rem; line-height: 2.75rem; font-weight: 600; color: rgba(255, 255, 255, 0.85); transition: transform 200ms var(--ease), background 200ms var(--ease); }
-.sleep-menu .opt.focus { background: #fff; color: #111; transform: scale(1.03); }
+.sleep-menu .opt.focus { background: var(--ac, #fff); color: #111; transform: scale(1.03); }
 .quick-note { margin-top: 0.5rem; font-size: 1.4375rem; color: var(--warn); min-height: 1.875rem; }
 
 .hero { max-width: 62rem; opacity: 0; transform: translateY(0.5rem); transition: opacity 400ms var(--ease), transform 400ms var(--ease); }
@@ -117,8 +117,8 @@ body {
   font-size: 1.4375rem; line-height: 2.25rem; font-weight: 600; padding: 0 1.25rem; border-radius: 1.5rem;
   color: rgba(255, 255, 255, 0.78); transition: background 200ms var(--ease), color 200ms var(--ease), transform 200ms var(--ease);
 }
-.person.on { background: #fff; color: #111; }
-.person.focus { transform: scale(1.08); box-shadow: 0 0 0 0.1875rem #fff, 0 0.5rem 1.25rem rgba(0, 0, 0, 0.35); }
+.person.on { background: var(--ac, #fff); color: #111; }
+.person.focus { transform: scale(1.08); box-shadow: 0 0 0 0.1875rem var(--ac, #fff), 0 0.5rem 1.25rem rgba(0, 0, 0, 0.35); }
 .person.focus:not(.on) { background: rgba(255, 255, 255, 0.16); color: #fff; }
 .shelf-none { font-size: 1.8125rem; line-height: var(--shelf-h); color: rgba(255, 255, 255, 0.7); text-shadow: 0 0.125rem 1rem rgba(0, 0, 0, 0.4); }
 .shelf-head .status { margin-left: auto; padding-right: var(--safe-x); }
@@ -311,7 +311,7 @@ html.still .tile.focus .face, html.still .tile.focus .face::after { animation: n
 .theme-night .qbtn.set span { display: inline; }
 /* the picture button always says which mode the TV is in */
 .theme-night #q-picture span { display: inline; }
-.theme-night .qbtn.focus { background: #fff; color: #111; }
+.theme-night .qbtn.focus { background: var(--ac, #fff); color: #111; }
 
 /* Keep watching: three glass cards */
 .theme-night .shelf { top: 40rem; left: var(--safe-x); right: var(--safe-x); }
@@ -327,7 +327,7 @@ html.still .tile.focus .face, html.still .tile.focus .face::after { animation: n
 .ncard i { display: block; font-style: normal; font-size: 1.3125rem; line-height: 1.75rem; color: rgba(255, 255, 255, 0.78); }
 .ncard .nbar { display: block; height: 0.3125rem; margin-top: 0.625rem; border-radius: 0.2rem; background: rgba(255, 255, 255, 0.25); overflow: hidden; }
 .ncard .nbar i { height: 100%; background: #fff; }
-.ncard.focus { transform: scale(1.05); box-shadow: 0 0 0 0.1875rem #fff, 0 1.25rem 2.5rem rgba(0, 0, 0, 0.45); }
+.ncard.focus { transform: scale(1.05); box-shadow: 0 0 0 0.1875rem var(--ac, #fff), 0 1.25rem 2.5rem rgba(0, 0, 0, 0.45); }
 
 /* the dock */
 .theme-night .apps { top: auto; bottom: 2.875rem; left: 50%; right: auto; transform: translateX(-50%); }
@@ -345,7 +345,7 @@ html.still .tile.focus .face, html.still .tile.focus .face::after { animation: n
 }
 .theme-night .app:not(.focus) .face img { filter: brightness(0.82); }
 .theme-night .app.focus { transform: scale(1.16) translateY(-0.625rem); }
-.theme-night .app.focus .face { box-shadow: 0 0 0 0.25rem #fff, 0 1.125rem 2.5rem rgba(0, 0, 0, 0.4); }
+.theme-night .app.focus .face { box-shadow: 0 0 0 0.25rem var(--ac, #fff), 0 1.125rem 2.5rem rgba(0, 0, 0, 0.4); }
 .theme-night .app .face.tool { background: rgba(255, 255, 255, 0.14); }
 .theme-night .app .face.word { font-size: 1.125rem; padding: 0 0.5rem; background: #2a2a30; }
 .theme-night .app .label { top: calc(100% + 0.75rem); }
@@ -366,7 +366,7 @@ html.still .tile.focus .face, html.still .tile.focus .face::after { animation: n
 }
 .people.head { padding: 0.375rem; border-radius: 50%; transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); }
 .people.head .avatar { width: 4.75rem; height: 4.75rem; font-size: 2.125rem; }
-.theme-night .people.head.focus, .people.head.focus { transform: scale(1.08); box-shadow: 0 0 0 0.1875rem #fff, 0 0.75rem 1.75rem rgba(0, 0, 0, 0.4); }
+.theme-night .people.head.focus, .people.head.focus { transform: scale(1.08); box-shadow: 0 0 0 0.1875rem var(--ac, #fff), 0 0.75rem 1.75rem rgba(0, 0, 0, 0.4); }
 .people-pop {
   display: none; position: absolute; left: 0; top: calc(100% + 1rem); z-index: 5; min-width: 24rem; padding: 0.625rem;
   border-radius: 2rem; background: rgba(28, 24, 30, 0.62); -webkit-backdrop-filter: blur(1.75rem) saturate(170%); backdrop-filter: blur(1.75rem) saturate(170%);
@@ -383,7 +383,7 @@ html.still .tile.focus .face, html.still .tile.focus .face::after { animation: n
 .prow b { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pmark { display: flex; font-style: normal; }
 .pmark svg { width: 1.75rem; height: 1.75rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.prow.focus { background: #fff; color: #111; transform: scale(1.04); }
+.prow.focus { background: var(--ac, #fff); color: #111; transform: scale(1.04); }
 .prow.lifted { transform: scale(1.07) translateX(0.5rem); box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.4); animation: wiggle 0.32s ease-in-out infinite alternate; }
 .phint { margin: 0.625rem 0.75rem 0.25rem; font-size: 1.1875rem; line-height: 1.5rem; font-weight: 500; color: rgba(255, 255, 255, 0.62); }
 
@@ -394,7 +394,7 @@ html.still .tile.focus .face, html.still .tile.focus .face::after { animation: n
   background: #0a84ff; box-shadow: 0 0 0 0.1875rem rgba(0, 0, 0, 0.3);
 }
 .theme-night .app.lifted, .theme-night .app.lifted.focus { z-index: 3; transform: scale(1.2) translateY(-1.5rem); }
-.theme-night .app.lifted .face { animation: wiggle 0.32s ease-in-out infinite alternate; box-shadow: 0 0 0 0.25rem #fff, 0 1.75rem 3rem rgba(0, 0, 0, 0.55); }
+.theme-night .app.lifted .face { animation: wiggle 0.32s ease-in-out infinite alternate; box-shadow: 0 0 0 0.25rem var(--ac, #fff), 0 1.75rem 3rem rgba(0, 0, 0, 0.55); }
 .theme-night .app.lifted .face img { filter: none; }
 .theme-night.lifting .app:not(.lifted) .face { opacity: 0.7; }
 /* while an app is moved (or a hint shows over the dock) the cards step aside, so the hint has the space */
@@ -471,7 +471,7 @@ html.still .tile.focus .face, html.still .tile.focus .face::after { animation: n
 .grow svg { width: 2rem; height: 2rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .grow b { display: block; font-size: 1.6875rem; line-height: 2.125rem; font-weight: 620; }
 .grow small { display: block; font-size: 1.1875rem; line-height: 1.5rem; color: rgba(255, 255, 255, 0.62); }
-.grow.focus { background: #fff; color: #111; transform: scale(1.04); box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.35); }
+.grow.focus { background: var(--ac, #fff); color: #111; transform: scale(1.04); box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.35); }
 .grow.focus i { background: rgba(0, 0, 0, 0.07); }
 .grow.focus small { color: rgba(0, 0, 0, 0.6); }
 
@@ -492,7 +492,10 @@ html.still .tile.focus .face, html.still .tile.focus .face::after { animation: n
 .setting .tile.focus .face, .setting .tile.focus .face::after { animation: none; }
 .set-side { display: flex; flex-direction: column; min-height: 0; }
 .set-title { margin: 2.25rem 0 2.5rem 1.25rem; font-size: 2.875rem; line-height: 3.75rem; font-weight: 700; letter-spacing: -0.022em; white-space: nowrap; }
-.set-secs { display: flex; flex-direction: column; gap: 0.375rem; }
+/* the section list scrolls once it is taller than the screen; the focused one is kept in view (app.js) */
+.set-secs { display: flex; flex-direction: column; gap: 0.375rem; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none;
+  padding: 0.75rem 1.25rem 2rem; margin: -0.75rem -1.25rem 0; }
+.set-secs::-webkit-scrollbar { display: none; }
 .ssec {
   display: flex; align-items: center; gap: 1.25rem; min-height: 4.75rem; padding: 0.5rem 1.5rem 0.5rem 0.875rem; border-radius: 1.5rem;
   font-size: 1.75rem; line-height: 2.25rem; font-weight: 600; color: rgba(255, 255, 255, 0.76);
@@ -501,7 +504,7 @@ html.still .tile.focus .face, html.still .tile.focus .face::after { animation: n
 .ssec i { display: flex; flex: none; align-items: center; justify-content: center; width: 3.25rem; height: 3.25rem; border-radius: 1rem; background: rgba(255, 255, 255, 0.1); }
 .ssec svg { width: 1.875rem; height: 1.875rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .ssec.on { background: rgba(255, 255, 255, 0.13); color: #fff; }
-.ssec.focus { background: #fff; color: #111; transform: scale(1.04); box-shadow: 0 1rem 2.25rem rgba(0, 0, 0, 0.45); }
+.ssec.focus { background: var(--ac, #fff); color: #111; transform: scale(1.04); box-shadow: 0 1rem 2.25rem rgba(0, 0, 0, 0.45); }
 .ssec.focus i { background: rgba(0, 0, 0, 0.07); }
 
 .set-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
@@ -523,7 +526,7 @@ html.still .tile.focus .face, html.still .tile.focus .face::after { animation: n
 .srow .sl b { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .srow .sl small { display: block; margin-top: 0.125rem; font-size: 1.25rem; line-height: 1.625rem; color: rgba(255, 255, 255, 0.6); }
 .srow .sv { flex: none; max-width: 48%; text-align: right; font-weight: 500; color: rgba(255, 255, 255, 0.62); overflow-wrap: anywhere; }
-.srow.focus { background: #fff; color: #111; transform: scale(1.02); box-shadow: 0 1.25rem 2.5rem rgba(0, 0, 0, 0.45); }
+.srow.focus { background: var(--ac, #fff); color: #111; transform: scale(1.02); box-shadow: 0 1.25rem 2.5rem rgba(0, 0, 0, 0.45); }
 .srow.focus .sl small, .srow.focus .sv { color: rgba(0, 0, 0, 0.6); }
 .srow.k-info { min-height: 0; padding: 0.5rem 1.75rem; background: none; font-size: 1.4375rem; line-height: 1.875rem; color: rgba(255, 255, 255, 0.68); }
 .srow.k-info .sl b { font-weight: 500; }
@@ -606,7 +609,7 @@ html.still .tile.focus .face, html.still .tile.focus .face::after { animation: n
 .sh-b span { font-size: 1.375rem; line-height: 1.75rem; font-weight: 600; white-space: nowrap; max-width: 8rem; overflow: hidden; text-overflow: ellipsis; }
 .sh-room:not(.off):not(.quiet) .sh-power { background: rgba(159, 216, 255, 0.3); }
 .sh-room.heat:not(.off):not(.quiet) .sh-power { background: rgba(255, 180, 110, 0.32); }
-.smart .sh-room .sh-b.focus { background: #fff; color: #111; transform: scale(1.12); box-shadow: 0 0.75rem 1.75rem rgba(0, 0, 0, 0.45); }
+.smart .sh-room .sh-b.focus { background: var(--ac, #fff); color: #111; transform: scale(1.12); box-shadow: 0 0.75rem 1.75rem rgba(0, 0, 0, 0.45); }
 .sh-scenes { display: flex; flex-wrap: wrap; gap: 1.25rem; }
 /* five to a line, the same width each, so up and down land where they look like they should */
 .sh-scene {
@@ -617,7 +620,7 @@ html.still .tile.focus .face, html.still .tile.focus .face::after { animation: n
 .sh-scene i { display: flex; align-items: center; justify-content: center; width: 3.25rem; height: 3.25rem; border-radius: 1rem; background: rgba(255, 255, 255, 0.12); }
 .sh-scene svg { width: 1.75rem; height: 1.75rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .sh-scene b { min-width: 0; font-size: 1.625rem; line-height: 2.125rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sh-scene.focus { background: #fff; color: #111; transform: scale(1.06); box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.45); }
+.sh-scene.focus { background: var(--ac, #fff); color: #111; transform: scale(1.06); box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.45); }
 .sh-scene.focus i { background: rgba(0, 0, 0, 0.07); }
 .sh-msg { min-height: 2rem; margin: auto 0 0 0.25rem; font-size: 1.4375rem; line-height: 2rem; font-weight: 550; color: #8fd3ff; }
 .sh-hint { margin: 0.25rem 0 0 0.25rem; font-size: 1.25rem; line-height: 1.75rem; color: rgba(255, 255, 255, 0.5); }
@@ -864,7 +867,7 @@ html.still .tile.focus .face, html.still .tile.focus .face::after { animation: n
 .np-ctl { display: flex; flex: none; gap: 0.375rem; }
 .nb { display: flex; align-items: center; justify-content: center; width: 2.875rem; height: 2.875rem; border-radius: 50%; color: #fff; background: rgba(255, 255, 255, 0.1); transition: transform 220ms var(--ease), background 220ms var(--ease), color 220ms var(--ease); }
 .nb svg { width: 1.25rem; height: 1.25rem; fill: currentColor; stroke: none; }
-.nb.focus { background: #fff; color: #111; transform: scale(1.12); box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.35); }
+.nb.focus { background: var(--ac, #fff); color: #111; transform: scale(1.12); box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.35); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 .np { background: rgba(28, 26, 34, 0.92); }
 }
@@ -898,7 +901,7 @@ html.still .tile.focus .face, html.still .tile.focus .face::after { animation: n
 .glass .srow, .glass .ssec, .glass .grow { transition: transform 260ms var(--ease), background 260ms var(--ease), box-shadow 260ms var(--ease); }
 /* calmer focus on the dock and the Keep watching cards: a lift and a deeper shadow, a thinner ring */
 .glass.theme-night .app.focus { transform: scale(1.1) translateY(-0.5rem); }
-.glass.theme-night .app.focus .face { box-shadow: 0 0 0 0.1875rem #fff, 0 1.5rem 3rem rgba(0, 0, 0, 0.45); }
+.glass.theme-night .app.focus .face { box-shadow: 0 0 0 0.1875rem var(--ac, #fff), 0 1.5rem 3rem rgba(0, 0, 0, 0.45); }
 .glass .ncard.focus { transform: scale(1.03) translateY(-0.25rem); box-shadow: inset 0 0 0 0.125rem rgba(255, 255, 255, 0.85), 0 1.5rem 3rem rgba(0, 0, 0, 0.42); }
 .glass .settings.on .set-side, .glass .settings.on .set-main { animation: glass-settle 380ms var(--ease) both; }
 .glass .gear-pop.on, .glass .app-pop.on, .glass .sleep-menu.on { animation: glass-settle 260ms var(--ease) both; }
@@ -940,10 +943,10 @@ html.lighter .bg img.on { animation: none; transform: scale(1.04); }
 html.lighter .tile .face, html.lighter .app .face { box-shadow: none; transition: none; }   /* every tile and app face: their soft shadow was most of the drawing cost (atishay-kasliwal, #62) */
 html.lighter .tile.focus .face { box-shadow: 0 0 0 0.0625rem rgba(255, 255, 255, 0.3); }
 html.lighter .show .badge { box-shadow: none; }
-html.lighter .person.focus, html.lighter .people.head.focus, html.lighter.theme-night .people.head.focus { box-shadow: 0 0 0 0.1875rem #fff; }
+html.lighter .person.focus, html.lighter .people.head.focus, html.lighter.theme-night .people.head.focus { box-shadow: 0 0 0 0.1875rem var(--ac, #fff); }
 html.lighter .qbtn.focus { box-shadow: none; }
-html.lighter .ncard.focus { box-shadow: 0 0 0 0.1875rem #fff; }
-html.lighter.theme-night .app.focus .face { box-shadow: 0 0 0 0.25rem #fff; }
+html.lighter .ncard.focus { box-shadow: 0 0 0 0.1875rem var(--ac, #fff); }
+html.lighter.theme-night .app.focus .face { box-shadow: 0 0 0 0.25rem var(--ac, #fff); }
 html.lighter .shelf-track, html.lighter .tile, html.lighter .ncard { transition-duration: 160ms; }
 /* panels that leaned on the blur to stay readable get a darker ground, and no soft shadow, instead */
 html.lighter .settings, html.lighter .smart { background: rgba(10, 8, 12, 0.94); }
@@ -1066,3 +1069,66 @@ html.st-bg-black body { background: #000; }
 html.overlay, html.overlay body { background: transparent !important; }
 html.overlay body > *:not(#settings):not(#smart) { display: none !important; }
 html.overlay .settings { background: rgba(10, 8, 12, 0.86); }
+
+/* ================= Font, accent colour, solid background colour, clock faces (Home settings, Look and Background) =================
+   app.js (applyLook) sets html.has-font with --hf and --hfw, html.has-accent with --ac and --ac-rgb, html.bg-col with
+   --bgc-a and --bgc-b, and html.cf-<face> for the Night clock. Off, none of these classes is there and nothing changes. */
+.has-font .gclock, .has-font .time, .has-font .date, .has-font .hero h1, .has-font .hero p, .has-font .c-word .lbl { font-family: var(--hf) !important; }
+.has-font.cf-glass .gclock, .has-font.cf-liquid .gclock { font-weight: var(--hfw) !important; }
+.has-accent .scene .gclock .rim { -webkit-text-stroke-color: rgba(var(--ac-rgb), 0.8) !important; }
+.has-accent .srow .sswatch.on { box-shadow: 0 0 0 0.1875rem var(--ac); }
+
+/* a row of colour swatches (Accent colour, Background colour) */
+.srow .sswatches { display: flex; align-items: center; flex: none; margin-left: 1rem; }
+.srow .sswatch { display: block; width: 1.75rem; height: 1.75rem; margin-left: 0.5rem; border-radius: 50%; box-shadow: inset 0 0 0 0.0625rem rgba(255, 255, 255, 0.35); }
+.srow .sswatch.none { background: conic-gradient(#ffd27a, #ff8fb3, #7cc4ff, #8ee6a8, #ffd27a); }
+.srow .sswatch.on { box-shadow: 0 0 0 0.1875rem #fff, inset 0 0 0 0.0625rem rgba(0, 0, 0, 0.3); transform: scale(1.1); }
+.srow.focus .sswatch { box-shadow: inset 0 0 0 0.0625rem rgba(0, 0, 0, 0.3); }
+.srow.focus .sswatch.on { box-shadow: 0 0 0 0.1875rem #111, inset 0 0 0 0.0625rem rgba(0, 0, 0, 0.3); }
+
+/* a solid colour in place of the scenes: one scene's clock (digits filled flat), the photo, cut-out and shade gone */
+html.bg-col body { background: linear-gradient(180deg, var(--bgc-a), var(--bgc-b)); }
+html.bg-col .scene .sbg, html.bg-col .scene .fg, html.bg-col .scene .shade, html.bg-col .bgvid { display: none !important; }
+html.bg-col .scene .gclock .fill { background-image: none !important; color: rgba(255, 255, 255, 0.72); filter: none; opacity: 1; }
+html.bg-col.clock-liquid .scene .gclock .fill { color: rgba(255, 255, 255, 0.22); }
+html.bg-col .scene .gclock { top: 11.75rem; font-size: 25rem; filter: drop-shadow(0 0.5rem 1.75rem rgba(0, 0, 0, 0.35)); }
+html.bg-col .scene .gclock .sheen { display: block; }
+html.bg-col .date { color: #fff; text-shadow: 0 0.125rem 1.125rem rgba(0, 0, 0, 0.25); }
+html.bg-col .date .wx { color: rgba(255, 255, 255, 0.78); }
+
+/* the other clock faces: Bold, Thin, Flip and Analogue draw plain markup in the same box (app.js drawClocks) */
+html.cf-alt .gclock.under { display: none; }
+html.cf-alt .gclock { filter: drop-shadow(0 0.5rem 1.5rem rgba(0, 0, 0, 0.4)); }
+html.cf-alt .gclock .solid { display: block; color: #fff; }
+html.cf-alt .s-fog .gclock .solid, html.cf-alt .s-mine.t-dark .gclock .solid { color: #16201d; }
+html.cf-bold .gclock { font-family: "Inter", system-ui, sans-serif; font-weight: 800; letter-spacing: -0.045em; font-size: 23rem; line-height: 0.9; }
+html.cf-thin .gclock { font-family: "Inter", system-ui, sans-serif; font-weight: 200; letter-spacing: 0.02em; font-size: 23rem; line-height: 0.9; }
+html.cf-flip .gclock { font-family: "Inter", system-ui, sans-serif; font-weight: 700; font-size: 14.5rem; line-height: 1; letter-spacing: 0; }
+html.cf-analogue .gclock { width: 21rem; height: 21rem; font-size: 1rem; }
+.gclock .flip { display: flex; align-items: center; }
+.gclock .fcard { position: relative; display: block; width: 0.74em; height: 1.1em; margin-right: 0.05em; line-height: 1.1em; text-align: center; color: #f3f0e8;
+  border-radius: 0.09em; overflow: hidden; box-shadow: 0 0.12em 0.35em rgba(0, 0, 0, 0.4); font-variant-numeric: tabular-nums; }
+.gclock .fcard u, .gclock .fcard s { position: absolute; left: 0; right: 0; height: 50%; display: flex; justify-content: center; text-decoration: none; overflow: hidden; }
+.gclock .fcard u { top: 0; align-items: flex-start; background: linear-gradient(#34353d, #2a2b32); }
+.gclock .fcard s { top: 50%; align-items: flex-end; background: linear-gradient(#202127, #26272d); }
+.gclock .fcard::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 0.03em; margin-top: -0.015em; background: rgba(0, 0, 0, 0.7); }
+.gclock .fgap { display: block; width: 0.16em; }
+.gclock .ana { display: block; width: 100%; height: 100%; overflow: visible; }
+.gclock .ana .af { fill: rgba(255, 255, 255, 0.14); stroke: rgba(255, 255, 255, 0.6); stroke-width: 1.4; }
+.gclock .ana .at { stroke: rgba(255, 255, 255, 0.7); stroke-width: 1.6; stroke-linecap: round; }
+.gclock .ana .at.q { stroke: #fff; stroke-width: 3.4; }
+.gclock .ana .ah, .gclock .ana .am { stroke: #fff; stroke-linecap: round; }
+.gclock .ana .ah { stroke-width: 6; }
+.gclock .ana .am { stroke-width: 4; }
+.gclock .ana .ap { fill: var(--ac, #ffd27a); }
+html.lighter.cf-alt .gclock, html.lighter.bg-col .scene .gclock { filter: none; }
+/* light scenes: the analogue face draws dark */
+html.cf-analogue .s-fog .gclock .ana .af, html.cf-analogue .s-mine.t-dark .gclock .ana .af { fill: rgba(22, 32, 29, 0.1); stroke: rgba(22, 32, 29, 0.6); }
+html.cf-analogue .s-fog .gclock .ana .at, html.cf-analogue .s-mine.t-dark .gclock .ana .at { stroke: rgba(22, 32, 29, 0.7); }
+html.cf-analogue .s-fog .gclock .ana .at.q, html.cf-analogue .s-mine.t-dark .gclock .ana .at.q,
+html.cf-analogue .s-fog .gclock .ana .ah, html.cf-analogue .s-mine.t-dark .gclock .ana .ah,
+html.cf-analogue .s-fog .gclock .ana .am, html.cf-analogue .s-mine.t-dark .gclock .ana .am { stroke: #16201d; }
+html.bg-col.cf-analogue .scene .gclock .ana .af { fill: rgba(255, 255, 255, 0.14); stroke: rgba(255, 255, 255, 0.6); }
+html.bg-col.cf-analogue .scene .gclock .ana .at { stroke: rgba(255, 255, 255, 0.7); }
+html.bg-col.cf-analogue .scene .gclock .ana .at.q, html.bg-col.cf-analogue .scene .gclock .ana .ah, html.bg-col.cf-analogue .scene .gclock .ana .am { stroke: #fff; }
+html.bg-col.cf-alt .scene .gclock .solid { color: #fff; }

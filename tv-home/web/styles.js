@@ -85,6 +85,55 @@
     });
   }
 
+  // The household's clock choices (Home settings, Look, Clock) laid over a preset: a face of their own
+  // for the style's clock tile, and Big (the Night look's size). Big gives the clock the room it needs;
+  // tiles in the way move down when there is free space under it, else they are left out (hid).
+  var CLOCKS = ["clock-big", "clock-flip", "clock-analog", "clock-word"];
+  function copy(o) { var c = {}; for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) c[k] = o[k]; return c; }
+  function plan(p, cf) {
+    var list = (Array.isArray(p.widgets) ? p.widgets : []).slice(), hid = [], idx = -1, i;
+    if (!cf || (!cf.face && !cf.big)) return { widgets: list, hid: hid };
+    for (i = 0; i < list.length; i++) if (list[i] && CLOCKS.indexOf(list[i].type) >= 0) { idx = i; break; }
+    if (idx < 0) return { widgets: list, hid: hid };
+    var old = list[idx], w = copy(old), type = old.type, face = cf.face || "", big = !!cf.big;
+    var hasDate = list.some(function (x) { return x && x.type === "date"; });
+    w.opts = copy(old.opts || {});
+    if (face === "flip") w.type = "clock-flip";
+    else if (face === "analogue") w.type = "clock-analog";
+    else if (face) { w.type = "clock-big"; w.opts.face = face; }
+    else if (big && type !== "clock-big") w.type = "clock-big";
+    if (w.type === "clock-big") {
+      if (type !== "clock-big") w.opts.date = big || !hasDate;
+      if (big) w.opts.date = true;
+    }
+    var px = Number(cf.px) || 400;
+    if (big) {
+      w.opts.big = true;
+      w.y = 116;
+      if (w.type === "clock-analog") { w.w = 340; w.h = 340; }
+      else if (w.type === "clock-flip") { w.opts.size = 240; w.w = 880; w.h = 400; }
+      else { w.opts.size = px; w.w = 880; w.h = Math.min(484, Math.round(px * 0.88 + 116)); if (cf.night) w.opts.night = true; }
+    } else if (w.type !== type) {   // a different clock in the old tile: sized to fit it
+      var tw = +w.w || 300, th = +w.h || 200;
+      if (w.type === "clock-big") w.opts.size = Math.max(40, Math.min(Number(old.opts && old.opts.size) || 144, Math.floor((tw - 64) / 2.8), Math.floor((th - 48 - (w.opts.date ? 56 : 0)) / 0.95)));
+      else if (w.type === "clock-flip") w.opts.size = Math.max(40, Math.min(112, Math.floor((tw - 64) / 3.6), Math.floor((th - 48) / 1.5)));
+    }
+    list[idx] = w;
+    if (big) {
+      var box = { x: +w.x, y: +w.y, r: +w.x + w.w, b: +w.y + w.h }, bottom = box.b + 16;
+      list = list.map(function (o, j) {
+        if (j === idx || !o || o.type === "message" || (o.opts && o.opts.row)) return o;
+        var ox = +o.x || 0, oy = +o.y || 0, ow = +o.w || 0, oh = +o.h || 0;
+        if (o.type === "date" && w.opts.date) { hid.push(o.type); return null; }
+        if (ox >= box.r || ox + ow <= box.x || oy >= box.b || oy + oh <= box.y) return o;
+        if (bottom + oh <= 600) { var m = copy(o); m.y = bottom; return m; }
+        hid.push(o.type);
+        return null;
+      }).filter(function (o) { return !!o; });
+    }
+    return { widgets: list, hid: hid };
+  }
+
   function build(p) {
     var root = document.documentElement, bg = p.background || {}, dim = Math.max(0, Math.min(0.8, Number(p.dim) || 0));
     kind = ["scene", "photo", "black", "colour"].indexOf(bg.kind) >= 0 ? bg.kind : "scene";
@@ -95,7 +144,7 @@
     addClass(root, "st-font-" + word(p.font, "inter"));
     if (p.texture) addClass(root, "st-tex-" + word(p.texture, "grain"));
     addClass(root, "st-bg-" + kind);
-    root.style.setProperty("--st-accent", cssColour(p.accent, "#ffd27a"));
+    root.style.setProperty("--st-accent", cssColour(get(A.accent), cssColour(p.accent, "#ffd27a")));   // the household's accent colour wins
 
     layer = document.createElement("div");
     layer.id = "style-layer";
@@ -114,7 +163,7 @@
 
     var defs = widgets();
     hasSec = false; noNp = true; items = [];
-    reflow(Array.isArray(p.widgets) ? p.widgets : [], get(A.hidden, p.id) || []).forEach(function (w) {
+    reflow(plan(p, get(A.clockCfg)).widgets, get(A.hidden, p.id) || []).forEach(function (w) {
       if (!w || typeof w.type !== "string") return;
       var type = word(w.type, "x"), el = document.createElement("div"), def = defs[w.type] || null;
       el.className = "sw sw-" + type + (def ? "" : " sw-missing");
@@ -211,6 +260,8 @@
       });
       return seen;
     },
+    // the tile types Big (the Night look's clock size) takes out of a style, for Home settings' note
+    bigHides: function (id, face) { var p = find(id); return p ? plan(p, { face: face || "", big: true, px: (get(A.clockCfg) || {}).px }).hid : []; },
     apply: apply,
     update: update,
     active: function () { return current; },
