@@ -1,0 +1,90 @@
+{
+ "kind": "style",
+ "id": "log-cabin",
+ "version": 1,
+ "name": "Hearthside Lodge",
+ "sub": "Warm logs, firelight and a quiet evening in",
+ "category": "Cosy",
+ "background": {
+  "kind": "photo",
+  "src": "img/bg.jpg",
+  "dim": 0.15
+ },
+ "dim": 0.05,
+ "font": "cormorant",
+ "panel": "paper",
+ "corner": "soft",
+ "texture": "grain",
+ "accent": "#f0a35a",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 24
+   }
+  },
+  {
+   "type": "clock-big",
+   "x": 96,
+   "y": 120,
+   "w": 540,
+   "h": 250,
+   "opts": {
+    "date": true,
+    "size": 150
+   }
+  },
+  {
+   "type": "words",
+   "x": 96,
+   "y": 390,
+   "w": 540,
+   "h": 210,
+   "opts": {
+    "text": "Kettle on. Fire lit. Nowhere to be.",
+    "size": 48
+   }
+  },
+  {
+   "type": "weather-now",
+   "x": 660,
+   "y": 120,
+   "w": 360,
+   "h": 230,
+   "opts": {}
+  },
+  {
+   "type": "sun",
+   "x": 660,
+   "y": 370,
+   "w": 360,
+   "h": 230,
+   "opts": {}
+  },
+  {
+   "type": "quote",
+   "x": 1044,
+   "y": 120,
+   "w": 780,
+   "h": 200,
+   "opts": {}
+  },
+  {
+   "type": "agenda",
+   "x": 1044,
+   "y": 340,
+   "w": 780,
+   "h": 260,
+   "opts": {
+    "count": 3,
+    "size": 24
+   }
+  }
+ ],
+ "note": "Original design: our own drawn log wall and window, not the shop's cabin."
+}

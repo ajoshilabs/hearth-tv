@@ -26,9 +26,9 @@ android {
         // must never be offered another app's releases. Updater.kt checks the format.
         val updateRepo = (project.findProperty("updateRepo") as String? ?: "").trim()
         buildConfigField("String", "UPDATE_REPO", "\"" + updateRepo.filter { it.isLetterOrDigit() || it in "/._-" } + "\"")
-        // The Theme Store's catalog (themes.json on a GitHub release): -PthemeStore=<https url>.
+        // The Theme Store's catalog (packs/catalog.json in the repo, catalog v2): -PthemeStore=<https url>.
         // Empty hides the store. docs/THEME-STORE.md.
-        val themeStore = (project.findProperty("themeStore") as String? ?: "https://github.com/ajoshilabs/hearth-tv/releases/download/themes/themes.json").trim()
+        val themeStore = (project.findProperty("themeStore") as String? ?: "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/catalog.json").trim()
         buildConfigField("String", "THEME_STORE", "\"" + themeStore.filter { !it.isWhitespace() && it != '"' && it != '\\' } + "\"")
     }
     buildFeatures { buildConfig = true }

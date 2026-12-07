@@ -1,0 +1,85 @@
+{
+ "kind": "style",
+ "id": "app-folders",
+ "version": 1,
+ "name": "Open Shelf",
+ "sub": "A calm clock and your people, with your apps waiting just below",
+ "category": "Calm",
+ "background": {
+  "kind": "photo",
+  "src": "img/bg.jpg",
+  "dim": 0.38
+ },
+ "dim": 0.05,
+ "font": "cormorant",
+ "panel": "bare",
+ "corner": "soft",
+ "texture": null,
+ "accent": "#cfe8ff",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 24
+   }
+  },
+  {
+   "type": "clock-big",
+   "x": 96,
+   "y": 140,
+   "w": 900,
+   "h": 310,
+   "opts": {
+    "size": 210,
+    "date": true
+   }
+  },
+  {
+   "type": "words",
+   "x": 96,
+   "y": 470,
+   "w": 900,
+   "h": 110,
+   "opts": {
+    "text": "Your apps are just below  \u2193",
+    "size": 44
+   }
+  },
+  {
+   "type": "greeting",
+   "x": 1100,
+   "y": 150,
+   "w": 724,
+   "h": 100,
+   "opts": {
+    "size": 44
+   }
+  },
+  {
+   "type": "weather-now",
+   "x": 1100,
+   "y": 270,
+   "w": 724,
+   "h": 170,
+   "opts": {
+    "size": 34
+   }
+  },
+  {
+   "type": "next-event",
+   "x": 1100,
+   "y": 460,
+   "w": 724,
+   "h": 140,
+   "opts": {
+    "size": 28
+   }
+  }
+ ],
+ "note": "Adapted: widgets cannot take focus, so there are no app folders or grid. The home's own apps row is always right under this design, and the tile says so."
+}

@@ -1,0 +1,103 @@
+{
+ "kind": "style",
+ "id": "couch-original",
+ "version": 1,
+ "name": "Hearth Original",
+ "sub": "The classic Hearth home: a big clock, the weather and your day",
+ "category": "Classic",
+ "background": {
+  "kind": "scene"
+ },
+ "dim": 0.2,
+ "font": "jost",
+ "panel": "glass",
+ "corner": "soft",
+ "texture": null,
+ "accent": "#ffd27a",
+ "note": "Close equivalent of the gallery's original starter: clock, weather, agenda. Uses the built-in Night scenes, so no pictures in the pack.",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 24
+   }
+  },
+  {
+   "type": "greeting",
+   "x": 96,
+   "y": 118,
+   "w": 640,
+   "h": 80,
+   "opts": {
+    "size": 26
+   }
+  },
+  {
+   "type": "clock-big",
+   "x": 96,
+   "y": 210,
+   "w": 640,
+   "h": 250,
+   "opts": {
+    "date": true
+   }
+  },
+  {
+   "type": "weather-now",
+   "x": 96,
+   "y": 480,
+   "w": 640,
+   "h": 120,
+   "opts": {
+    "line": true,
+    "size": 26
+   }
+  },
+  {
+   "type": "weather-hourly",
+   "x": 780,
+   "y": 120,
+   "w": 1044,
+   "h": 170,
+   "opts": {
+    "count": 8
+   }
+  },
+  {
+   "type": "agenda",
+   "x": 780,
+   "y": 310,
+   "w": 640,
+   "h": 290,
+   "opts": {
+    "count": 3,
+    "size": 22
+   }
+  },
+  {
+   "type": "next-event",
+   "x": 1450,
+   "y": 310,
+   "w": 374,
+   "h": 140,
+   "opts": {
+    "size": 22
+   }
+  },
+  {
+   "type": "sports",
+   "x": 1450,
+   "y": 470,
+   "w": 374,
+   "h": 130,
+   "opts": {
+    "max": 2
+   }
+  }
+ ]
+}

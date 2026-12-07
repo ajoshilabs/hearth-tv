@@ -1,0 +1,88 @@
+{
+ "kind": "style",
+ "id": "game-day",
+ "version": 1,
+ "name": "Game Day",
+ "sub": "Scores up top, the clock and the weather for kick-off",
+ "category": "Sports",
+ "background": {
+  "kind": "photo",
+  "src": "img/bg.jpg",
+  "dim": 0.15
+ },
+ "dim": 0.0,
+ "font": "antonio",
+ "panel": "solid",
+ "corner": "square",
+ "texture": null,
+ "accent": "#c6ff3d",
+ "note": "Gallery's sports design adapted: scores come from the sports tile (followed teams); no league tables or headlines.",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 26
+   }
+  },
+  {
+   "type": "sports",
+   "x": 96,
+   "y": 120,
+   "w": 900,
+   "h": 480,
+   "opts": {
+    "max": 4,
+    "size": 30
+   }
+  },
+  {
+   "type": "clock-big",
+   "x": 1030,
+   "y": 120,
+   "w": 380,
+   "h": 200,
+   "opts": {
+    "size": 120
+   }
+  },
+  {
+   "type": "countdown",
+   "x": 1440,
+   "y": 120,
+   "w": 384,
+   "h": 200,
+   "opts": {
+    "label": "Next game"
+   }
+  },
+  {
+   "type": "weather-now",
+   "x": 1030,
+   "y": 340,
+   "w": 380,
+   "h": 260,
+   "opts": {
+    "size": 28
+   }
+  },
+  {
+   "type": "world-clocks",
+   "x": 1440,
+   "y": 340,
+   "w": 384,
+   "h": 260,
+   "opts": {
+    "zones": [
+     "America/New_York",
+     "Europe/London",
+     "Asia/Tokyo"
+    ]
+   }
+  }
+ ]
+}

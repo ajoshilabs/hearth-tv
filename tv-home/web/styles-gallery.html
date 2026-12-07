@@ -44,7 +44,11 @@
 <h2>Widgets alone</h2>
 <p class="n">Each type in each panel style, over a scene. Font and corner follow the selectors above.</p>
 <div id="alone"></div>
+<h2>Gallery-pack widgets, small and large</h2>
+<p class="n">Each new type at about 300x150 and at 1000x500, glass panel over a scene. Uses demo data, no network.</p>
+<div id="packs"></div>
 
+<script>window.HearthWidgetData = { mock: true };</script>
 <script src="style-widgets.js"></script>
 <script src="style-presets.js"></script>
 <link rel="stylesheet" href="sports.css">
@@ -83,7 +87,16 @@
       motd: { text: "Pizza night is on, and everyone helps with the dishes.", from: "Mum" },
       music: { title: "Harvest Moon", artist: "Neil Young", cover: "backgrounds/aresquiers-beach.jpg", playing: true },
       person: { id: "amit", name: "Amit" },
-      photo: "backgrounds/scene-golden.jpg", lighter: false
+      photo: "backgrounds/scene-golden.jpg", lighter: false,
+      photos: ["backgrounds/scene-golden.jpg", "backgrounds/scene-water.jpg", "backgrounds/scene-dawn.jpg"],
+      keep: [
+        { title: "Bluey", art: "backgrounds/scene-water.jpg", progress: 0.6 },
+        { title: "Planet Earth III", art: "backgrounds/grose-valley.jpg", progress: 0.2 },
+        { title: "The Bear", art: "backgrounds/scene-night.jpg" },
+        { title: "Gardening Australia", art: "backgrounds/scene-fog.jpg", progress: 0.85 },
+        { title: "MasterChef", art: "backgrounds/albury-storm.jpg" },
+        { title: "Doctor Who", art: "backgrounds/scene-dawn.jpg", progress: 0.4 }
+      ]
     };
   }
 
@@ -139,7 +152,7 @@
     frames.forEach(function (fr) {
       [].forEach.call(fr.layer.children, function (d) { put(d, d.__t, d.__o, c); });
     });
-    drawAlone();
+    drawAlone(); drawPacks();
   }
   function fit() {
     var k = (document.body.clientWidth - 56) / 1920;
@@ -156,6 +169,33 @@
     "agenda": [700, 280], "next-event": [330, 200], "message": [620, 180], "nowplaying": [460, 170], "photo": [360, 240], "sports": [520, 190]
   };
   var OPT = { "weather-hourly": { count: 8 }, "message": { size: 28 }, "agenda": { count: 3, size: 22 }, "next-event": { size: 22 } };
+  var PACK = [
+    ["big-temp", {}], ["world-clocks", {}], ["month", {}], ["slideshow", { secs: 4, kenburns: true }], ["quote", {}],
+    ["countdown", { date: "2026-12-25", label: "Christmas", sleeps: true }], ["welcome", {}], ["keep-row", {}],
+    ["uv", {}], ["air", {}], ["surf", {}], ["words", { text: "Dinner at 6. Shoes off at the door, please." }],
+    ["art-frame", { caption: "Golden hour", src: "backgrounds/scene-golden.jpg" }], ["sun", {}]
+  ];
+  var SZ = [[300, 150], [1000, 500]];
+  function drawPacks() {
+    var host = $("packs"); host.innerHTML = "";
+    var c = ctx(), font = $("font").value, corner = $("corner").value;
+    PACK.forEach(function (pk, n) {
+      var h = document.createElement("h3"); h.textContent = pk[0]; host.appendChild(h);
+      var g = document.createElement("div"); g.className = "grid"; host.appendChild(g);
+      SZ.forEach(function (s) {
+        var cell = document.createElement("div"), pad = 18;
+        cell.className = "cell st-panel-glass st-corner-" + corner + " st-font-" + font + ($("lighter").checked ? " lighter" : "");
+        cell.style.width = (s[0] + pad * 2) + "px"; cell.style.height = (s[1] + pad * 2) + "px";
+        cell.style.backgroundImage = "url(backgrounds/" + ["scene-night", "scene-water", "scene-dawn"][n % 3] + ".jpg)";
+        cell.style.setProperty("--st-accent", "#ffd27a");
+        var d = document.createElement("div"); d.className = "sw sw-" + pk[0];
+        d.style.left = pad + "px"; d.style.top = pad + "px"; d.style.width = s[0] + "px"; d.style.height = s[1] + "px";
+        cell.appendChild(d); g.appendChild(cell);
+        var cp = document.createElement("div"); cp.className = "cap"; cp.textContent = s[0] + "x" + s[1]; cell.appendChild(cp);
+        put(d, pk[0], pk[1], c);
+      });
+    });
+  }
   var PANELS = ["glass", "solid", "tint", "paper", "bare"];
   function drawAlone() {
     var host = $("alone"); host.innerHTML = "";

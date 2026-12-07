@@ -1,0 +1,150 @@
+{
+ "kind": "style",
+ "id": "packed-bento",
+ "version": 1,
+ "name": "Full Grid",
+ "sub": "Everything at once, in tidy colour tiles",
+ "category": "Dashboard",
+ "background": {
+  "kind": "photo",
+  "src": "img/bg.jpg",
+  "dim": 0.5
+ },
+ "dim": 0.1,
+ "font": "nunito",
+ "panel": "tint",
+ "corner": "round",
+ "texture": null,
+ "accent": "#ffc989",
+ "note": "Densest layout in the store: 11 tiles. Smart-home tiles from the gallery are not available.",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 22,
+    "tint": "#3a4a3f"
+   }
+  },
+  {
+   "type": "clock-analog",
+   "x": 96,
+   "y": 120,
+   "w": 200,
+   "h": 200,
+   "opts": {
+    "tint": "#262a3a"
+   }
+  },
+  {
+   "type": "weather-now",
+   "x": 316,
+   "y": 120,
+   "w": 300,
+   "h": 200,
+   "opts": {
+    "tint": "#2a5da8",
+    "size": 22,
+    "range": false
+   }
+  },
+  {
+   "type": "month",
+   "x": 636,
+   "y": 120,
+   "w": 380,
+   "h": 480,
+   "opts": {
+    "tint": "#2b3142"
+   }
+  },
+  {
+   "type": "agenda",
+   "x": 1036,
+   "y": 120,
+   "w": 420,
+   "h": 230,
+   "opts": {
+    "tint": "#35304a",
+    "count": 3,
+    "size": 18
+   }
+  },
+  {
+   "type": "big-temp",
+   "x": 96,
+   "y": 340,
+   "w": 200,
+   "h": 260,
+   "opts": {
+    "tint": "#6b3a52"
+   }
+  },
+  {
+   "type": "sun",
+   "x": 316,
+   "y": 340,
+   "w": 300,
+   "h": 260,
+   "opts": {
+    "tint": "#7a4a2a"
+   }
+  },
+  {
+   "type": "countdown",
+   "x": 1036,
+   "y": 370,
+   "w": 420,
+   "h": 110,
+   "opts": {
+    "tint": "#3f3b6e"
+   }
+  },
+  {
+   "type": "nowplaying",
+   "x": 1036,
+   "y": 500,
+   "w": 420,
+   "h": 100,
+   "opts": {
+    "tint": "#2f3b4a",
+    "size": 18
+   }
+  },
+  {
+   "type": "uv",
+   "x": 1476,
+   "y": 120,
+   "w": 348,
+   "h": 140,
+   "opts": {
+    "tint": "#5a4a1f"
+   }
+  },
+  {
+   "type": "air",
+   "x": 1476,
+   "y": 280,
+   "w": 348,
+   "h": 140,
+   "opts": {
+    "tint": "#1f5a4a"
+   }
+  },
+  {
+   "type": "sports",
+   "x": 1476,
+   "y": 440,
+   "w": 348,
+   "h": 160,
+   "opts": {
+    "tint": "#2f4a3a",
+    "max": 2
+   }
+  }
+ ]
+}

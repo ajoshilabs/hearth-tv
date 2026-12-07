@@ -24,6 +24,8 @@
   S.en = {
     // ---- the home ----
     keep_watching: "Keep watching",
+    keep_on: "Show Keep watching",
+    keep_on_sub: "The row of shows you're part-way through. Off hides it; the people switch and Now playing stay.",
     who_watching: "Who is watching",
     apps: "Apps",
     more_apps: "More apps",
@@ -164,6 +166,9 @@
     sports_vs: "vs",
     sports_at: "at",
     style_head: "Style",
+    style_installed_head: "From the Theme Store",
+    ts_looks: "Looks",
+    ts_styles: "Styles",
     style_off: "Off",
     style_off_sub: "The Night look as it is",
     style_tiles_head: "Tiles in {name}",
@@ -215,7 +220,7 @@
     "look_fortnite-2": "Fortnite Chapter 2",
     "look_fortnite-2_sub": "Midas' gold, The Agency and the flooded island",
     sec_themes: "Theme Store",
-    ts_storage: "Themes use {used} · {free} free on this TV",
+    ts_storage: "Downloads use {used} · {free} free on this TV",
     ts_loading: "Looking for themes...",
     ts_off: "The Theme Store is switched off in this copy of Hearth TV.",
     ts_none: "No themes are on offer yet.",

@@ -145,6 +145,71 @@ class ThemeStoreTest {
         assertEquals(listOf("demo"), themes.list()!!.toList())
     }
 
+    private fun goodStyle(id: String = "demo-style", version: Int = 1) = zipOf(
+        "style.json" to """{"kind":"style","id":"$id","version":$version,"name":"Demo Style","widgets":[{"type":"clock-big","x":1,"y":2,"w":3,"h":4}]}""",
+        "img/bg.jpg" to "jpgdata", "CREDITS.md" to "credits")
+
+    private fun styleEntry(id: String, bytes: ByteArray) = entryFor(id, bytes).copy(kind = "style")
+
+    @Test fun catalogV2ReadsKindsAndKeepsV1Working() {
+        val sha = "b".repeat(64)
+        val v2 = """{"v":2,"packs":[
+          {"id":"hogwarts","kind":"look","name":"Hogwarts","version":2,"size":1000,"sha256":"$sha","url":"https://h/a.zip","preview":"https://h/p.jpg"},
+          {"id":"cinema","kind":"style","name":"Cinema","category":"Movies","version":1,"size":500,"sha256":"$sha","url":"https://h/c.zip","preview":null},
+          {"id":"cinema","kind":"style","version":1,"size":500,"sha256":"$sha","url":"https://h/c2.zip"},
+          {"id":"weird","kind":"plugin","version":1,"size":500,"sha256":"$sha","url":"https://h/w.zip"}]}"""
+        val list = ThemeStore.parseCatalog(v2)
+        assertEquals(listOf("hogwarts", "cinema"), list.map { it.id })
+        assertEquals(listOf("look", "style"), list.map { it.kind })
+        assertEquals("Movies", list[1].category)
+        assertEquals("", list[1].preview)
+        val v1 = ThemeStore.parseCatalog("""{"v":1,"themes":[{"id":"star-wars","version":1,"size":10,"sha256":"$sha","url":"https://h/s.zip"}]}""")
+        assertEquals("look", v1[0].kind)
+    }
+
+    @Test fun stylePackInstallsAndUninstalls() {
+        val styles = File(tmp.root, "styles")
+        val bytes = goodStyle()
+        val zip = tmp.newFile().also { it.writeBytes(bytes) }
+        ThemeStore.installZip(styles, zip, styleEntry("demo-style", bytes))
+        assertEquals("jpgdata", File(styles, "demo-style/img/bg.jpg").readText())
+        assertEquals(setOf("demo-style"), ThemeStore.installedStyles(styles).keys)
+        val json = org.json.JSONArray(ThemeStore.stylePacksJson(styles, "home.tvos.invalid"))
+        assertEquals("http://home.tvos.invalid/styles/demo-style/", json.getJSONObject(0).getString("base"))
+        assertEquals(1, json.getJSONObject(0).getInt("version"))
+        assertTrue(ThemeStore.uninstallDir(styles, "demo-style") > 0)
+        assertTrue(ThemeStore.installedStyles(styles).isEmpty())
+    }
+
+    @Test fun stylePackMustMatchIdAndHaveWidgets() {
+        val styles = tmp.newFolder("styles")
+        fun go(bytes: ByteArray, id: String = "demo-style") {
+            val zip = tmp.newFile().also { it.writeBytes(bytes) }
+            ThemeStore.installZip(styles, zip, styleEntry(id, bytes))
+        }
+        expectBad("bad") { go(goodStyle("other")) }
+        expectBad("bad") { go(zipOf("style.json" to """{"kind":"style","id":"demo-style"}""")) }
+        expectBad("bad") { go(zipOf("img/a.jpg" to "x")) }
+        expectBad("bad") { go(zipOf("style.json" to """{"id":"demo-style","widgets":[]}""", "../x.json" to "{}")) }
+        expectBad("bad") { go(zipOf("style.json" to """{"id":"demo-style","widgets":[]}""", "run.sh" to "x")) }
+        assertTrue(styles.listFiles().orEmpty().isEmpty())
+    }
+
+    @Test fun styleFilesAreServedOnlyFromInsideThePack() {
+        val styles = File(tmp.root, "styles")
+        val bytes = goodStyle()
+        ThemeStore.installZip(styles, tmp.newFile().also { it.writeBytes(bytes) }, styleEntry("demo-style", bytes))
+        File(styles, "secret.json").writeText("{}")
+        assertTrue(ThemeStore.styleFile(styles, "demo-style", "style.json") != null)
+        assertTrue(ThemeStore.styleFile(styles, "demo-style", "img/bg.jpg") != null)
+        assertEquals(null, ThemeStore.styleFile(styles, "demo-style", "../secret.json"))
+        assertEquals(null, ThemeStore.styleFile(styles, "demo-style", "img/../../secret.json"))
+        assertEquals(null, ThemeStore.styleFile(styles, "demo-style", "/etc/passwd"))
+        assertEquals(null, ThemeStore.styleFile(styles, "..", "secret.json"))
+        assertEquals(null, ThemeStore.styleFile(styles, "demo-style", "img"))
+        assertEquals(null, ThemeStore.styleFile(styles, "demo-style", "missing.png"))
+    }
+
     @Test fun downloadFollowsARedirectAndStopsAtTheLimit() {
         val body = goodPack()
         val server = java.net.ServerSocket(0, 10, java.net.InetAddress.getByName("127.0.0.1"))

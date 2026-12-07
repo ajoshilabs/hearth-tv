@@ -1,0 +1,102 @@
+{
+ "kind": "style",
+ "id": "guest-welcome",
+ "version": 1,
+ "name": "Welcome Home",
+ "sub": "A warm hello for visitors, with the weather and the time",
+ "category": "Guests",
+ "background": {
+  "kind": "photo",
+  "src": "img/bg.jpg",
+  "dim": 0.35
+ },
+ "dim": 0.1,
+ "font": "cormorant",
+ "panel": "tint",
+ "corner": "soft",
+ "texture": null,
+ "accent": "#ffe3b0",
+ "note": "Edit opts.text on the words tile to put your Wi-Fi name and password or house notes there.",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 26,
+    "tint": "#33261c"
+   }
+  },
+  {
+   "type": "welcome",
+   "x": 96,
+   "y": 120,
+   "w": 900,
+   "h": 220,
+   "opts": {
+    "tint": "#3a2a1f"
+   }
+  },
+  {
+   "type": "words",
+   "x": 96,
+   "y": 360,
+   "w": 900,
+   "h": 240,
+   "opts": {
+    "tint": "#2a2a33",
+    "text": "Make yourself at home. Wi-Fi: your network name, password on the fridge. Remote is on the table."
+   }
+  },
+  {
+   "type": "clock-big",
+   "x": 1030,
+   "y": 120,
+   "w": 380,
+   "h": 200,
+   "opts": {
+    "tint": "#2d3a45",
+    "size": 100
+   }
+  },
+  {
+   "type": "weather-now",
+   "x": 1030,
+   "y": 340,
+   "w": 380,
+   "h": 260,
+   "opts": {
+    "tint": "#2a5da8",
+    "size": 26
+   }
+  },
+  {
+   "type": "sun",
+   "x": 1440,
+   "y": 120,
+   "w": 384,
+   "h": 230,
+   "opts": {
+    "tint": "#6b3a2a"
+   }
+  },
+  {
+   "type": "world-clocks",
+   "x": 1440,
+   "y": 370,
+   "w": 384,
+   "h": 230,
+   "opts": {
+    "tint": "#35304a",
+    "zones": [
+     "America/New_York",
+     "Europe/London",
+     "Asia/Kolkata"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,107 @@
+{
+ "kind": "style",
+ "id": "brickyard",
+ "version": 1,
+ "name": "Block Builder",
+ "sub": "Chunky colour tiles over a studded building plate",
+ "category": "Kids",
+ "background": {
+  "kind": "photo",
+  "src": "img/bg.jpg",
+  "dim": 0.5
+ },
+ "dim": 0.1,
+ "font": "antonio",
+ "panel": "tint",
+ "corner": "square",
+ "texture": null,
+ "accent": "#ffd23f",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 24,
+    "tint": "#2a2f3a"
+   }
+  },
+  {
+   "type": "clock-big",
+   "x": 96,
+   "y": 120,
+   "w": 520,
+   "h": 230,
+   "opts": {
+    "date": true,
+    "tint": "#c8242b"
+   }
+  },
+  {
+   "type": "weather-now",
+   "x": 636,
+   "y": 120,
+   "w": 320,
+   "h": 230,
+   "opts": {
+    "tint": "#1b5fc4"
+   }
+  },
+  {
+   "type": "month",
+   "x": 976,
+   "y": 120,
+   "w": 360,
+   "h": 480,
+   "opts": {
+    "tint": "#2a2f3a"
+   }
+  },
+  {
+   "type": "agenda",
+   "x": 1356,
+   "y": 120,
+   "w": 468,
+   "h": 330,
+   "opts": {
+    "count": 3,
+    "tint": "#1f8a3a",
+    "size": 22
+   }
+  },
+  {
+   "type": "countdown",
+   "x": 1356,
+   "y": 470,
+   "w": 468,
+   "h": 130,
+   "opts": {
+    "tint": "#d19a00"
+   }
+  },
+  {
+   "type": "next-event",
+   "x": 96,
+   "y": 370,
+   "w": 420,
+   "h": 230,
+   "opts": {
+    "tint": "#7b3fb0"
+   }
+  },
+  {
+   "type": "quote",
+   "x": 536,
+   "y": 370,
+   "w": 420,
+   "h": 230,
+   "opts": {
+    "tint": "#d86a12"
+   }
+  }
+ ],
+ "note": "Our own drawn studded plate and plain bricks (no brand marks, no figures)."
+}

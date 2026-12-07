@@ -1,0 +1,96 @@
+{
+ "kind": "style",
+ "id": "reef-tank",
+ "version": 1,
+ "name": "Tidepool Window",
+ "sub": "Fish, light rays, UV and air quality, as if the TV were a tank",
+ "category": "Nature",
+ "background": {
+  "kind": "photo",
+  "src": "img/bg.jpg",
+  "dim": 0.15
+ },
+ "dim": 0.05,
+ "font": "nunito",
+ "panel": "glass",
+ "corner": "pill",
+ "texture": null,
+ "accent": "#7fe9e0",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 24
+   }
+  },
+  {
+   "type": "clock-big",
+   "x": 96,
+   "y": 120,
+   "w": 560,
+   "h": 240,
+   "opts": {
+    "date": true
+   }
+  },
+  {
+   "type": "air",
+   "x": 96,
+   "y": 380,
+   "w": 270,
+   "h": 220,
+   "opts": {}
+  },
+  {
+   "type": "uv",
+   "x": 386,
+   "y": 380,
+   "w": 270,
+   "h": 220,
+   "opts": {}
+  },
+  {
+   "type": "weather-hourly",
+   "x": 680,
+   "y": 120,
+   "w": 700,
+   "h": 170,
+   "opts": {
+    "count": 6
+   }
+  },
+  {
+   "type": "weather-now",
+   "x": 680,
+   "y": 310,
+   "w": 340,
+   "h": 290,
+   "opts": {}
+  },
+  {
+   "type": "sun",
+   "x": 1044,
+   "y": 310,
+   "w": 336,
+   "h": 290,
+   "opts": {}
+  },
+  {
+   "type": "agenda",
+   "x": 1404,
+   "y": 120,
+   "w": 420,
+   "h": 480,
+   "opts": {
+    "count": 4,
+    "size": 22
+   }
+  }
+ ],
+ "note": "Original design with our own drawn reef. Surf height is left out on purpose: it shows nothing inland."
+}

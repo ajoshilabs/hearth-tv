@@ -1,0 +1,109 @@
+{
+ "kind": "style",
+ "id": "smart-home",
+ "version": 1,
+ "name": "Home Status",
+ "sub": "Weather, air, UV and sun: the conditions around your home",
+ "category": "Home",
+ "background": {
+  "kind": "photo",
+  "src": "img/bg.jpg",
+  "dim": 0.45
+ },
+ "dim": 0.1,
+ "font": "inter",
+ "panel": "tint",
+ "corner": "round",
+ "texture": null,
+ "accent": "#7bd88f",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 24
+   }
+  },
+  {
+   "type": "big-temp",
+   "x": 96,
+   "y": 120,
+   "w": 340,
+   "h": 230,
+   "opts": {
+    "tint": "#2a5da8"
+   }
+  },
+  {
+   "type": "weather-week",
+   "x": 96,
+   "y": 370,
+   "w": 340,
+   "h": 230,
+   "opts": {
+    "tint": "#2b3142",
+    "layout": "col",
+    "count": 5,
+    "size": 20
+   }
+  },
+  {
+   "type": "weather-hourly",
+   "x": 460,
+   "y": 120,
+   "w": 640,
+   "h": 170,
+   "opts": {
+    "count": 6,
+    "tint": "#2b3142"
+   }
+  },
+  {
+   "type": "air",
+   "x": 460,
+   "y": 310,
+   "w": 310,
+   "h": 290,
+   "opts": {
+    "tint": "#2f4a3a"
+   }
+  },
+  {
+   "type": "uv",
+   "x": 790,
+   "y": 310,
+   "w": 310,
+   "h": 290,
+   "opts": {
+    "tint": "#6b3a52"
+   }
+  },
+  {
+   "type": "sun",
+   "x": 1124,
+   "y": 120,
+   "w": 700,
+   "h": 230,
+   "opts": {
+    "tint": "#3f3b6e"
+   }
+  },
+  {
+   "type": "agenda",
+   "x": 1124,
+   "y": 370,
+   "w": 700,
+   "h": 230,
+   "opts": {
+    "count": 3,
+    "tint": "#2b3142",
+    "size": 22
+   }
+  }
+ ],
+ "note": "Adapted: no Home Assistant here, so no aircon, lights, locks or doorbell camera. This is a conditions dashboard instead (weather, air quality, UV, sunrise and sunset, agenda)."
+}

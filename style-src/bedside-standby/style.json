@@ -1,0 +1,64 @@
+{
+ "kind": "style",
+ "id": "bedside-standby",
+ "version": 1,
+ "name": "Bedside",
+ "sub": "Dim amber numbers on pure black for the night table",
+ "category": "Night",
+ "background": {
+  "kind": "black"
+ },
+ "dim": 0.0,
+ "font": "antonio",
+ "panel": "bare",
+ "corner": "square",
+ "texture": null,
+ "accent": "#d9733a",
+ "note": "OLED-safe black, warm low-blue light, no photos and nothing bright. Alarm clock itself is not available.",
+ "widgets": [
+  {
+   "type": "clock-big",
+   "x": 96,
+   "y": 130,
+   "w": 1000,
+   "h": 380,
+   "opts": {
+    "size": 340,
+    "date": false,
+    "seconds": false
+   }
+  },
+  {
+   "type": "date",
+   "x": 96,
+   "y": 520,
+   "w": 800,
+   "h": 80,
+   "opts": {
+    "size": 44
+   }
+  },
+  {
+   "type": "weather-now",
+   "x": 1200,
+   "y": 130,
+   "w": 620,
+   "h": 120,
+   "opts": {
+    "line": true,
+    "size": 26,
+    "range": false
+   }
+  },
+  {
+   "type": "next-event",
+   "x": 1200,
+   "y": 300,
+   "w": 620,
+   "h": 170,
+   "opts": {
+    "size": 26
+   }
+  }
+ ]
+}

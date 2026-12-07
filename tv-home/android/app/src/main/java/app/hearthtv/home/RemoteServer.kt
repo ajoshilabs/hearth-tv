@@ -159,6 +159,7 @@ class RemoteServer(private val activity: MainActivity) {
         val p = path.substringBefore('?')
         when {
             method == "GET" && p == "/" -> respond(out, 200, "text/html; charset=utf-8", Assets.text(ctx, "remote/index.html"))
+            method == "GET" && (p == "/hub" || p == "/all") -> respond(out, 200, "text/html; charset=utf-8", Assets.text(ctx, "remote/hub.html"))
             method == "GET" && p == "/remote.css" -> respond(out, 200, "text/css; charset=utf-8", Assets.text(ctx, "remote/remote.css"))
             method == "GET" && p == "/remote.js" -> respond(out, 200, "application/javascript; charset=utf-8", Assets.text(ctx, "remote/remote.js"))
             method == "GET" && p == "/icon-192.png" -> respondBytes(out, 200, "image/png", Icon.png(ctx, 192))

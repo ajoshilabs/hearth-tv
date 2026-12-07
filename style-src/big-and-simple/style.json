@@ -1,0 +1,60 @@
+{
+ "kind": "style",
+ "id": "big-and-simple",
+ "version": 1,
+ "name": "Big and Simple",
+ "sub": "Only the time, the date and the temperature, very large",
+ "category": "Simple",
+ "background": {
+  "kind": "colour",
+  "colour": "#0f1317"
+ },
+ "dim": 0.0,
+ "font": "inter",
+ "panel": "bare",
+ "corner": "soft",
+ "texture": null,
+ "accent": "#ffd400",
+ "note": "Built for sitting far away or poor eyesight: three huge things and nothing else.",
+ "widgets": [
+  {
+   "type": "clock-big",
+   "x": 96,
+   "y": 120,
+   "w": 1100,
+   "h": 330,
+   "opts": {
+    "size": 300,
+    "date": false
+   }
+  },
+  {
+   "type": "date",
+   "x": 96,
+   "y": 470,
+   "w": 1100,
+   "h": 120,
+   "opts": {
+    "size": 64
+   }
+  },
+  {
+   "type": "big-temp",
+   "x": 1260,
+   "y": 150,
+   "w": 564,
+   "h": 300,
+   "opts": {}
+  },
+  {
+   "type": "next-event",
+   "x": 1260,
+   "y": 470,
+   "w": 564,
+   "h": 130,
+   "opts": {
+    "size": 34
+   }
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "kind": "style",
+ "id": "music-room",
+ "version": 1,
+ "name": "Listening Room",
+ "sub": "What's playing, big, with the time and a quote",
+ "category": "Music",
+ "background": {
+  "kind": "photo",
+  "src": "img/bg.jpg",
+  "dim": 0.05
+ },
+ "dim": 0.0,
+ "font": "inter",
+ "panel": "tint",
+ "corner": "pill",
+ "texture": null,
+ "accent": "#ff6fb0",
+ "note": "Gallery's music design adapted: Now playing comes from Hearth's own music data; no playlists or controls.",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 24,
+    "tint": "#2a1740"
+   }
+  },
+  {
+   "type": "nowplaying",
+   "x": 96,
+   "y": 130,
+   "w": 860,
+   "h": 300,
+   "opts": {
+    "tint": "#3b1f5c",
+    "size": 28
+   }
+  },
+  {
+   "type": "clock-big",
+   "x": 96,
+   "y": 450,
+   "w": 420,
+   "h": 150,
+   "opts": {
+    "tint": "#241a45",
+    "size": 96
+   }
+  },
+  {
+   "type": "weather-now",
+   "x": 540,
+   "y": 450,
+   "w": 416,
+   "h": 150,
+   "opts": {
+    "tint": "#1f2f5c",
+    "size": 18,
+    "range": false
+   }
+  },
+  {
+   "type": "quote",
+   "x": 1000,
+   "y": 130,
+   "w": 500,
+   "h": 300,
+   "opts": {
+    "tint": "#4a1d46"
+   }
+  },
+  {
+   "type": "date",
+   "x": 1000,
+   "y": 450,
+   "w": 500,
+   "h": 150,
+   "opts": {
+    "tint": "#2d2150",
+    "stacked": true,
+    "size": 34
+   }
+  }
+ ]
+}

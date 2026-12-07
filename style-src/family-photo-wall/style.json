@@ -1,0 +1,89 @@
+{
+ "kind": "style",
+ "id": "family-photo-wall",
+ "version": 1,
+ "name": "Family Wall",
+ "sub": "Your photos taking turns, a big temperature and the day ahead",
+ "category": "Family photos",
+ "background": {
+  "kind": "photo",
+  "src": "img/bg.jpg",
+  "dim": 0.45
+ },
+ "dim": 0.1,
+ "font": "nunito",
+ "panel": "glass",
+ "corner": "round",
+ "texture": null,
+ "accent": "#ffcf8a",
+ "note": "The pack ships 5 sample photos; with none listed the slideshow uses the home's own scenes / your photos (ctx.photos).",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 24
+   }
+  },
+  {
+   "type": "slideshow",
+   "x": 96,
+   "y": 120,
+   "w": 1000,
+   "h": 480,
+   "opts": {
+    "photos": [
+     "img/p1.jpg",
+     "img/p2.jpg",
+     "img/p3.jpg",
+     "img/p4.jpg",
+     "img/p5.jpg"
+    ],
+    "secs": 9
+   }
+  },
+  {
+   "type": "big-temp",
+   "x": 1130,
+   "y": 120,
+   "w": 340,
+   "h": 230,
+   "opts": {}
+  },
+  {
+   "type": "date",
+   "x": 1500,
+   "y": 120,
+   "w": 324,
+   "h": 230,
+   "opts": {
+    "stacked": true,
+    "size": 40
+   }
+  },
+  {
+   "type": "clock-big",
+   "x": 1130,
+   "y": 370,
+   "w": 340,
+   "h": 230,
+   "opts": {
+    "size": 110
+   }
+  },
+  {
+   "type": "next-event",
+   "x": 1500,
+   "y": 370,
+   "w": 324,
+   "h": 230,
+   "opts": {
+    "size": 22
+   }
+  }
+ ]
+}

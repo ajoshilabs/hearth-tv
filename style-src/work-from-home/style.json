@@ -1,0 +1,91 @@
+{
+ "kind": "style",
+ "id": "work-from-home",
+ "version": 1,
+ "name": "Desk Day",
+ "sub": "Time zones, your meetings and the month at a glance",
+ "category": "Productivity",
+ "background": {
+  "kind": "photo",
+  "src": "img/bg.jpg",
+  "dim": 0.5
+ },
+ "dim": 0.15,
+ "font": "inter",
+ "panel": "solid",
+ "corner": "square",
+ "texture": null,
+ "accent": "#4fd1c5",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 24
+   }
+  },
+  {
+   "type": "clock-big",
+   "x": 96,
+   "y": 120,
+   "w": 500,
+   "h": 220,
+   "opts": {
+    "date": true
+   }
+  },
+  {
+   "type": "world-clocks",
+   "x": 96,
+   "y": 360,
+   "w": 500,
+   "h": 240,
+   "opts": {}
+  },
+  {
+   "type": "agenda",
+   "x": 620,
+   "y": 120,
+   "w": 640,
+   "h": 300,
+   "opts": {
+    "count": 4,
+    "size": 24
+   }
+  },
+  {
+   "type": "next-event",
+   "x": 620,
+   "y": 440,
+   "w": 640,
+   "h": 160,
+   "opts": {
+    "size": 24
+   }
+  },
+  {
+   "type": "month",
+   "x": 1284,
+   "y": 120,
+   "w": 540,
+   "h": 330,
+   "opts": {}
+  },
+  {
+   "type": "weather-now",
+   "x": 1284,
+   "y": 470,
+   "w": 540,
+   "h": 130,
+   "opts": {
+    "line": true,
+    "size": 26
+   }
+  }
+ ],
+ "note": "Commute and headlines are left out (no keyless source). Time zones come from the home's own zone unless you set opts.zones in a copy."
+}

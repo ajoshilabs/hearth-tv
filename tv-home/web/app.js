@@ -273,7 +273,7 @@
     var w = raw || data.weather;
     if (!WX_SHOW || !w || w.temp == null) return null;
     var tmp = function (c) { return typeof c === "number" && isFinite(c) ? (WX_F ? Math.round(c * 9 / 5 + 32) : c) : null; };
-    return { temp: tmp(w.temp), code: w.code, is_day: !!w.is_day, text: wxText(w), place: WXCFG.place || "", unit: WX_F ? "F" : "C",
+    return { temp: tmp(w.temp), code: w.code, is_day: !!w.is_day, text: wxText(w), place: WXCFG.place || "", lat: WXCFG.lat, lon: WXCFG.lon, timezone: WXCFG.timezone, unit: WX_F ? "F" : "C",
       icon: wxIcon(w), iconFor: function (code, isDay) { return wxIcon({ code: code, is_day: !!isDay }); },
       hourly: (w.hourly || []).map(function (h) { return { t: h.t, temp: tmp(h.temp), code: h.code, is_day: !!h.is_day }; }),
       daily: (w.daily || []).map(function (d) { return { t: d.t, hi: tmp(d.hi), lo: tmp(d.lo), code: d.code }; }) };
@@ -289,12 +289,26 @@
     var sc = SCENES[scene];
     return sc ? sc.src || "backgrounds/" + sc.photo + ".jpg" : "";
   }
+  // Keep watching for a widget: whoever is picked, display only
+  function styleKeep() {
+    return (data.showsBy[who] || []).slice(0, KEEP_MAX).map(function (it) {
+      var art = slim(it.backdrop || it.poster);
+      return { title: String(it.title || ""), image: art || "", sub: subtitle(it), app: it.app && it.app.name ? String(it.app.name) : "",
+        progress: it.progress || 0 };
+    });
+  }
+  // The scenes (or your own photos) the home is turning through, for a slideshow widget
+  function stylePhotos() {
+    return SCENES.map(function (sc) { return sc.src || "backgrounds/" + sc.photo + ".jpg"; }).filter(Boolean);
+  }
   function styleStart() {
     var S = window.HearthStyles;
     if (!S || !S.init) return;
     S.init({ mock: MOCK, night: function () { return NIGHT; }, clock24: function () { return CLOCK24; },
       t: t, time: timeText, day: clockDay, weather: styleWeather, calendar: styleCalendar, photo: stylePhoto,
       lighter: function () { return LIGHTER; }, hidden: styleHidden, accent: styleAccent, clockCfg: styleClockCfg,
+      keep: styleKeep, photos: stylePhotos,
+      packsChanged: function () { if (zone === "settings" && !SET.typing) renderSettings(); },
       motd: function () { return lastMotd && lastMotd.text ? { text: lastMotd.text, from: motdFrom(lastMotd) } : null; },
       music: function () { return NP_ON && music ? { title: music.title || "", artist: music.artist || music.album || "", cover: music.art || "", playing: music.state === "playing" } : null; },
       person: function () { var p = PEOPLE[whoIndex()]; return p && !NOBODY ? { id: p.id, name: p.name } : null; } });
@@ -1064,8 +1078,9 @@
     el.classList.toggle("on", on);
     if (NIGHT) {
       // the row shows while someone has a show on the go, or while a song plays
-      var anyone = PEOPLE.some(function (p) { return (data.showsBy[p.id] || []).length; });
+      var anyone = keepOn() && PEOPLE.some(function (p) { return (data.showsBy[p.id] || []).length; });
       $("shelf-section").classList.toggle("empty", !anyone && !on);
+      $("shelf-section").classList.toggle("keep-off", !keepOn());
       $("np-slot").classList.toggle("on", on);
     }
     if (!on) { el.innerHTML = ""; return; }
@@ -1447,15 +1462,20 @@
 
   // Keep watching shows up to ten per person; the row slides along under the remote.
   var KEEP_MAX = 10;
+  // Settings, Home, Keep watching: off hides the row (the people switch and Now playing stay).
+  function keepOn() { return ST.keep_off !== true; }
   function renderShelf() {
     var track = $("shelf");
-    data.shows = (data.showsBy[who] || []).slice(0, KEEP_MAX);
-    var anyone = PEOPLE.some(function (p) { return (data.showsBy[p.id] || []).length; });
+    data.shows = keepOn() ? (data.showsBy[who] || []).slice(0, KEEP_MAX) : [];
+    var anyone = keepOn() && PEOPLE.some(function (p) { return (data.showsBy[p.id] || []).length; });
+    $("shelf-section").classList.toggle("keep-off", !keepOn());
     // nobody has anything on the go: no empty box, the photo has the space (unless Now playing
     // is up at night). The people switcher stays: with nothing yet (Netflix tells Android nothing on
     // some TVs, issue #23) it is the only way to say who is watching before anything is played.
     $("shelf-section").classList.toggle("empty", !anyone && !(NIGHT && npVisible()));
     renderPeople();
+    styleUpdate("keep");
+    if (!keepOn()) { track.innerHTML = ""; shelfEls = []; return; }
     if (!data.shows.length) {
       var name = PEOPLE[whoIndex()].name;
       track.innerHTML = '<p class="shelf-none">' + esc(peopleCount() < 2 ? t("nothing_yet") : t("nothing_for", { name: name })) + "</p>";
@@ -2655,7 +2675,7 @@
   // ---- Theme Store: film looks downloaded from GitHub, and removed again to free the space ----
   // The app does the work (ThemeStore.kt); this asks, and looks again every half second while a
   // fetch or a download is going.
-  var THS = { asked: false, timer: null, cat: null };
+  var THS = { asked: false, timer: null, cat: null, busy: {} };
   function tsJson(fn, dflt) {
     try { var v = JSON.parse(fn()); return v && typeof v === "object" ? v : dflt; } catch (e) { return dflt; }
   }
@@ -2689,32 +2709,49 @@
     var rows = [], moving = cat.state === "loading";
     if (cat.state === "off") return [info("ts-off", t("sec_themes"), "", t("ts_off"))];
     rows.push(head(t("ts_storage", { used: tsSize(used.used), free: tsSize(used.free) })));
-    (cat.themes || []).forEach(function (c) {
-      var s = tsJson(function () { return TV.themeStatus(c.id); }, { state: "idle" }), mine = have[c.id];
-      var name = lookWord("look_" + c.id, c.name), size = tsSize(c.size), thumb = c.preview || "";
-      if (tsBusy(s)) moving = true;
+    // Looks first, then Styles grouped by category
+    var all = cat.themes || [], looks = all.filter(function (c) { return c.kind !== "style"; }), styleList = all.filter(function (c) { return c.kind === "style"; });
+    var one = function (c) {
+      var isStyle = c.kind === "style";
+      var s = tsJson(function () { return TV.themeStatus(c.id); }, { state: "idle" }), mine = isStyle ? null : have[c.id];
+      var name = isStyle ? c.name : lookWord("look_" + c.id, c.name), size = tsSize(c.size), thumb = c.preview || "";
+      if (tsBusy(s)) { moving = true; THS.busy[c.id] = 1; }
+      else if (THS.busy[c.id]) { delete THS.busy[c.id]; if (isStyle && window.HearthStyles && HearthStyles.reload) HearthStyles.reload(); }
       if (mine && mine.source === "built-in" && s.state !== "installed") {
         rows.push({ kind: "info", key: "ts:" + c.id, label: name, value: t("ts_built_in"), sub: t("ts_built_in_sub") });
         return;
       }
+      var have2 = isStyle ? s.state === "installed" : !!(mine && mine.source === "installed");
+      var v = isStyle ? Number(s.version) || 1 : have2 ? Number(mine.version) || 1 : 0;
+      var bytes = isStyle ? c.size : have2 ? mine.bytes : 0;
       if (tsBusy(s)) {
         rows.push({ kind: "action", key: "ts:" + c.id, label: name, thumb: thumb, sub: c.sub,
           value: s.state === "downloading" ? t("ts_downloading", { p: s.progress || 0 }) : t("ts_installing"), act: function () {} });
-      } else if (mine && mine.source === "installed") {
-        var v = Number(mine.version) || 1;
+      } else if (have2) {
         if (Number(c.version) > v) {
           rows.push({ kind: "action", key: "tsu:" + c.id, label: name, thumb: thumb, sub: t("ts_update_sub"), value: t("ts_update", { v: c.version }),
             act: function () { tsInstall(c.id); } });
         }
         rows.push({ kind: "action", key: "ts:" + c.id, label: name, thumb: Number(c.version) > v ? "" : thumb, danger: true, confirmText: t("ts_confirm"),
-          sub: t("ts_uninstall_sub", { size: tsSize(mine.bytes) }), value: t("ts_installed", { v: v }) + " · " + t("ts_uninstall"),
-          act: function () { tsUninstall(c.id); } });
+          sub: t("ts_uninstall_sub", { size: tsSize(bytes) }), value: t("ts_installed", { v: v }) + " · " + t("ts_uninstall"),
+          act: function () { tsUninstall(c.id, isStyle); } });
       } else {
         rows.push({ kind: "action", key: "ts:" + c.id, label: name, thumb: thumb,
           sub: s.state === "error" ? tsErr(s.error) : (c.sub ? c.sub + " · " : "") + size,
           value: s.state === "error" ? t("ts_try_again") : t("ts_install"), act: function () { tsInstall(c.id); } });
       }
-    });
+    };
+    if (styleList.length) rows.push(head(t("ts_looks")));
+    looks.forEach(one);
+    if (styleList.length) {
+      rows.push(head(t("ts_styles")));
+      var lastCat = null;
+      styleList.slice().sort(function (x, y) { return (x.category || "").localeCompare(y.category || "") || x.name.localeCompare(y.name); }).forEach(function (c) {
+        if (c.category && c.category !== lastCat) rows.push(head(c.category));
+        lastCat = c.category || "";
+        one(c);
+      });
+    }
     if (cat.state === "loading" && !(cat.themes || []).length) rows.push(info("ts-loading", t("ts_loading")));
     else if (cat.state === "error" && !(cat.themes || []).length) {
       rows.push(info("ts-err", tsErr(cat.error || "net")));
@@ -2730,9 +2767,13 @@
     if (!ok) SET.msg = tsErr("bad");
     tsPoll();
   }
-  function tsUninstall(id) {
+  function tsUninstall(id, isStyle) {
     var r = tsJson(function () { return TV.themeUninstall(id); }, { ok: false, freed: 0 });
     SET.msg = r.ok ? t("ts_freed", { size: tsSize(r.freed) }) : tsErr("busy");
+    if (r.ok && isStyle && window.HearthStyles && HearthStyles.reload) {
+      if (ST.style === id) { ST.style = "off"; keep("tvhome.style", "off"); saveSettings(); }
+      HearthStyles.reload();
+    }
     if (r.ok && lookSetting() === id) { ST.look = "night"; keep("tvhome.look", "night"); saveSettings(); }
   }
   // ---- Font, accent colour, background colour and the Night clock's face (Home settings, Look) ----
@@ -2870,8 +2911,19 @@
     if (styles.length) {
       var cur = window.HearthStyles.active();
       rows.push(head(t("style_head")));
-      [{ id: "off", name: t("style_off"), sub: t("style_off_sub") }].concat(styles).forEach(function (p) {
+      var one = function (p) {
         rows.push({ kind: "choice", key: "style:" + p.id, label: p.name, sub: p.sub, checked: cur === p.id, act: function () { setStyle(p.id); } });
+      };
+      [{ id: "off", name: t("style_off"), sub: t("style_off_sub") }].concat(styles.filter(function (p) { return !p.pack; })).forEach(one);
+      // styles downloaded from the Theme Store, grouped by category
+      var lastCat = null;
+      styles.filter(function (p) { return p.pack; }).sort(function (a, b) {
+        return (a.category || "").localeCompare(b.category || "") || a.name.localeCompare(b.name);
+      }).forEach(function (p) {
+        if (lastCat === null) rows.push(head(t("style_installed_head")));
+        if (p.category && p.category !== lastCat) rows.push(head(p.category));
+        lastCat = p.category || "";
+        one(p);
       });
       // the chosen style's tiles, each with a tick: unticked ones leave and a neighbour takes the room
       if (cur !== "off" && window.HearthStyles.tiles) {
@@ -3012,7 +3064,11 @@
   }
   // Home screen: people, the quick buttons and the apps
   function homeRows() {
-    return [head(t("sec_people"))].concat(peopleRows(), [head(t("sec_quick"))], quickRows(), appsRows());
+    var keepRow = { kind: "toggle", key: "keep-on", label: t("keep_on"), sub: t("keep_on_sub"),
+      value: keepOn() ? t("on") : t("off"), act: function () {
+        ST.keep_off = keepOn(); saveSettings(); renderShelf(); if (typeof renderNp === "function") renderNp();
+      } };
+    return [head(t("sec_people"))].concat(peopleRows(), [head(t("keep_watching")), keepRow], [head(t("sec_quick"))], quickRows(), appsRows());
   }
   // Weather: where, then what to show
   function weatherSectionRows() {

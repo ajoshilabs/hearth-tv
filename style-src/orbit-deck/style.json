@@ -1,0 +1,75 @@
+{
+ "kind": "style",
+ "id": "orbit-deck",
+ "version": 1,
+ "name": "Orbit Deck",
+ "sub": "Mission time over Earth's glowing edge",
+ "category": "Space",
+ "background": {
+  "kind": "photo",
+  "src": "img/bg.jpg",
+  "dim": 0.2
+ },
+ "dim": 0.1,
+ "font": "jost",
+ "panel": "glass",
+ "corner": "square",
+ "texture": null,
+ "accent": "#6fd3ff",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 24
+   }
+  },
+  {
+   "type": "clock-big",
+   "x": 880,
+   "y": 120,
+   "w": 500,
+   "h": 230,
+   "opts": {
+    "date": true
+   }
+  },
+  {
+   "type": "world-clocks",
+   "x": 1404,
+   "y": 120,
+   "w": 420,
+   "h": 230,
+   "opts": {}
+  },
+  {
+   "type": "weather-now",
+   "x": 880,
+   "y": 370,
+   "w": 300,
+   "h": 230,
+   "opts": {}
+  },
+  {
+   "type": "sun",
+   "x": 1204,
+   "y": 370,
+   "w": 330,
+   "h": 230,
+   "opts": {}
+  },
+  {
+   "type": "countdown",
+   "x": 1558,
+   "y": 370,
+   "w": 266,
+   "h": 230,
+   "opts": {}
+  }
+ ],
+ "note": "NASA photograph, public domain. Widgets sit on the dark side so the solar array stays visible."
+}

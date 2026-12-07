@@ -653,6 +653,17 @@ class MainActivity : Activity() {
     private fun offlineFile(path: String): WebResourceResponse {
         val notFound = { WebResourceResponse("text/plain", "utf-8", 404, "Not found", emptyMap(), ByteArrayInputStream(ByteArray(0))) }
         if (path.contains("..")) return notFound()
+        // an installed style pack (Theme Store): files/styles/<id>/..., read-only, nothing outside its folder
+        if (path.startsWith("/styles/")) {
+            val parts = path.removePrefix("/styles/").split("/", limit = 2)
+            val f = ThemeStore.styleFile(ThemeStore.stylesDir(), parts[0], parts.getOrElse(1) { "" }) ?: return notFound()
+            val mime = mimeFor(f.extension)
+            val words = mime.startsWith("text/") || mime.endsWith("javascript") || mime.endsWith("json")
+            return WebResourceResponse(mime, if (words) "utf-8" else null, f.inputStream()).apply {
+                // the home page may come from another host (the bridge): it reads these with fetch()
+                responseHeaders = mapOf("Access-Control-Allow-Origin" to "*", "Cache-Control" to "no-cache")
+            }
+        }
         // A film home: its whole page lives in this app, beside this one (assets/www/<look>). The
         // shim they all share sits one folder up, so the pages ask for it as "../theme-shim.js",
         // which arrives here as a plain "/theme-shim.js".
@@ -1102,6 +1113,10 @@ class MainActivity : Activity() {
             }
             a.toString()
         } catch (e: Exception) { "[]" }
+
+        /** The installed style packs: [{id, name, version, base}], base being a URL the page can load (base + "style.json"). */
+        @JavascriptInterface
+        fun stylePacks(): String = try { ThemeStore.stylePacks(OFFLINE_HOST) } catch (e: Exception) { "[]" }
 
         /** The Theme Store catalog (starts a fetch): {state: off|idle|loading|ok|error, error, themes: [...]}. */
         @JavascriptInterface

@@ -10,13 +10,93 @@
   var NUDGE = [[0, 0], [1, 1], [2, 0], [1, -1], [0, -2], [-1, -1], [-2, 0], [-1, 1]];
   // which widget types draw what, for update(part)
   var USES = {
-    weather: ["weather-now", "weather-hourly", "weather-week"],
-    calendar: ["agenda", "next-event"],
-    motd: ["message"], music: ["nowplaying"], person: ["greeting"], photo: ["photo"], sports: ["sports"]
+    weather: ["weather-now", "weather-hourly", "weather-week", "big-temp", "uv", "air", "surf", "sun"],
+    calendar: ["agenda", "next-event", "month", "countdown"],
+    motd: ["message", "quote"], music: ["nowplaying"], person: ["greeting", "welcome"], photo: ["photo"], sports: ["sports"]
   };
-  var DEDUPE = { motd: 1, music: 1, person: 1, photo: 1 };
+  USES.keep = ["keep-row"];
+  var DEDUPE = { motd: 1, music: 1, person: 1, photo: 1, keep: 1 };
 
-  function presets() { return Array.isArray(window.HearthStylePresets) ? window.HearthStylePresets : []; }
+  // Style packs (Theme Store, docs/GALLERY-PACKS.md): presets that live in a folder of their own.
+  // On the TV the app lists the installed ones (TVOS.stylePacks()); for designers, ?stylepack=
+  // /style-src/<id>/ (comma separated) loads them straight from a folder, in mock mode only.
+  // Paths inside a pack (background.src, opts.src, opts.photos[]) are resolved against the pack's base.
+  var packs = [], devIds = [], want = "", loading = 0, packTicket = 0;
+
+  function isPackId(v) { return typeof v === "string" && /^[a-z0-9][a-z0-9-]{0,31}$/.test(v); }
+  function inPack(base, v) {
+    if (typeof v !== "string" || !v || /^([a-z][a-z0-9+.-]*:|\/|#)/i.test(v)) return v;
+    if (v.indexOf("..") >= 0) return "";
+    return base + v;
+  }
+  function packPreset(raw, base) {
+    if (!raw || typeof raw !== "object" || !isPackId(raw.id) || !Array.isArray(raw.widgets)) return null;
+    var p = copy(raw);
+    p._pack = true; p._base = base;
+    if (raw.background && typeof raw.background === "object") {
+      p.background = copy(raw.background);
+      if (p.background.src) p.background.src = inPack(base, p.background.src);
+    }
+    p.widgets = raw.widgets.map(function (w) {
+      if (!w || typeof w !== "object") return w;
+      var c = copy(w);
+      if (w.opts && typeof w.opts === "object") {
+        c.opts = copy(w.opts);
+        if (c.opts.src) c.opts.src = inPack(base, c.opts.src);
+        if (Array.isArray(c.opts.photos)) c.opts.photos = c.opts.photos.map(function (x) { return inPack(base, x); });
+      }
+      return c;
+    });
+    return p;
+  }
+  function fetchPack(base) {
+    base = /\/$/.test(base) ? base : base + "/";
+    return fetch(base + "style.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return packPreset(j, base); }, function () { return null; });
+  }
+  function devBases() {
+    var m = /[?&]stylepack=([^&#]*)/.exec(location.search || "");
+    if (!m || !A || !A.mock) return [];
+    return decodeURIComponent(m[1]).split(",").map(function (x) { return x.trim(); }).filter(function (x) { return /^[\w./-]+$/.test(x) && x.indexOf("..") < 0; });
+  }
+  function installedBases() {
+    var out = [];
+    try {
+      var tv = window.TVOS, j = tv && tv.stylePacks ? JSON.parse(tv.stylePacks()) : [];
+      (Array.isArray(j) ? j : []).forEach(function (x) { if (x && isPackId(x.id) && typeof x.base === "string") out.push(x.base); });
+    } catch (e) {}
+    return out;
+  }
+  // Reads the packs again (at start, and after the Theme Store installs or removes one).
+  function loadPacks(done) {
+    var ticket = ++packTicket, dev = devBases(), bases = installedBases().concat(dev), got = [], left = bases.length;
+    var finish = function () {
+      if (ticket !== packTicket) return;
+      var ids = {};
+      packs = got.filter(function (p) { if (!p || ids[p.id]) return false; ids[p.id] = 1; return true; });
+      // a dev pack stands in for an installed one of the same id, and the built-in presets win nothing
+      devIds = dev.length ? packs.map(function (p) { return p.id; }).slice(-dev.length) : [];
+      afterPacks(dev.length > 0);
+      if (done) { try { done(); } catch (e) {} }
+    };
+    if (!left) { finish(); return; }
+    bases.forEach(function (b, i) { fetchPack(b).then(function (p) { got[i] = p; if (--left === 0) finish(); }); });
+  }
+  function afterPacks(dev) {
+    var cur = current;
+    if (cur !== "off" && !find(cur)) { apply("off"); }
+    else if (cur !== "off" && find(cur)._pack && layer) apply(cur);   // a pack that changed draws again
+    if (current === "off" && want && want !== "off" && find(want)) apply(want);
+    else if (current === "off" && dev && devIds.length && !/[?&]style=/.test(location.search || "")) apply(devIds[0]);
+    if (A && A.packsChanged) { try { A.packsChanged(); } catch (e) {} }
+  }
+
+  function presets() {
+    var base = Array.isArray(window.HearthStylePresets) ? window.HearthStylePresets : [];
+    var ids = {};
+    base.forEach(function (p) { if (p && p.id) ids[p.id] = 1; });
+    return base.concat(packs.filter(function (p) { return !ids[p.id]; }));
+  }
   function widgets() { return window.HearthStyleWidgets || {}; }
   function find(id) { return presets().filter(function (p) { return p && p.id === id; })[0] || null; }
   function get(fn, arg) { try { return fn ? fn(arg) : null; } catch (e) { return null; } }
@@ -35,6 +115,8 @@
     c.motd = get(A.motd) || (m && m.motd) || null;
     c.music = get(A.music) || (m && m.music) || null;
     c.person = get(A.person) || (m && m.person) || null;
+    c.keep = get(A.keep) || [];
+    c.photos = get(A.photos) || [];
     return c;
   }
 
@@ -213,6 +295,7 @@
 
   function apply(id) {
     id = id || "off";
+    want = id;
     var p = A && id !== "off" && get(A.night) ? find(id) : null;
     teardown();
     if (!p) { current = "off"; return; }
@@ -247,11 +330,16 @@
       if (!wired) {
         wired = true;
         document.addEventListener("visibilitychange", function () { if (!document.hidden && layer) { tick(); schedule(); } });
+        loadPacks();
       }
     },
     list: function () {
-      return presets().filter(function (p) { return p && p.id; }).map(function (p) { return { id: p.id, name: p.name || p.id, sub: p.sub || "" }; });
+      return presets().filter(function (p) { return p && p.id; }).map(function (p) {
+        return { id: p.id, name: p.name || p.id, sub: p.sub || "", pack: !!p._pack, category: p.category || "" };
+      });
     },
+    // read the installed packs again (after the Theme Store installs or removes one); done() is optional
+    reload: function (done) { loadPacks(done); },
     // the tile types a style has, in order, for Home settings' tick boxes
     tiles: function (id) {
       var p = find(id), seen = [];

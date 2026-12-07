@@ -1,0 +1,96 @@
+{
+ "kind": "style",
+ "id": "gamers-room",
+ "version": 1,
+ "name": "Neon Arcade",
+ "sub": "Scores, a flip clock and the next game night under a neon sunset",
+ "category": "Gaming",
+ "background": {
+  "kind": "photo",
+  "src": "img/bg.jpg",
+  "dim": 0.2
+ },
+ "dim": 0.15,
+ "font": "antonio",
+ "panel": "solid",
+ "corner": "soft",
+ "texture": null,
+ "accent": "#ff46c8",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 24
+   }
+  },
+  {
+   "type": "clock-flip",
+   "x": 96,
+   "y": 120,
+   "w": 560,
+   "h": 190,
+   "opts": {}
+  },
+  {
+   "type": "date",
+   "x": 96,
+   "y": 330,
+   "w": 560,
+   "h": 70,
+   "opts": {
+    "size": 34
+   }
+  },
+  {
+   "type": "big-temp",
+   "x": 96,
+   "y": 420,
+   "w": 560,
+   "h": 180,
+   "opts": {}
+  },
+  {
+   "type": "sports",
+   "x": 680,
+   "y": 120,
+   "w": 560,
+   "h": 300,
+   "opts": {
+    "max": 3
+   }
+  },
+  {
+   "type": "countdown",
+   "x": 680,
+   "y": 440,
+   "w": 560,
+   "h": 160,
+   "opts": {}
+  },
+  {
+   "type": "agenda",
+   "x": 1264,
+   "y": 120,
+   "w": 560,
+   "h": 300,
+   "opts": {
+    "count": 3,
+    "size": 24
+   }
+  },
+  {
+   "type": "quote",
+   "x": 1264,
+   "y": 440,
+   "w": 560,
+   "h": 160,
+   "opts": {}
+  }
+ ],
+ "note": "Adapted: no controller battery tiles (nothing reads them here). Sports scores and a countdown to the next calendar event stand in."
+}

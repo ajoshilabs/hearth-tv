@@ -1,0 +1,117 @@
+{
+ "kind": "style",
+ "id": "kids-room",
+ "version": 1,
+ "name": "Sunny Playroom",
+ "sub": "Big friendly clock, a word clock and a rainbow, for the little ones",
+ "category": "Kids",
+ "background": {
+  "kind": "photo",
+  "src": "img/bg.jpg",
+  "dim": 0.0
+ },
+ "dim": 0.0,
+ "font": "nunito",
+ "panel": "tint",
+ "corner": "pill",
+ "texture": null,
+ "accent": "#ff8fb1",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 24,
+    "tint": "#2f6fd0"
+   }
+  },
+  {
+   "type": "welcome",
+   "x": 96,
+   "y": 120,
+   "w": 600,
+   "h": 110,
+   "opts": {
+    "tint": "#ff7a59"
+   }
+  },
+  {
+   "type": "clock-analog",
+   "x": 96,
+   "y": 250,
+   "w": 330,
+   "h": 330,
+   "opts": {
+    "tint": "#2f6fd0"
+   }
+  },
+  {
+   "type": "clock-word",
+   "x": 450,
+   "y": 250,
+   "w": 540,
+   "h": 160,
+   "opts": {
+    "tint": "#8a4fd6"
+   }
+  },
+  {
+   "type": "big-temp",
+   "x": 450,
+   "y": 430,
+   "w": 260,
+   "h": 170,
+   "opts": {
+    "tint": "#1f9d6b"
+   }
+  },
+  {
+   "type": "countdown",
+   "x": 730,
+   "y": 430,
+   "w": 260,
+   "h": 170,
+   "opts": {
+    "tint": "#e0508a"
+   }
+  },
+  {
+   "type": "words",
+   "x": 1014,
+   "y": 120,
+   "w": 810,
+   "h": 120,
+   "opts": {
+    "tint": "#f2a31b",
+    "text": "Brush teeth, tidy toys, be kind, have fun!",
+    "size": 36
+   }
+  },
+  {
+   "type": "weather-week",
+   "x": 1014,
+   "y": 260,
+   "w": 810,
+   "h": 170,
+   "opts": {
+    "tint": "#2f6fd0",
+    "size": 24
+   }
+  },
+  {
+   "type": "quote",
+   "x": 1014,
+   "y": 450,
+   "w": 810,
+   "h": 150,
+   "opts": {
+    "tint": "#8a4fd6"
+   }
+  }
+ ],
+ "note": "Soft pastel colours, round shapes. No game controllers, no app grid (widgets cannot take focus). Kid-friendly text is a words tile you can retype in the style settings of a copy."
+}

@@ -1,0 +1,84 @@
+{
+ "kind": "style",
+ "id": "art-frame",
+ "version": 1,
+ "name": "Gallery Wall",
+ "sub": "A framed picture and a quiet clock on a plaster wall",
+ "category": "Art",
+ "background": {
+  "kind": "photo",
+  "src": "img/bg.jpg",
+  "dim": 0.0
+ },
+ "dim": 0.0,
+ "font": "jost",
+ "panel": "paper",
+ "corner": "square",
+ "texture": "grain",
+ "accent": "#7a4f2a",
+ "note": "Two framed pictures from the pack; the clock sits beside them like a museum label.",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 24
+   }
+  },
+  {
+   "type": "art-frame",
+   "x": 96,
+   "y": 120,
+   "w": 760,
+   "h": 480,
+   "opts": {
+    "src": "img/art1.jpg",
+    "caption": "Tessellated Pavement, Tasmania"
+   }
+  },
+  {
+   "type": "art-frame",
+   "x": 890,
+   "y": 120,
+   "w": 500,
+   "h": 310,
+   "opts": {
+    "src": "img/art2.jpg",
+    "caption": "Grose Valley, Blue Mountains"
+   }
+  },
+  {
+   "type": "clock-word",
+   "x": 890,
+   "y": 450,
+   "w": 500,
+   "h": 150,
+   "opts": {
+    "size": 40
+   }
+  },
+  {
+   "type": "quote",
+   "x": 1420,
+   "y": 120,
+   "w": 404,
+   "h": 300,
+   "opts": {}
+  },
+  {
+   "type": "date",
+   "x": 1420,
+   "y": 440,
+   "w": 404,
+   "h": 160,
+   "opts": {
+    "stacked": true,
+    "size": 34
+   }
+  }
+ ]
+}

@@ -125,6 +125,8 @@ body {
 
 .shelf { position: absolute; left: var(--safe-x); right: 0; top: 19.25rem; }
 .shelf.empty { display: none; }
+/* Keep watching switched off in Settings: only Now playing (Night) can still use the slot */
+.shelf.keep-off .shelf-head, .shelf.keep-off .shelf-clip { display: none; }
 .shelf-head { padding-right: var(--safe-x); }
 .shelf-track { display: flex; gap: var(--gap); transition: transform 280ms var(--ease); }
 .shelf-empty {

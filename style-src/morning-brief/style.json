@@ -1,0 +1,104 @@
+{
+ "kind": "style",
+ "id": "morning-brief",
+ "version": 1,
+ "name": "First Light",
+ "sub": "Good morning, the weather, the sun and your day in one glance",
+ "category": "Daily brief",
+ "background": {
+  "kind": "photo",
+  "src": "img/bg.jpg",
+  "dim": 0.3
+ },
+ "dim": 0.1,
+ "font": "jost",
+ "panel": "glass",
+ "corner": "soft",
+ "texture": null,
+ "accent": "#ffb86b",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 24
+   }
+  },
+  {
+   "type": "welcome",
+   "x": 96,
+   "y": 120,
+   "w": 700,
+   "h": 95,
+   "opts": {}
+  },
+  {
+   "type": "clock-big",
+   "x": 96,
+   "y": 225,
+   "w": 700,
+   "h": 195,
+   "opts": {
+    "date": true
+   }
+  },
+  {
+   "type": "sun",
+   "x": 96,
+   "y": 440,
+   "w": 700,
+   "h": 160,
+   "opts": {}
+  },
+  {
+   "type": "weather-now",
+   "x": 828,
+   "y": 120,
+   "w": 360,
+   "h": 230,
+   "opts": {}
+  },
+  {
+   "type": "weather-hourly",
+   "x": 1212,
+   "y": 120,
+   "w": 612,
+   "h": 230,
+   "opts": {
+    "count": 6
+   }
+  },
+  {
+   "type": "agenda",
+   "x": 828,
+   "y": 370,
+   "w": 560,
+   "h": 230,
+   "opts": {
+    "count": 3,
+    "size": 22
+   }
+  },
+  {
+   "type": "uv",
+   "x": 1412,
+   "y": 370,
+   "w": 196,
+   "h": 230,
+   "opts": {}
+  },
+  {
+   "type": "air",
+   "x": 1628,
+   "y": 370,
+   "w": 196,
+   "h": 230,
+   "opts": {}
+  }
+ ],
+ "note": "Same idea as a morning briefing board. Headlines and commute are left out: no keyless source. UV, air quality and sun times use Open-Meteo."
+}

@@ -1,0 +1,96 @@
+{
+ "kind": "style",
+ "id": "cinema",
+ "version": 1,
+ "name": "Late Show",
+ "sub": "Velvet curtains and a gold marquee for movie night",
+ "category": "Entertainment",
+ "background": {
+  "kind": "photo",
+  "src": "img/bg.jpg",
+  "dim": 0.1
+ },
+ "dim": 0.05,
+ "font": "cormorant",
+ "panel": "solid",
+ "corner": "square",
+ "texture": null,
+ "accent": "#e8b85a",
+ "note": "Gallery's cinema design adapted: no cinema listings are available, so a countdown to movie night (set opts.date) and the next calendar event stand in.",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 26
+   }
+  },
+  {
+   "type": "clock-big",
+   "x": 96,
+   "y": 130,
+   "w": 560,
+   "h": 230,
+   "opts": {
+    "date": true,
+    "size": 150
+   }
+  },
+  {
+   "type": "countdown",
+   "x": 96,
+   "y": 380,
+   "w": 560,
+   "h": 220,
+   "opts": {
+    "label": "Movie night"
+   }
+  },
+  {
+   "type": "nowplaying",
+   "x": 700,
+   "y": 130,
+   "w": 520,
+   "h": 200,
+   "opts": {
+    "size": 20
+   }
+  },
+  {
+   "type": "next-event",
+   "x": 700,
+   "y": 350,
+   "w": 520,
+   "h": 250,
+   "opts": {
+    "size": 26
+   }
+  },
+  {
+   "type": "weather-now",
+   "x": 1260,
+   "y": 130,
+   "w": 564,
+   "h": 200,
+   "opts": {
+    "size": 22,
+    "range": false
+   }
+  },
+  {
+   "type": "agenda",
+   "x": 1260,
+   "y": 350,
+   "w": 564,
+   "h": 250,
+   "opts": {
+    "count": 3,
+    "size": 22
+   }
+  }
+ ]
+}
