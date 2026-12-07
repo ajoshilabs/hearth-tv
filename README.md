@@ -1,5 +1,15 @@
 # Hearth TV
 
+> **Built on [couch-tv](https://github.com/Seagey/couch-tv) by [Seagey](https://github.com/Seagey).**
+> Hearth TV is a personal fork of couch-tv for one family's living room TV: one app that folds in
+> family messages, an art screensaver, styles and sports widgets, film and Fortnite looks, a theme
+> store and a phone remote. Almost all of the home screen, the bridge, the setup and the docs are
+> couch-tv's work, used under its [MIT license](LICENSE) (copyright Seagey). Thank you.
+>
+> Most of this README comes from couch-tv. Where it says "Hearth TV" in the **Updates** and thanks
+> below, that is couch-tv's own history, its releases and the community who built and tested it.
+> Upstream releases and issues are at [Seagey/couch-tv](https://github.com/Seagey/couch-tv).
+
 Your own home screen and phone remote for a Google TV, and now a Samsung TV, and an LG
 version that has run on five real LGs so far. No ads on the home screen. Open source (MIT).
 
@@ -8,7 +18,9 @@ version that has run on five real LGs so far. No ads on the home screen. Open so
 
 ![The Night home screen](docs/screens/home-night.jpg)
 
-## Updates
+## Updates (couch-tv's history)
+
+*These are couch-tv's release notes, from before the fork; "Hearth TV" here means couch-tv.*
 
 **8 November 2026: a restart could loop some Google TVs. Fixed.** A Sony Bravia Google TV owner
 found that after Hearth TV went on, a restart left the TV going round: blank screen, restart, blank
