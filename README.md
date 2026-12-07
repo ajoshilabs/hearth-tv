@@ -9,6 +9,15 @@
 > Most of this README comes from couch-tv. Where it says "Hearth TV" in the **Updates** and thanks
 > below, that is couch-tv's own history, its releases and the community who built and tested it.
 > Upstream releases and issues are at [Seagey/couch-tv](https://github.com/Seagey/couch-tv).
+>
+> **Themes** (installed from Home settings → Theme Store; packs on the
+> [themes release](https://github.com/ajoshilabs/hearth-tv/releases/tag/themes)) are fan-made, for
+> personal use, and not affiliated with or endorsed by their owners: Hogwarts (Warner Bros., Wizarding
+> World), Middle-earth (Middle-earth Enterprises, the Tolkien Estate, Warner Bros., New Line Cinema),
+> Star Wars (Lucasfilm, Disney) and the two Fortnite looks (Epic Games). The film scenes were generated
+> with AI; posters come from TMDB (this product uses the TMDB API but is not endorsed or certified by
+> TMDB); Fortnite pictures come from fortnite-api.com and the Fortnite wiki. Each theme's `CREDITS.md`
+> lists its sources in full. Do not sell them or publish them on an app store.
 
 Your own home screen and phone remote for a Google TV, and now a Samsung TV, and an LG
 version that has run on five real LGs so far. No ads on the home screen. Open source (MIT).
