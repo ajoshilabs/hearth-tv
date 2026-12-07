@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Window changes, plus (docs/PHONE-REMOTE-PLAN.md) enough to find the one field the remote is
+     about to type into: canRetrieveWindowContent lets FireWatch.setFocusedText ask Android which
+     node currently has input focus and set its text, in any app - it does not read anything else,
+     and does not read it unless the phone remote's voice-search box is actually used. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRetrieveWindowContent="true"
+    android:notificationTimeout="0"
+    android:description="@string/fire_watch_desc" />

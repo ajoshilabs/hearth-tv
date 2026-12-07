@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hearth TV</string>
+    <!-- An important message read aloud: who it is from, then the message. -->
+    <string name="spoken_message">Message from %1$s. %2$s</string>
+    <string name="key_watch_desc">Opens the home\'s settings menu when the remote\'s gear button is pressed. Passes every other key on and reads nothing else.</string>
+    <string name="fire_watch_desc">Brings this home screen back when the Home button opens Amazon\'s home. Also lets the phone remote\'s voice box type into whichever field is selected, in any app; it reads only that one field, and only when you use the voice box.</string>
+</resources>

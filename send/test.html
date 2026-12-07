@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Send page checks</title>
+<style>body { font: 15px/1.5 system-ui, sans-serif; margin: 24px; } pre { white-space: pre-wrap; }</style>
+</head>
+<body>
+<h1>Send page checks</h1>
+<p>Runs the send page's own code (the <code>core</code> script in index.html) against testdata/vector.json, the
+example the TV app also has to open. Serve the repo root over http (WebCrypto needs localhost or https):
+<code>python -m http.server 8765 --bind 127.0.0.1</code>, then open <code>/send/test.html</code>.</p>
+<pre id="out">running…</pre>
+<script>
+(async () => {
+  const out = document.getElementById("out");
+  const results = [];
+  const check = async (name, fn) => {
+    try { results.push([name, (await fn()) === true]); } catch (e) { results.push([name + " (threw: " + e.message + ")", false]); }
+  };
+  try {
+    // always the copy on disk, never the browser's: a cached index.html makes this page lie
+    const page = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
+    const core = /<script id="core">([\s\S]*?)<\/script>/.exec(page);
+    if (!core) throw new Error("index.html has no <script id=\"core\">");
+    (0, eval)(core[1]);
+    const v = await (await fetch("../testdata/vector.json")).json();
+
+    await check("works out the same mailbox as the TV does, from the shared vector's passphrase", async () =>
+      (await family(v.passphrase)).topic === v.topic);
+    await check("works out the same key as the TV does, from a passphrase with an accent in it", async () =>
+      toHex(new Uint8Array(await crypto.subtle.exportKey("raw", (await family(v.passphrase)).key))) === v.key_hex);
+    await check("opens the message the TV app also opens", async () =>
+      await unseal(v.payload, (await family(v.passphrase)).key) === v.plain);
+    await check("a different passphrase lands in a different mailbox", async () =>
+      (await family(v.passphrase + "!")).topic !== v.topic);
+    await check("seal then unseal gives the text back", async () => {
+      const k = (await family("some family passphrase")).key;
+      return await unseal(await seal("héllo 😀", k), k) === "héllo 😀";
+    });
+    await check("two seals of the same text differ (fresh iv)", async () => {
+      const k = (await family("some family passphrase")).key;
+      return await seal("hi", k) !== await seal("hi", k);
+    });
+    await check("unseal is null for a wrong key, a changed payload and junk", async () => {
+      const k = (await family("some family passphrase")).key, p = await seal("hi", k);
+      return await unseal(p, (await family("another family passphrase")).key) === null &&
+        await unseal(p.slice(0, -2) + "AA", k) === null &&
+        await unseal("", k) === null && await unseal("!!!", k) === null && await unseal("AAAA", k) === null;
+    });
+    await check("cleanText collapses line breaks and spaces", () => cleanText("  a\nb\r\n\tc  ") === "a b c");
+    await check("cleanText cuts at 200 characters without splitting an emoji", () => [...cleanText("😀".repeat(250))].length === 200);
+    await check("newId is 16 hex characters and differs each time", () => /^[0-9a-f]{16}$/.test(newId()) && newId() !== newId());
+    await check("cleanPassphrase trims and wants 12 to 100 characters", () =>
+      cleanPassphrase("  blue-mango-river-42 \n") === "blue-mango-river-42" && cleanPassphrase("eleven char") === null &&
+      cleanPassphrase("x".repeat(101)) === null && cleanPassphrase("x".repeat(100)).length === 100);
+    await check("cleanPassphrase makes both ways of writing é the same", () =>
+      cleanPassphrase("café-au-lait-12") === cleanPassphrase("café-au-lait-12"));
+    await check("parseSetup reads a setup link and defaults the relay to ntfy.sh", () => {
+      const s = parseSetup("#p=" + encodeURIComponent(v.passphrase));
+      return s !== null && s.p === v.passphrase && s.r === "https://ntfy.sh";
+    });
+    await check("parseSetup takes another relay, and refuses a bad one, a short passphrase and an empty link", () =>
+      parseSetup("#p=blue-mango-river-42&r=" + encodeURIComponent("http://192.168.1.20:8080")).r === "http://192.168.1.20:8080" &&
+      parseSetup("#p=blue-mango-river-42&r=" + encodeURIComponent("ftp://x")) === null &&
+      parseSetup("#p=short") === null && parseSetup("") === null && parseSetup("#") === null);
+    await check("cleanName trims and cuts a long name at 24", () =>
+      cleanName("  Priya  ") === "Priya" && cleanName("   ") === "" && [...cleanName("n".repeat(90))].length === 24);
+    await check("addName puts the name first, with no repeats whatever the capitals", () => {
+      const a = addName([], "Amit");
+      const b = addName(a, "Priya");
+      const c = addName(b, "amit");
+      return JSON.stringify(a) === '["Amit"]' && JSON.stringify(b) === '["Priya","Amit"]' &&
+        JSON.stringify(c) === '["amit","Priya"]' && JSON.stringify(addName(b, "  ")) === JSON.stringify(b);
+    });
+    await check("addName keeps at most eight names", () => {
+      let list = [];
+      for (let i = 0; i < 12; i++) list = addName(list, "Person " + i);
+      return list.length === 8 && list[0] === "Person 11";
+    });
+    await check("buildMessage carries the name, the cleaned text, the flag and a current time", () => {
+      const m = JSON.parse(buildMessage("Priya", "  Dinner\nis ready ", true));
+      return m.v === 1 && /^[0-9a-f]{16}$/.test(m.id) && Math.abs(m.t - Date.now()) < 5000 && m.from === "Priya" &&
+        m.text === "Dinner is ready" && m.important === true;
+    });
+  } catch (e) {
+    results.push(["could not start: " + e.message, false]);
+  }
+  const failed = results.filter(r => !r[1]);
+  out.textContent = (failed.length ? "FAIL" : "PASS") + " " + (results.length - failed.length) + "/" + results.length + "\n\n" +
+    results.map(r => (r[1] ? "ok    " : "FAIL  ") + r[0]).join("\n");
+})();
+</script>
+</body>
+</html>

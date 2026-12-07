@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0D1E19">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/icon-192.png">
+<title>Hearth TV Remote</title>
+<link rel="stylesheet" href="/remote.css">
+</head>
+<body>
+
+  <div id="pairing" class="screen">
+    <div class="bee">🔥</div>
+    <h1>Pair with your TV</h1>
+    <p id="pairHint">Checking your TV…</p>
+    <form id="pairForm" class="hidden">
+      <input id="codeInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"
+        placeholder="0000" aria-label="4-digit code from your TV">
+      <button type="submit">Pair</button>
+    </form>
+    <p id="pairError" class="error hidden">That code didn't match. Check the TV and try again.</p>
+  </div>
+
+  <div id="remote" class="screen hidden">
+    <div class="topbar">
+      <div class="status" id="status">Connected</div>
+      <button class="pill power" data-key="power" aria-label="Power">⏻</button>
+    </div>
+    <div class="dpad">
+      <button class="dkey up" data-key="up" aria-label="Up">▲</button>
+      <button class="dkey left" data-key="left" aria-label="Left">◀</button>
+      <button class="dkey ok" data-key="ok" aria-label="OK">OK</button>
+      <button class="dkey right" data-key="right" aria-label="Right">▶</button>
+      <button class="dkey down" data-key="down" aria-label="Down">▼</button>
+    </div>
+    <div class="row">
+      <button class="pill" data-key="back" aria-label="Back">Back</button>
+      <button class="pill home" data-key="home" aria-label="Home">⌂ Home</button>
+      <button class="pill" data-key="settings" aria-label="Settings">⚙</button>
+    </div>
+    <div class="row volume">
+      <button class="pill" data-key="voldown" aria-label="Volume down">−</button>
+      <button class="pill" data-key="mute" aria-label="Mute">🔇</button>
+      <button class="pill" data-key="volup" aria-label="Volume up">+</button>
+    </div>
+    <div class="apps" id="apps" aria-label="Switch app"></div>
+
+    <button id="openKeyboard" class="pill keyboard-btn">⌨️ Keyboard</button>
+  </div>
+
+  <div id="keyboard" class="screen hidden">
+    <button id="closeKeyboard" class="pill back-btn" aria-label="Back to remote">← Remote</button>
+    <form id="typeForm" class="typebar">
+      <input id="typeInput" type="text" inputmode="search" enterkeyhint="go" autocomplete="off"
+        autocorrect="off" autocapitalize="sentences" placeholder="Type, or tap 🎙️ on your keyboard…"
+        aria-label="Type or dictate into whatever is selected on the TV">
+      <button type="submit" aria-label="Send">➤</button>
+    </form>
+    <p class="typehint">Select a search box on the TV first (Netflix, YouTube…), then type or dictate here.</p>
+  </div>
+
+<script src="/remote.js"></script>
+</body>
+</html>

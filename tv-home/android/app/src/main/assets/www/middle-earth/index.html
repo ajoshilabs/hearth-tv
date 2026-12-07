@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Middle-earth TV</title>
+<style>
+  :root { --cream: #f3e8cf; --gold: #e9c27e; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; color: var(--cream); }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; transform-origin: center; flex: none; }
+  section { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; will-change: transform; }
+  .scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; will-change: transform; }        /* positions inside are in the picture's 1920 frame */
+  .scene > img.bg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .lit { position: absolute; opacity: 0; will-change: opacity; background-size: 1920px 1080px; background-repeat: no-repeat; border-radius: 50%;
+         -webkit-mask-image: radial-gradient(closest-side, #000 30%, rgba(0,0,0,.6) 62%, transparent); mask-image: radial-gradient(closest-side, #000 30%, rgba(0,0,0,.6) 62%, transparent); }
+  canvas.fx { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .kick { font-size: 18px; letter-spacing: .32em; text-transform: uppercase; color: rgba(243,232,207,.66); }
+  .title { margin-top: 8px; font-size: 58px; font-weight: 400; letter-spacing: .01em; line-height: 1.08; }
+  .sub { margin-top: 10px; font-size: 20px; letter-spacing: .06em; color: rgba(243,232,207,.6); }
+
+  /* ---------------------------------------------------------------- Bag End: the apps are the lanterns on the garden fence */
+  #home { background: #0b0f14; }
+  #date, #time { position: absolute; top: 58px; font-size: 22px; letter-spacing: .3em; text-transform: uppercase; color: rgba(246,236,214,.9);
+                  text-shadow: 0 1px 16px rgba(0,0,30,.55); }
+  #date { left: 150px; }
+  #time { right: 150px; letter-spacing: .16em; }
+  .lg { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform, opacity; }
+  /* the white logos as masks, filled with the lanterns' gold */
+  .lg i { position: absolute; left: 0; top: 0; transform: translate(-50%,-50%); background: #f4d6a2; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+  .lg.on i { background: #fff0d2; filter: drop-shadow(0 0 10px rgba(255,190,100,.75)); }
+  /* a wide, very soft darkening behind each logo, so it reads over the garden without a visible edge */
+  .lg b { position: absolute; left: -130px; top: -80px; width: 260px; height: 160px; border-radius: 50%;
+          background: radial-gradient(closest-side, rgba(8,6,3,.46), rgba(8,6,3,.3) 35%, rgba(8,6,3,.12) 70%, rgba(8,6,3,0)); }
+  /* an app with no logo here: its name, in the same gold */
+  .lg span { position: absolute; left: 0; top: 0; transform: translate(-50%,-50%); white-space: nowrap; font-size: 26px; letter-spacing: .04em;
+             color: #f4d6a2; text-shadow: 0 1px 10px rgba(8,6,3,.85); }
+  .lg.on span { color: #fff0d2; text-shadow: 0 0 10px rgba(255,190,100,.75), 0 1px 10px rgba(8,6,3,.85); }
+  /* Up at Bag End: Customise, between the date and the time */
+  #cust { position: absolute; left: 0; right: 0; top: 52px; display: flex; justify-content: center; align-items: center; gap: 14px; opacity: 0;
+          transition: opacity .25s; font-size: 22px; letter-spacing: .3em; text-transform: uppercase; color: rgba(246,236,214,.95);
+          text-shadow: 0 1px 16px rgba(0,0,30,.55); }
+  #cust svg { width: 30px; height: 30px; filter: drop-shadow(0 0 8px rgba(255,190,100,.6)); }
+  #cust.on { opacity: 1; }
+  #moth { position: absolute; left: 0; top: 0; width: 64px; margin: -15px 0 0 -32px; will-change: transform; filter: drop-shadow(0 6px 6px rgba(0,0,0,.45)); }
+
+  /* ---------------------------------------------------------------- the films: the beacons of Gondor, one for each film */
+  #films { transform: translate3d(0,1080px,0); background: #0a0e18; }
+  #ftitle { position: absolute; text-shadow: 0 2px 16px rgba(0,0,0,.8); transition: opacity .3s; }
+  #ftitle.a { left: 0; right: 0; top: 862px; text-align: center; }
+  #ftitle.a .kick { font-size: 15px; } #ftitle.a .title { font-size: 42px; } #ftitle.a .sub { font-size: 17px; }
+  #ftitle.b { left: 0; top: 0; width: 470px; text-shadow: 0 1px 12px rgba(0,0,10,.75); }
+  #ftitle.b.r { text-align: right; } #ftitle.b.c { text-align: center; }
+  #ftitle.b .kick { font-size: 12px; letter-spacing: .3em; } #ftitle.b .title { margin-top: 5px; font-size: 27px; } #ftitle.b .sub { margin-top: 5px; font-size: 14px; }
+
+  /* ---------------------------------------------------------------- Mordor: the Eye looks at what you pick */
+  #eye { transform: translate3d(0,2160px,0); background: #000; }
+  .show { position: absolute; top: 880px; width: 520px; margin-left: -260px; text-align: center; transition: color .3s, opacity .3s; opacity: .42;
+          text-shadow: 0 2px 12px rgba(0,0,0,.95); }
+  .show .kick { font-size: 13px; letter-spacing: .3em; }
+  .show .title { margin-top: 6px; font-size: 32px; }
+  .show.on { opacity: 1; color: #ffe6c2; }
+  .show.on .kick { color: #ffc98a; }
+
+  /* ---------------------------------------------------------------- Customise: the apps on the lanterns, and where the films open */
+  #custom { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: none; z-index: 7;
+            background: radial-gradient(ellipse at 50% 22%, #1c160d, #060403 72%); }
+  #custom.open { display: block; }
+  #custom .box { position: absolute; left: 150px; width: 1620px; top: 70px; bottom: 60px; }
+  #custom .h { font-size: 54px; color: var(--cream); }
+  #custom .sub { font-size: 23px; opacity: .7; margin-top: 12px; letter-spacing: .02em; }
+  #custom .lab { margin-top: 34px; font-size: 17px; letter-spacing: .32em; text-transform: uppercase; color: var(--gold); }
+  #custom .grid { margin-top: 16px; height: 424px; overflow: hidden; padding: 2px 6px; margin-left: -6px; }
+  #custom .rows { display: grid; grid-template-columns: repeat(6, 254px); gap: 18px; transition: transform .25s; }
+  #custom .tile { position: relative; height: 124px; border-radius: 10px; background: rgba(233,194,126,.05); border: 2px solid rgba(233,194,126,.16);
+                  overflow: hidden; transition: transform .15s, box-shadow .15s; }
+  #custom .tile img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: .8; }
+  #custom .tile img.icon { left: 50%; top: 14px; width: 60px; height: 60px; margin-left: -30px; object-fit: contain; opacity: 1; }
+  #custom .tile .t { position: absolute; left: 14px; right: 14px; bottom: 10px; font-size: 20px; white-space: nowrap; overflow: hidden;
+                     text-overflow: ellipsis; text-align: center; }
+  #custom .tile.banner .t { left: 0; right: 0; bottom: 0; padding: 22px 14px 8px; font-size: 17px; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.8)); }
+  #custom .tile .n { position: absolute; right: 10px; top: 9px; width: 34px; height: 34px; border-radius: 50%; background: var(--gold); color: #1a1209;
+                     font-size: 20px; line-height: 34px; text-align: center; display: none; }
+  #custom .tile.sel { border-color: var(--gold); background: rgba(233,194,126,.12); }
+  #custom .tile.sel .n { display: block; }
+  #custom .films { margin-top: 16px; display: flex; gap: 14px; flex-wrap: wrap; }
+  #custom .pill, #custom .btn { padding: 12px 22px; border-radius: 40px; border: 2px solid rgba(233,194,126,.3); font-size: 20px; transition: transform .15s, box-shadow .15s; }
+  #custom .pill.sel { background: var(--gold); color: #1a1209; border-color: var(--gold); }
+  #custom .pill i { font-style: normal; opacity: .6; }
+  #custom .btns { position: absolute; left: 0; bottom: 0; display: flex; gap: 22px; }
+  #custom .btn { font-size: 23px; padding: 14px 44px; border-color: rgba(233,194,126,.45); }
+  #custom .foc { box-shadow: 0 0 0 4px #f3e8cf, 0 0 30px rgba(255,214,150,.4); transform: scale(1.04); }
+  #custom .note { position: absolute; right: 0; bottom: 18px; font-size: 22px; opacity: .8; color: var(--gold); }
+
+  /* ---------------------------------------------------------------- opening something */
+  #glare, #fx { z-index: 5; visibility: hidden; }
+  #opening { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #050302; opacity: 0; pointer-events: none; z-index: 6; }
+  #opening .t { font-size: 56px; color: var(--cream); letter-spacing: .02em; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- ============================================================ BAG END -->
+  <section id="home">
+    <div class="scene" id="shire"><img class="bg" src="img/shire.jpg" alt=""><canvas class="fx" id="flies"></canvas>
+      <div id="lanterns"></div>
+      <img id="moth" src="img/moth.png" alt="">
+    </div>
+    <div id="date"></div><div id="time"></div>
+    <div id="cust"><svg viewBox="0 0 24 24" fill="none" stroke="#f4d6a2" stroke-width="1.6" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8l1.6 2.2 2.7-.6.6 2.7 2.4 1.3-1 2.6 1 2.6-2.4 1.3-.6 2.7-2.7-.6L12 21.2l-1.6-2.2-2.7.6-.6-2.7-2.4-1.3 1-2.6-1-2.6 2.4-1.3.6-2.7 2.7.6z"/></svg>Settings</div>
+  </section>
+
+  <!-- ============================================================ THE FILMS -->
+  <section id="films">
+    <div class="scene" id="mtns"><img class="bg" src="img/beacons.jpg" alt=""><canvas class="fx" id="embers"></canvas></div>
+    <div id="ftitle"><div class="kick"></div><div class="title"></div><div class="sub"></div></div>
+  </section>
+
+  <!-- ============================================================ MORDOR -->
+  <section id="eye">
+    <div class="scene" id="mordor"><img class="bg" src="img/mordor.jpg" alt=""><canvas class="fx" id="smoke"></canvas><canvas class="fx" id="beam"></canvas>
+      <div id="shows"></div>
+    </div>
+  </section>
+
+  <canvas class="fx" id="glare"></canvas><canvas class="fx" id="fx"></canvas>
+  <div id="opening"><div class="t"></div></div>
+
+  <!-- ============================================================ CUSTOMISE (Up at Bag End) -->
+  <div id="custom"><div class="box">
+    <div class="h">Customise Bag End</div>
+    <div class="sub">Pick up to six apps for the lanterns, in the order you want them, then where the films and series open. Up at Bag End brings you back here.</div>
+    <div class="lab">The lanterns</div>
+    <div class="grid"><div class="rows"></div></div>
+    <div class="lab">The films and series open in</div>
+    <div class="films"></div>
+    <div class="btns"><div class="btn">Done</div><div class="btn">Start again</div></div>
+    <div class="note"></div>
+  </div></div>
+</div>
+
+<script src="../theme-shim.js"></script>
+<script src="config.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = x => x * x * (3 - 2 * x);
+const spring = (x, k, z) => ({ x, v: 0, k, z });
+function step(s, target, dt) { s.v += (-s.k * (s.x - target) - 2 * s.z * Math.sqrt(s.k) * s.v) * dt; s.x += s.v * dt; return s.x; }
+const hash = k => (location.hash.match(new RegExp(k + "=([0-9.]+)")) || [])[1];
+const css = (el, prop, v) => { if (el["_" + prop] !== v) { el.style[prop] = v; el["_" + prop] = v; } };
+const drift = (t, a, b) => `translate3d(${(Math.sin(t * a) * 7).toFixed(2)}px, ${(Math.sin(t * b) * 4).toFixed(2)}px, 0) scale(1.02)`;   // a slow camera breath
+const TVMODE = !!window.TV || /[?&]tv\b/.test(location.search);           // the TV app (lotr-tv), or ?tv to preview its look
+if (TVMODE) document.body.classList.add("tv");
+const tap = (el, fn) => TVMODE || el.addEventListener("click", fn);      // no click targets on the TV: its WebView draws a focus box on them
+let warming = false;                                                      // the start-up curtain is down (see the end)
+const esc = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ================================================================ settings: the apps on the lanterns and where the films open
+// config.js gives the starting point; the Customise panel's choices are kept by the TV app (and in the page's storage when
+// previewing in a browser) and win over it.
+const DEFAULTS = window.MIDDLEEARTH || { dock: [], films: "search", links: {} };
+const HAS_TV = !!window.TV;
+// a browser preview has no TV to ask: these stand in for its apps and HDMI ports
+const SIM = {
+  apps: [["com.amazon.amazonvideo.livingroom", "Prime Video"], ["com.apple.atve.androidtv.appletv", "Apple TV"], ["com.disney.disneyplus", "Disney+"],
+         ["in.startv.hotstar", "JioHotstar"], ["com.wbd.stream", "Max"], ["com.netflix.ninja", "Netflix"], ["com.plexapp.android", "Plex"],
+         ["com.spotify.tv.android", "Spotify"], ["com.google.android.youtube.tv", "YouTube"], ["com.android.tv.settings", "Settings", false],
+         ["com.mediatek.factorymenu", "Factory Menu", false]].map(([pkg, label, media]) => ({ pkg, label, media: media !== false })),
+  inputs: [{ id: "hdmi1", label: "HDMI 1" }, { id: "hdmi3", label: "PlayStation 5 · HDMI 3" }],
+};
+const parse = (j, d) => { try { return JSON.parse(j) || d; } catch (e) { return d; } };
+const tvApps = () => HAS_TV ? parse(TV.apps(), []) : SIM.apps;
+const tvInputs = () => HAS_TV ? parse(TV.inputs(), []) : SIM.inputs;
+const inputMatch = (name, inp) => inp.id === name || inp.label.toLowerCase().includes(name.toLowerCase()) ||
+                                  (/playstation|\bps[345]\b/i.test(name) && /playstation|\bps[345]\b/i.test(inp.label));
+const tvHas = pkg => HAS_TV ? TV.has(pkg) : pkg.startsWith("input:") ? SIM.inputs.some(i => inputMatch(pkg.slice(6), i)) : SIM.apps.some(a => a.pkg === pkg);
+function loadSettings() {
+  let j = HAS_TV ? TV.loadConfig() : "";
+  if (!j) try { j = localStorage.getItem("middleearth") || ""; } catch (e) { }
+  return j ? parse(j, null) : null;
+}
+function saveSettings() {
+  const j = JSON.stringify(settings);
+  if (HAS_TV) TV.saveConfig(j);
+  try { localStorage.setItem("middleearth", j); } catch (e) { }
+}
+const firstRun = !loadSettings() && DEFAULTS.askOnFirstRun !== false;      // config.js already set up for this TV: don't ask
+const settings = Object.assign({ dock: DEFAULTS.dock, films: DEFAULTS.films }, loadSettings() || {});
+// couch-tv's app row, when couch-tv is on this TV: the same apps in the same order, its first six. Read when the page
+// starts and again each time this home comes back to the front (couchSync), so it follows couch-tv's row as it changes.
+const couchRow = () => {
+  try {
+    const row = HAS_TV && TV.couchDock ? JSON.parse(TV.couchDock() || "[]") : [];
+    if (Array.isArray(row) && row.length) return row.filter(e => e && e.pkg).map(e => ({ pkg: e.pkg, label: e.label || e.pkg }));
+  } catch (e) {}
+  return null;
+};
+{ const row = couchRow(); if (row) settings.dock = row; }
+window.couchSync = () => {
+  const row = couchRow();
+  if (!row || JSON.stringify(row) === JSON.stringify(settings.dock)) return;
+  settings.dock = row;
+  try { buildLanterns(); app = Math.max(0, Math.min(app, lanterns.length - 1)); moth.x.x = lanterns[app].x; moth.y.x = lanterns[app].y - 60; moth.x.v = moth.y.v = 0; } catch (e) { console.log("couch-tv row: " + e); }
+};
+
+// a lit copy of a picture, shown only in a soft circle: how a lantern or a beacon comes alight
+function litSpot(parent, src, x, y, r) {
+  const d = document.createElement("div"); d.className = "lit";
+  Object.assign(d.style, { left: x - r + "px", top: y - r + "px", width: 2 * r + "px", height: 2 * r + "px",
+                           backgroundImage: `url(${src})`, backgroundPosition: `${r - x}px ${r - y}px` });
+  const bgimg = parent.querySelector("img.bg"); parent.insertBefore(d, bgimg.nextSibling); return d;      // just above the picture, under everything else
+}
+
+// ================================================================ the moving light: fireflies, embers, Mount Doom, the ash, the Eye's beam, the fireworks.
+// Each is a canvas over its picture, only as big as what moves on it (box, in the 1920 stage). The TV draws them with WebGL:
+// its 2D canvas is painted by the CPU, far too slowly for this; the 2D canvas is the fallback, and ?gl=0 shows it.
+// Colours are [r, g, b, alpha]; `add` is light that adds up (the 2D canvas's "lighter").
+const NOGL = /[?&]gl=0\b/.test(location.search);
+const rgba = (c, a = c[3]) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${(+a).toFixed(3)})`;
+const SPRITE_VS = `attribute vec2 pos; attribute vec2 uv; attribute vec4 c0; attribute vec4 c1; uniform vec4 box;
+  varying vec2 q; varying vec4 k0; varying vec4 k1;
+  void main() { q = uv; k0 = c0; k1 = c1; vec2 c = (pos - box.xy) / box.zw * 2.0 - 1.0; gl_Position = vec4(c.x, -c.y, 0.0, 1.0); }`;
+const SPRITE_FS = `uniform sampler2D tex; varying vec2 q; varying vec4 k0; varying vec4 k1;
+  void main() {
+    float shape = k1.w, d = length(q);
+    vec4 c;
+    if (shape < .5) c = vec4(mix(k0.rgb, k1.rgb, min(d, 1.0)), k0.a * max(0.0, 1.0 - d));              // a glow: a radial gradient to clear
+    else if (shape < 1.5) c = k0;                                                                      // a square
+    else if (shape < 2.5) { gl_FragColor = texture2D(tex, q) * k0.a; return; }                         // the picture
+    else if (shape < 3.5) c = d < .35 ? mix(k0, vec4(k1.rgb, .9), d / .35) : vec4(k1.rgb, .9 * max(0.0, 1.0 - (d - .35) / .65));   // a flare
+    else c = vec4(k0.rgb, k0.a * clamp((1.0 - d) * k1.x, 0.0, 1.0));                                  // a disc
+    gl_FragColor = vec4(c.rgb * c.a, c.a);
+  }`;
+// the Eye's beam: three cones from the Eye to the ground, a wide faint one round a brighter core, their edges soft as if blurred
+// by 14 px (light through ash); q is the point along (x) and across (y) the beam
+const BEAM_FS = `uniform float len, wide; varying vec2 q;
+  float S(float d) { return smoothstep(-32.0, 32.0, d); }
+  float cone(float w, float u, float y) { float hw = mix(4.0 * w, wide * w, u); return S(hw - y) + S(hw + y) - 1.0; }
+  void main() {
+    float u = clamp(q.x / len, 0.0, 1.0), y = abs(q.y), near = u < .35 ? 1.0 : 0.0, k = u < .35 ? u / .35 : (u - .35) / .65;
+    vec3 rgb = mix(mix(vec3(1.0, .667, .353), vec3(1.0, .588, .275), k), mix(vec3(1.0, .839, .588), vec3(1.0, .667, .353), k), near);
+    float m = mix(mix(1.0, .55, k), mix(2.2, 1.0, k), near);
+    float a = (.16 * cone(1.0, u, y) + .2 * cone(.55, u, y) + .26 * cone(.22, u, y)) * m * S(q.x) * S(len - q.x);
+    gl_FragColor = vec4(rgb * a, a);
+  }`;
+function Layer(sel, box, res = 1) {                                     // res: the canvas's resolution (½ for soft light that can't show the difference)
+  let c = $(sel);
+  const fit = el => { el.width = box.w * res; el.height = box.h * res; Object.assign(el.style, { left: box.x + "px", top: box.y + "px", width: box.w + "px", height: box.h + "px" }); };
+  fit(c);
+  const L = { el: c, box };
+  let g = null, gp = null, lost = false, img = null;
+  const MAX = 2048, V = 12, data = new Float32Array(MAX * 4 * V);       // sprites a frame; floats per corner: x y u v, c0, c1 (its w = shape)
+  let n = 0, beam = null, runs = [];                                      // runs: where the sprites switch between paint and light
+  function setup() {
+    const shader = (type, src) => {
+      const s = g.createShader(type); g.shaderSource(s, "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n" + src); g.compileShader(s);
+      if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(s));
+      return s;
+    };
+    const program = (vs, fs, attrs) => {
+      const p = g.createProgram(); g.attachShader(p, shader(g.VERTEX_SHADER, vs)); g.attachShader(p, shader(g.FRAGMENT_SHADER, fs));
+      attrs.forEach((a, i) => g.bindAttribLocation(p, i, a)); g.linkProgram(p);
+      if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p));
+      const u = {}; for (let i = g.getProgramParameter(p, g.ACTIVE_UNIFORMS); i--;) { const nm = g.getActiveUniform(p, i).name; u[nm] = g.getUniformLocation(p, nm); }
+      g.useProgram(p); g.uniform4f(u.box, box.x, box.y, box.w, box.h);
+      return { p, u };
+    };
+    gp = { sprite: program(SPRITE_VS, SPRITE_FS, ["pos", "uv", "c0", "c1"]), beam: program(SPRITE_VS, BEAM_FS, ["pos", "uv"]) };
+    gp.vb = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, gp.vb); g.bufferData(g.ARRAY_BUFFER, data.byteLength, g.DYNAMIC_DRAW);
+    gp.bb = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, gp.bb); g.bufferData(g.ARRAY_BUFFER, 4 * 4 * V, g.DYNAMIC_DRAW);
+    const idx = new Uint16Array(MAX * 6);
+    for (let i = 0; i < MAX; i++) idx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3], i * 6);
+    gp.ib = g.createBuffer(); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, gp.ib); g.bufferData(g.ELEMENT_ARRAY_BUFFER, idx, g.STATIC_DRAW);
+    gp.tex = g.createTexture(); g.bindTexture(g.TEXTURE_2D, gp.tex);
+    for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]])
+      g.texParameteri(g.TEXTURE_2D, k, v);
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, 1, 1, 0, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4));
+    if (img) upload();
+    g.enable(g.BLEND);
+    g.clearColor(0, 0, 0, 0); g.viewport(0, 0, box.w * res, box.h * res);
+  }
+  function upload() { g.bindTexture(g.TEXTURE_2D, gp.tex); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img); }
+  if (!NOGL) try { g = c.getContext("webgl", { premultipliedAlpha: true, antialias: false, depth: false, stencil: false }); } catch (e) { g = null; }
+  if (g) {
+    try { setup(); }
+    catch (e) { console.log(sel + ": " + e.message); g = null; const fresh = c.cloneNode(false); c.replaceWith(fresh); L.el = c = fresh; fit(c); }   // a canvas that tried WebGL can't give a 2D context
+    if (g) {
+      c.addEventListener("webglcontextlost", e => { e.preventDefault(); lost = true; });
+      c.addEventListener("webglcontextrestored", () => { lost = false; setup(); });
+    }
+  }
+  const x2 = g ? null : c.getContext("2d");
+  L.gl = !!g;
+  // one sprite: a rectangle, the shape's coordinates at its corners, two colours, the shape and whether it adds up
+  function put(x0, y0, x1, y1, u0, v0, u1, v1, c0, c1, f, add) {
+    if (n >= MAX) return;
+    if (!runs.length || runs[runs.length - 1].add !== !!add) runs.push({ at: n, add: !!add });
+    const o = n++ * 4 * V;
+    const r0 = c0[0] / 255, g0 = c0[1] / 255, b0 = c0[2] / 255, a0 = c0[3], r1 = c1[0], g1 = c1[1], b1 = c1[2];
+    data.set([x0, y0, u0, v0, r0, g0, b0, a0, r1, g1, b1, f, x1, y0, u1, v0, r0, g0, b0, a0, r1, g1, b1, f,
+              x0, y1, u0, v1, r0, g0, b0, a0, r1, g1, b1, f, x1, y1, u1, v1, r0, g0, b0, a0, r1, g1, b1, f], o);
+  }
+  const unit = c => [c[0] / 255, c[1] / 255, c[2] / 255];
+  L.begin = () => {
+    n = 0; beam = null; runs = [];
+    if (x2) { x2.setTransform(1, 0, 0, 1, 0, 0); x2.clearRect(0, 0, box.w * res, box.h * res); x2.setTransform(res, 0, 0, res, -box.x * res, -box.y * res); }
+  };
+  const mode = add => (x2.globalCompositeOperation = add ? "lighter" : "source-over");
+  // a glow: `from` at its centre fading to clear `to` at radius r (squashed vertically by sy)
+  L.glow = (x, y, r, from, to, add, sy = 1) => {
+    if (g) return put(x - r, y - r * sy, x + r, y + r * sy, -1, -1, 1, 1, from, unit(to), 0, add);
+    const gr = x2.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, rgba(from)); gr.addColorStop(1, rgba(to, 0));
+    mode(add); x2.fillStyle = gr;
+    if (sy !== 1) { x2.save(); x2.translate(x, y); x2.scale(1, sy); x2.translate(-x, -y); x2.fillRect(x - r, y - r, 2 * r, 2 * r); x2.restore(); }
+    else x2.fillRect(x - r, y - r, 2 * r, 2 * r);
+  };
+  L.rect = (x, y, w, h, col, add) => {
+    if (g) return put(x, y, x + w, y + h, 0, 0, 0, 0, col, [0, 0, 0], 1, add);
+    mode(add); x2.fillStyle = rgba(col); x2.fillRect(x, y, w, h);
+  };
+  L.disc = (x, y, r, col) => {
+    if (g) return put(x - r, y - r, x + r, y + r, -1, -1, 1, 1, col, [r, 0, 0], 4, false);
+    mode(false); x2.fillStyle = rgba(col); x2.beginPath(); x2.arc(x, y, r, 0, 6.2832); x2.fill();
+  };
+  // the fire or the Eye flaring: near white at the centre, `col` from a third of the way out, gone at r
+  L.flare = (x, y, r, col) => {
+    if (g) return put(x - r, y - r, x + r, y + r, -1, -1, 1, 1, [255, 240, 210, 1], unit(col), 3, false);
+    const gr = x2.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, "rgba(255,240,210,1)"); gr.addColorStop(.35, rgba(col, .9)); gr.addColorStop(1, rgba(col, 0));
+    mode(false); x2.fillStyle = gr; x2.fillRect(box.x, box.y, box.w, box.h);
+  };
+  L.image = (im, x, y, a, add) => {
+    if (!im.complete || !im.naturalWidth) return;
+    if (g) { if (img !== im) { img = im; upload(); } return put(x, y, x + im.naturalWidth, y + im.naturalHeight, 0, 0, 1, 1, [255, 255, 255, a], [0, 0, 0], 2, add); }
+    mode(add); x2.globalAlpha = a; x2.drawImage(im, x, y); x2.globalAlpha = 1;
+  };
+  L.beam = (x, y, ang, len, half) => {
+    if (g) { beam = { x, y, ang, len, half }; return; }
+    mode(true);
+    x2.save(); x2.translate(x, y); x2.rotate(ang); x2.filter = "blur(14px)";
+    for (const [w, al] of [[1, .16], [.55, .2], [.22, .26]]) {
+      const lg = x2.createLinearGradient(0, 0, len, 0);
+      lg.addColorStop(0, `rgba(255,214,150,${al * 2.2})`); lg.addColorStop(.35, `rgba(255,170,90,${al})`); lg.addColorStop(1, `rgba(255,150,70,${al * .55})`);
+      x2.fillStyle = lg; x2.beginPath(); x2.moveTo(0, -4 * w); x2.lineTo(len, -half * w); x2.lineTo(len, half * w); x2.lineTo(0, 4 * w); x2.closePath(); x2.fill();
+    }
+    x2.filter = "none"; x2.restore();
+  };
+  L.end = () => {
+    if (x2) { mode(false); return; }
+    if (lost) return;
+    g.clear(g.COLOR_BUFFER_BIT);
+    if (n) {
+      g.useProgram(gp.sprite.p); g.bindBuffer(g.ARRAY_BUFFER, gp.vb); g.bufferSubData(g.ARRAY_BUFFER, 0, data.subarray(0, n * 4 * V));
+      [2, 2, 4, 4].forEach((size, i) => { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, size, g.FLOAT, false, V * 4, [0, 2, 4, 8][i] * 4); });
+      g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, gp.ib); g.bindTexture(g.TEXTURE_2D, gp.tex);
+      runs.forEach((r, i) => {                                            // premultiplied: paint covers what's under it, light adds to it
+        g.blendFunc(g.ONE, r.add ? g.ONE : g.ONE_MINUS_SRC_ALPHA);
+        g.drawElements(g.TRIANGLES, ((runs[i + 1] ? runs[i + 1].at : n) - r.at) * 6, g.UNSIGNED_SHORT, r.at * 12);
+      });
+    }
+    if (beam) {                                                           // its rectangle, with room round it for the soft edges
+      const b = beam, m = 40, co = Math.cos(b.ang), si = Math.sin(b.ang), quad = [];
+      for (const [u, v] of [[-m, -b.half - m], [b.len + m, -b.half - m], [-m, b.half + m], [b.len + m, b.half + m]])
+        quad.push(b.x + u * co - v * si, b.y + u * si + v * co, u, v);
+      g.useProgram(gp.beam.p); g.uniform1f(gp.beam.u.len, b.len); g.uniform1f(gp.beam.u.wide, b.half);
+      g.bindBuffer(g.ARRAY_BUFFER, gp.bb); g.bufferSubData(g.ARRAY_BUFFER, 0, new Float32Array(quad));
+      g.disableVertexAttribArray(2); g.disableVertexAttribArray(3);
+      [0, 1].forEach(i => { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, 2, g.FLOAT, false, 16, i * 8); });
+      g.blendFunc(g.ONE, g.ONE); g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+    }
+  };
+  return L;
+}
+
+// ================================================================ Bag End: the apps hang as lanterns on the fence; the one you pick is lit,
+// and the moth (Gandalf's, from The Fellowship of the Ring) flies to its light
+// The apps come from the settings (up to six; fewer take the middle lanterns). Those with a logo here show it in the
+// lanterns' gold; any other shows its name.
+const LOGOS = {
+  "com.netflix.ninja": { f: "netflix", h: 42 }, "com.amazon.amazonvideo.livingroom": { f: "prime", w: 96 }, "in.startv.hotstar": { f: "jiohotstar", h: 46 },
+  playstation: { f: "ps5", w: 56 },                                                    // an HDMI port with a PlayStation on it
+  "com.google.android.youtube.tv": { f: "youtube", w: 54 }, "com.apple.atve.androidtv.appletv": { f: "appletv", h: 42 },
+};
+const logoFor = e => LOGOS[e.pkg] || (e.pkg.startsWith("input:") && /playstation|\bps[345]\b/i.test(e.pkg + " " + e.label) ? LOGOS.playstation : null);
+const LANTERN = [[153, 830], [477, 831], [805, 836], [1137, 837], [1460, 840], [1768, 832]];    // the lanterns' flames in shire.jpg (1920 frame)
+let APPS = [], lanterns = [];
+function buildLanterns() {
+  lanterns.forEach(l => { l.lit.remove(); l.lg.remove(); });
+  APPS = settings.dock.filter(e => tvHas(e.pkg)).slice(0, 6).map(e => Object.assign({ n: e.label, target: e.pkg }, logoFor(e)));
+  if (!APPS.length) APPS = [{ n: "Customise", target: "customise" }];       // nothing chosen yet
+  const first = Math.floor((LANTERN.length - APPS.length) / 2);
+  lanterns = APPS.map((a, i) => {
+    const [x, y] = LANTERN[first + i];
+    const lit = litSpot($("#shire"), "img/shire-lit.jpg", x, y, 120);
+    const lg = document.createElement("div"); lg.className = "lg";
+    if (a.f) {
+      const im = new Image(); im.src = `img/logos/icon_${a.f}.png`;
+      lg.innerHTML = `<b></b><i style="--m:url(img/logos/icon_${a.f}.png)"></i>`;
+      im.onload = () => { const k = a.h ? a.h / im.height : a.w / im.width; Object.assign(lg.querySelector("i").style, { width: im.width * k + "px", height: im.height * k + "px" }); };
+    } else lg.innerHTML = `<b></b><span>${esc(a.n)}</span>`;
+    $("#lanterns").appendChild(lg);
+    tap(lg, () => (app === i ? openApp() : pickApp(i)));
+    return { lit, lg, on: 0, x, y };
+  });
+  app = clamp(app, 0, APPS.length - 1);
+  lanterns[app].lg.classList.add("on");
+}
+let app = parseInt(hash("app") || "2");
+buildLanterns();
+function pickApp(i) {
+  i = clamp(i, 0, APPS.length - 1); if (i === app) return;
+  lanterns[app].lg.classList.remove("on"); app = i; lanterns[app].lg.classList.add("on");
+  moth.go = 0;
+}
+const moth = { x: spring(lanterns[app].x, 5, .55), y: spring(lanterns[app].y - 60, 5, .55), a: 0, go: 1, rot: 0 };
+// fireflies over the garden
+const flyL = Layer("#flies", { x: 140, y: 425, w: 1680, h: 390 });
+const flies = Array.from({ length: 34 }, () => ({ x: 200 + Math.random() * 1500, y: 470 + Math.random() * 300, vx: 0, vy: 0, ph: Math.random() * 9, s: .6 + Math.random() }));
+function home(dt, t) {
+  css($("#shire"), "transform", drift(t, .05, .037));
+  lanterns.forEach((l, i) => {
+    const want = i === app ? 1 : 0;
+    l.on = want ? Math.min(1, l.on + dt / .5) : Math.max(0, l.on - dt / .35);
+    const flick = .9 + .06 * Math.sin(t * 13 + i * 2) * Math.sin(t * 5.1 + i) + .04 * Math.sin(t * 29 + i);
+    css(l.lit, "opacity", Math.max(ease(l.on) * flick, warming ? .02 : 0).toFixed(3));    // (behind the curtain, every light gets drawn once)
+    const y = l.y - 128 + Math.sin(t * .8 + i) * 2;
+    css(l.lg, "transform", `translate3d(${l.x}px, ${y.toFixed(1)}px, 0) scale(${(i === app ? 1.12 : .95)})`);
+    css(l.lg, "opacity", (i === app ? 1 : .86).toFixed(2));
+  });
+  // the moth: flies to the light, then circles it, never quite still
+  moth.go += dt; moth.a += dt * (2.2 + Math.sin(t * .7) * .8);
+  const lx = lanterns[app].x, ly = lanterns[app].y, orbit = moth.go > 1.2 ? 1 : 0;
+  const tx = lx + Math.cos(moth.a) * 42 * orbit + Math.sin(t * 3.1) * 6, ty = ly - 40 + Math.sin(moth.a * 1.3) * 22 * orbit + Math.sin(t * 4.3) * 5;
+  const mx = step(moth.x, tx, dt), my = step(moth.y, ty, dt);
+  const speed = Math.hypot(moth.x.v, moth.y.v);
+  moth.rot = lerp(moth.rot, Math.atan2(moth.y.v, moth.x.v) * 180 / Math.PI + 90, clamp(dt * 6, 0, 1));
+  const flap = .3 + .7 * Math.abs(Math.sin(t * (speed > 80 ? 26 : 17)));
+  css($("#moth"), "transform", `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0) rotate(${moth.rot.toFixed(1)}deg) scale(${flap.toFixed(3)}, 1)`);
+  // fireflies drift and blink
+  flyL.begin();
+  for (const f of flies) {
+    f.vx += (Math.random() - .5) * 30 * dt; f.vy += (Math.random() - .5) * 30 * dt; f.vx *= .98; f.vy *= .98;
+    f.x = clamp(f.x + f.vx * dt, 150, 1800); f.y = clamp(f.y + f.vy * dt, 440, 800);
+    const b = Math.max(0, Math.sin(t * f.s * 1.4 + f.ph)); if (b < .05) continue;
+    flyL.glow(f.x, f.y, 7, [240, 255, 170, b * .95], [200, 255, 120]);
+  }
+  flyL.end();
+}
+function clock() {
+  const d = new Date();
+  $("#time").textContent = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, "");
+  // "Sunday 8 November", whatever order the TV's language would put them in
+  $("#date").textContent = ["weekday", "day", "month"].map(k => d.toLocaleDateString([], { [k]: k === "day" ? "numeric" : "long" })).join(" ");
+}
+clock(); setInterval(clock, 5000);
+
+// ================================================================ the films: the beacons of Gondor (The Return of the King), one for each film in story order;
+// every beacon up to the one you pick is burning, the chain lit as far as that film
+const FILMS = [
+  { k: "The Hobbit", t: "An Unexpected Journey", y: 2012 },
+  { k: "The Hobbit", t: "The Desolation of Smaug", y: 2013 },
+  { k: "The Hobbit", t: "The Battle of the Five Armies", y: 2014 },
+  { k: "The Lord of the Rings", t: "The Fellowship of the Ring", y: 2001 },
+  { k: "The Lord of the Rings", t: "The Two Towers", y: 2002 },
+  { k: "The Lord of the Rings", t: "The Return of the King", y: 2003 },
+];
+const BEACON = [[304, 150, 230], [804, 226, 150], [1170, 282, 110], [1433, 318, 78], [1653, 352, 52], [1834, 378, 36]];   // fire, and the size of its light, in beacons.jpg
+const beacons = BEACON.map(([x, y, r]) => ({ lit: litSpot($("#mtns"), "img/beacons-lit.jpg", x, y, r), on: 0, x, y, r }));
+let film = clamp(parseInt(hash("f") || "0"), 0, FILMS.length - 1), filmAt = 9;
+const labelMode = /label=a/.test(location.hash) ? "a" : "b";             // b: the title by the lit beacon (chosen); #films&label=a shows it centred low
+// where layout B puts each film's title, in the open sky by its beacon: beside the two near ones, above the far ones (x, top, align)
+const LABEL = [[440, 72, "l"], [900, 100, "l"], [1170, 96, "c"], [1433, 150, "c"], [1653, 196, "c"], [1866, 226, "r"]];
+function filmText() {
+  const f = FILMS[film], el = $("#ftitle"), [x, y, al] = LABEL[film];
+  el.className = labelMode === "b" ? "b " + al : "a";
+  $("#ftitle .kick").textContent = f.k; $("#ftitle .title").textContent = f.t; $("#ftitle .sub").textContent = f.y;
+  el.style.transform = labelMode === "a" ? "none" : `translate3d(${al === "l" ? x : al === "c" ? x - 235 : x - 470}px, ${y}px, 0)`;
+}
+function showFilmText() { const el = $("#ftitle"); css(el, "opacity", "0"); clearTimeout(showFilmText.t); showFilmText.t = setTimeout(() => { filmText(); css(el, "opacity", "1"); }, 260); }
+filmText();
+function pickFilm(i) { i = clamp(i, 0, FILMS.length - 1); if (i === film) return; film = i; filmAt = 0; showFilmText(); }
+const emberL = Layer("#embers", { x: 250, y: 0, w: 1670, h: 400 }), embers = [];
+function films(dt, t) {
+  css($("#mtns"), "transform", drift(t, .04, .03));
+  filmAt += dt;
+  beacons.forEach((b, i) => {
+    const want = i < film ? .7 : i === film ? 1 : 0;
+    b.on += clamp(want - b.on, -dt / .4, dt / (i === film ? .6 : .4));
+    const flick = .88 + .08 * Math.sin(t * 11 + i * 3) * Math.sin(t * 4.3 + i) + .04 * Math.sin(t * 27 + i);
+    css(b.lit, "opacity", Math.max(ease(clamp(b.on, 0, 1)) * flick, warming ? .02 : 0).toFixed(3));
+  });
+  // embers off the picked beacon
+  const b = beacons[film];
+  if (Math.random() < dt * 14 * (b.r / 120)) embers.push({ x: b.x + (Math.random() - .5) * b.r * .25, y: b.y - b.r * .1, vx: 10 + Math.random() * 25, vy: -20 - Math.random() * 40 * b.r / 120, life: 1 });
+  emberL.begin();
+  for (let i = embers.length - 1; i >= 0; i--) {
+    const e = embers[i]; e.life -= dt * .5; e.x += e.vx * dt; e.y += e.vy * dt;
+    if (e.life <= 0) { embers.splice(i, 1); continue; }
+    emberL.rect(e.x, e.y, 2, 2, [255, 140 + e.life * 90, 60, e.life * .9]);
+  }
+  emberL.end();
+}
+
+// ================================================================ Mordor: The Rings of Power and The War of the Rohirrim; the Eye's beam sweeps to the one you pick
+const SHOWS = [
+  { k: "The Rings of Power", t: "Season 1", open: "The Lord of the Rings: The Rings of Power, Season 1" },
+  { k: "The Rings of Power", t: "Season 2", open: "The Lord of the Rings: The Rings of Power, Season 2" },
+  { k: "2024", t: "The War of the Rohirrim", open: "The Lord of the Rings: The War of the Rohirrim" },
+];
+const EYE = { x: 1332, y: 172 }, SLOT_X = [380, 900, 1420], GROUND_Y = 930;      // the Eye in mordor.jpg; where the titles lie on the plain
+const shows = SHOWS.map((s, i) => {
+  const el = document.createElement("div"); el.className = "show"; el.style.left = SLOT_X[i] + "px";
+  el.innerHTML = `<div class="kick">${s.k}</div><div class="title">${s.t}</div>`;
+  $("#shows").appendChild(el); tap(el, () => (pick === i ? openShow() : pickShow(i)));
+  return el;
+});
+let pick = clamp(parseInt(hash("s") || "0"), 0, SHOWS.length - 1);
+shows[pick].classList.add("on");
+function pickShow(i) { i = clamp(i, 0, SHOWS.length - 1); if (i === pick) return; shows[pick].classList.remove("on"); pick = i; shows[pick].classList.add("on"); }
+const gaze = spring(SLOT_X[pick], 7, .85);
+const darkL = Layer("#beam", { x: 100, y: 0, w: 1820, h: 1000 }), smokeL = Layer("#smoke", { x: 200, y: 0, w: 1000, h: 520 }, .5);   // Mount Doom's smoke is soft: half resolution
+const CRATER = { x: 410, y: 418 }, lava = new Image(); lava.src = "img/lava.png";            // Mount Doom's crater; its lava as light (corner at 240, 340)
+const smoke = [], sparks2 = [];
+// ash and debris drifting round the tower; the beam pushes what it passes through, and lights it like dust in a lamp
+const ash = Array.from({ length: 240 }, () => ({ x: 300 + Math.random() * 1550, y: 140 + Math.random() * 720, vx: 0, vy: 0, s: .8 + Math.random() * 2.4,
+                                                  ember: Math.random() < .14, ph: Math.random() * 9 }));
+function mount(L, dt, t) {
+  smokeL.begin();
+  // smoke rising from the crater, drifting right, spreading and thinning
+  if (Math.random() < dt * 5) smoke.push({ x: CRATER.x + (Math.random() - .5) * 30, y: CRATER.y - 10, vx: 6 + Math.random() * 10, vy: -22 - Math.random() * 14, r: 22 + Math.random() * 14, life: 0, max: 7 + Math.random() * 4 });
+  for (let i = smoke.length - 1; i >= 0; i--) {
+    const p = smoke[i]; p.life += dt; if (p.life > p.max) { smoke.splice(i, 1); continue; }
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vx += 1.5 * dt; p.r += 13 * dt;
+    const k = p.life / p.max, a = Math.sin(Math.PI * k) * .2;
+    const warm = clamp(1 - (CRATER.y - p.y) / 160, 0, 1);                   // lit orange from below near the crater
+    smokeL.glow(p.x, p.y, p.r, [46 + warm * 90, 34 + warm * 30, 30, a], [30, 24, 22]);
+  }
+  smokeL.end();
+  // the lava pulses, the crater glows, sparks spit out and fall
+  L.image(lava, 240, 340, .22 + .2 * (.5 + .5 * Math.sin(t * 2.3)) * (.75 + .25 * Math.sin(t * 7.1)), true);
+  L.glow(CRATER.x, CRATER.y, 90, [255, 170, 80, .35 + .15 * Math.sin(t * 5.3) * Math.sin(t * 1.7)], [255, 90, 20], true);
+  if (Math.random() < dt * 9) sparks2.push({ x: CRATER.x + (Math.random() - .5) * 24, y: CRATER.y - 6, vx: (Math.random() - .5) * 90, vy: -90 - Math.random() * 130, life: 1 + Math.random() });
+  for (let i = sparks2.length - 1; i >= 0; i--) {
+    const p = sparks2[i]; p.life -= dt; if (p.life <= 0) { sparks2.splice(i, 1); continue; }
+    p.vy += 140 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    L.rect(p.x - 1, p.y - 1, 2.2, 2.2, [255, 150 + p.life * 50, 70, clamp(p.life, 0, 1)], true);
+  }
+}
+function stirAsh(L, dt, t, gx, gy, gv) {
+  const dx = gx - EYE.x, dy = gy - EYE.y, L2 = dx * dx + dy * dy;
+  for (const p of ash) {
+    // how close it is to the beam's line, and how far down it
+    const u = clamp(((p.x - EYE.x) * dx + (p.y - EYE.y) * dy) / L2, 0, 1), px = EYE.x + dx * u, py = EYE.y + dy * u;
+    const d = Math.hypot(p.x - px, p.y - py), wid = 20 + 90 * u, inBeam = clamp(1 - d / wid, 0, 1);
+    const near = clamp(1 - d / (wid * 2.6), 0, 1);
+    p.vx += gv * .55 * near * dt - p.vx * 1.2 * dt + (Math.random() - .5) * 18 * dt + 4 * dt;     // swept along as the beam passes, then settling into the wind
+    p.vy += -Math.abs(gv) * .06 * near * dt - p.vy * 1.2 * dt + (Math.random() - .5) * 14 * dt + 3 * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.x > 1880) p.x = 300; if (p.x < 280) p.x = 1860; if (p.y > 880) p.y = 140; if (p.y < 120) p.y = 860;
+    const tw = .6 + .4 * Math.sin(t * 2 + p.ph);
+    const col = p.ember ? [255, 120 + 80 * tw, 50, .45 + .45 * inBeam]
+              : inBeam > .05 ? [255, 214, 160, .25 + .6 * inBeam]                                          // dust lit by the beam
+              : [16, 11, 9, .55 * tw];
+    L.rect(p.x, p.y, p.s, p.s, col);
+  }
+}
+function eye(dt, t) {
+  css($("#mordor"), "transform", drift(t, .035, .028));
+  const gx = step(gaze, SLOT_X[pick], dt), gy = GROUND_Y - 20;
+  const L = darkL; L.begin();
+  mount(L, dt, t);
+  stirAsh(L, dt, t, gx, gy, gaze.v);
+  // the beam: a narrow cone from the Eye to the ground, brightest at its source
+  L.beam(EYE.x, EYE.y, Math.atan2(gy - EYE.y, gx - EYE.x), Math.hypot(gx - EYE.x, gy - EYE.y), 70 + Math.sin(t * 1.7) * 6);
+  // where it lands
+  L.glow(gx, gy, 260, [255, 170, 90, .35], [255, 120, 40], true, .32);
+  // the Eye burns brighter while it watches
+  L.glow(EYE.x, EYE.y, 120, [255, 200, 120, .35 + .1 * Math.sin(t * 3.3)], [255, 120, 40], true);
+  L.end();
+}
+
+// ================================================================ opening something: Gandalf's firework from the Shire, the beacon's fire, the Eye's flare.
+// On the TV, a film or series opens where the settings say: "links", each title in the first app on the TV that config.js
+// has a link for it in (Prime Video, JioHotstar or Netflix in India); an app's package, its link there, else its search;
+// "search", or nothing found, the TV's own search.
+function watch(title) {
+  if (!window.TV) return;
+  const links = DEFAULTS.links || {};
+  if (settings.films === "links") {
+    for (const pkg of Object.keys(links)) if (links[pkg][title] && tvHas(pkg)) return TV.openFilm(links[pkg][title], pkg, title);
+    return TV.openFilm("", "search", title);
+  }
+  TV.openFilm((links[settings.films] || {})[title] || "", settings.films, title);
+}
+const fxL = Layer("#fx", { x: 0, y: 0, w: 1920, h: 1080 }), glareL = Layer("#glare", { x: 0, y: 0, w: 1920, h: 1080 }, .5);   // the sparks; the flares and the flash
+let opening = null, sparks = [], fxOn = false, ranAt = 0, away = false;
+function curtain(title, show) { $("#opening .t").textContent = title; css($("#opening"), "transition", show ? "opacity .3s" : "opacity .6s"); css($("#opening"), "opacity", show ? "1" : "0"); }
+function open(kind, title, x, y, run) { if (opening) return; opening = { kind, title, x, y, run, t: 0, burst: false }; }
+function openApp() { const a = APPS[app], l = lanterns[app]; if (a.target === "customise") return openCustom(); open("firework", a.n, l.x, l.y, () => window.TV && TV.launch(a.target)); }
+function openFilm() { const b = beacons[film], f = FILMS[film]; open("fire", f.t, b.x, b.y, () => watch(`${f.k}: ${f.t}`)); }
+function openShow() { const s = SHOWS[pick]; open("eye", s.open, EYE.x, EYE.y, () => watch(s.open)); }
+function updateOpening(dt) {
+  if (!opening) {                                                         // nothing to show: clear it once and hide it
+    if (fxOn) { for (const L of [fxL, glareL]) { L.begin(); L.end(); css(L.el, "visibility", "hidden"); } fxOn = false; }
+    return;
+  }
+  if (!fxOn) { css(glareL.el, "visibility", "visible"); if (opening.kind !== "fire" && opening.kind !== "eye") css(fxL.el, "visibility", "visible"); fxOn = true; }   // (the flares have no sparks)
+  const o = opening; o.t += dt; const t = o.t;
+  fxL.begin(); glareL.begin();
+  if (o.kind === "warm") {                                                // (start-up: each kind of mark drawn once, unseen, so its first real use doesn't stall)
+    fxL.disc(960, 540, 4, [0, 0, 0, .001]); fxL.rect(0, 0, 4, 4, [0, 0, 0, .001], true); glareL.flare(960, 540, 40, [0, 0, 0]); glareL.rect(0, 0, 4, 4, [0, 0, 0, .001]);
+  } else if (o.kind === "firework") {                                     // a rocket climbs from the lantern and bursts in gold
+    const rx = lerp(o.x, 960, ease(clamp(t / .7, 0, 1))), ry = lerp(o.y, 330, ease(clamp(t / .7, 0, 1)));
+    if (t < .7) { fxL.disc(rx, ry, 4, [255, 230, 170, .95]);
+      sparks.push({ x: rx, y: ry, vx: (Math.random() - .5) * 40, vy: 30, life: .5, c: [255, 210, 140] }); }
+    else if (!o.burst) { o.burst = true;
+      for (let i = 0; i < 320; i++) { const a = Math.random() * 6.2832, s = 200 + Math.random() * 520; sparks.push({ x: 960, y: 330, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.2 + Math.random() * .6, c: Math.random() < .7 ? [255, 214, 140] : [255, 245, 220] }); } }
+    glareL.rect(0, 0, 1920, 1080, [255, 236, 200, clamp((t - 1.15) / .4, 0, 1)]);
+  } else {                                                                // the fire or the Eye flares and the screen burns
+    glareL.flare(o.x, o.y, 40 + Math.pow(clamp(t / 1.3, 0, 1), 2.2) * 2200, o.kind === "fire" ? [255, 170, 80] : [255, 120, 40]);
+  }
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const p = sparks[i]; p.life -= dt; p.vy += 160 * dt; p.vx *= .985; p.vy *= .985; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.life <= 0) { sparks.splice(i, 1); continue; }
+    fxL.rect(p.x - 1.5, p.y - 1.5, 3, 3, [...p.c, clamp(p.life, 0, 1)], true);
+  }
+  glareL.end(); fxL.end();
+  if (t > 1.6 && o.title) { curtain(o.title, true); o.run(); o.title = null; ranAt = t;
+    if (!window.TV) setTimeout(() => window.tvReturn(), 1700); }
+  // on the TV the app tells us when we're back (tvResume); if nothing opened and we never left, come back by ourselves
+  if (window.TV && ranAt && !away && t > ranAt + 4) window.tvReturn();
+}
+// the TV app: tvPause when something else comes in front, tvResume when we're back in front
+window.tvPause = () => { away = true; };
+window.tvResume = () => { away = false; if (opening && ranAt) window.tvReturn(); };
+window.tvReturn = () => { opening = null; ranAt = 0; sparks = []; curtain("", false); };
+
+// ================================================================ sections and the remote: 0 Bag End, 1 the films, 2 Mordor
+let section = /films/.test(location.hash) ? 1 : /eye/.test(location.hash) ? 2 : 0;
+const page = spring(section, 26, 1);
+addEventListener("keydown", e => {
+  const k = e.key;
+  if (k.startsWith("Arrow") || k === "Enter") e.preventDefault();
+  if (custom.open) return customKey(k);
+  if (opening || warm || warmPlan.length) return;
+  const right = k === "ArrowRight", left = k === "ArrowLeft", up = k === "ArrowUp", down = k === "ArrowDown", ok = k === "Enter" || k === " ", backKey = k === "Escape" || k === "Backspace";
+  if (section === 0) {
+    if (custOn) { if (ok) openCustom(); else if (backKey || (k.startsWith("Arrow") && !up)) setCust(false); }   // Customise is showing at the top
+    else if (right) pickApp(app + 1); else if (left) pickApp(app - 1); else if (up) setCust(true); else if (down) section = 1; else if (ok) openApp();
+  } else if (section === 1) {
+    if (right) pickFilm(film + 1); else if (left) pickFilm(film - 1); else if (up || backKey) section = 0; else if (down) section = 2; else if (ok) openFilm();
+  } else {
+    if (right) pickShow(pick + 1); else if (left) pickShow(pick - 1); else if (up || backKey) section = 1; else if (ok) openShow();
+  }
+});
+window.tvBack = () => {
+  if (custom.open) { closeCustom(); return true; }
+  if (custOn) { setCust(false); return true; }
+  if (opening) return true; if (section > 0) { section--; return true; } return false;
+};
+window.tvHome = () => { if (custom.open) closeCustom(); setCust(false); section = 0; };   // the remote's Home button, when this is the home screen
+
+// ================================================================ CUSTOMISE
+// Every app on the TV and every HDMI port, as tiles: OK picks one for the lanterns (numbered in order, six at most) or drops
+// it. Below, where the films and series open: each title directly in the apps config.js has links for, the TV's own
+// search, or the search of any app picked. Done (or Back) keeps the choices; Start again goes back to config.js.
+let custOn = false;
+function setCust(on) { custOn = on; $("#cust").classList.toggle("on", on); }
+tap($("#cust"), () => openCustom());
+if (!TVMODE) $("#cust").style.cursor = "pointer";
+const NAMES = { "in.startv.hotstar": "JioHotstar", "com.netflix.ninja": "Netflix", "com.amazon.amazonvideo.livingroom": "Prime Video",
+                "com.disney.disneyplus": "Disney+", "com.google.android.youtube.tv": "YouTube", "com.apple.atve.androidtv.appletv": "Apple TV" };
+const custom = { open: false, tiles: [], pick: [], films: "", zone: 0, gi: 0, fi: 0, bi: 0, pills: [] };
+const COLS = 6;
+function tileKeyFor(e, tiles) {                               // a dock entry -> its tile (an "input:<name>" matches its port)
+  if (!e.pkg.startsWith("input:")) return tiles.some(t => t.key === e.pkg) ? e.pkg : null;
+  const t = tiles.find(t => t.input && inputMatch(e.pkg.slice(6), t.input));
+  return t ? t.key : null;
+}
+function openCustom() {
+  setCust(false);
+  // The gear opens couch-tv's settings menu, the same as couch-tv's own gear tile; this home's apps follow couch-tv's row.
+  if (HAS_TV && TV.couchSettings && TV.couchSettings()) return;
+  const apps = tvApps(), inputs = tvInputs();
+  const tile = a => ({ key: a.pkg, label: a.label, pkg: a.pkg });
+  custom.tiles = apps.filter(a => a.media !== false).map(tile)
+    .concat(inputs.map(i => ({ key: "input:" + i.id, label: i.label.split(" · ")[0], sub: i.label, input: i })))
+    .concat(apps.filter(a => a.media === false).map(tile));
+  custom.pick = settings.dock.map(e => tileKeyFor(e, custom.tiles)).filter((k, i, a) => k && a.indexOf(k) === i).slice(0, 6);
+  custom.films = settings.films;
+  custom.zone = 0; custom.gi = 0; custom.fi = 0; custom.bi = 0; custom.scroll = 0;
+  const rows = $("#custom .rows");
+  rows.innerHTML = custom.tiles.map(t => `<div class="tile"><div class="t">${esc(t.input ? t.sub : t.label)}</div><div class="n"></div></div>`).join("");
+  custom.els = [...rows.children];
+  if (!TVMODE) custom.els.forEach((el, i) => el.addEventListener("click", () => { custom.zone = 0; custom.gi = i; customKey("Enter"); }));
+  custom.open = true; $("#custom").classList.add("open");
+  for (const id of ["#home", "#films", "#eye"]) css($(id), "visibility", "hidden");
+  drawCustom();
+  // the apps' own banners or icons, a few at a time so the panel opens at once
+  let q = custom.tiles.map((t, i) => [t, i]).filter(([t]) => t.pkg && HAS_TV);
+  const more = () => {
+    if (!custom.open || !q.length) return;
+    q.splice(0, 4).forEach(([t, i]) => {
+      const u = TV.icon(t.pkg); if (!u) return;
+      const img = document.createElement("img"), banner = u.startsWith("banner:"); img.className = banner ? "" : "icon";
+      img.src = u.slice(u.indexOf(":") + 1); custom.els[i].prepend(img);
+      if (banner) custom.els[i].classList.add("banner");
+    });
+    setTimeout(more, 30);
+  };
+  more();
+}
+function filmChoices() {                                     // [value, label] for the films row
+  const out = [], direct = Object.keys(DEFAULTS.links || {}).filter(tvHas);
+  if (direct.length) out.push(["links", `${direct.map(pkg => esc(NAMES[pkg] || (custom.tiles.find(t => t.key === pkg) || {}).label || pkg)).join(", ")} <i>· each title directly</i>`]);
+  out.push(["search", `Your TV's search <i>· any country</i>`]);
+  for (const key of custom.pick) {
+    const t = custom.tiles.find(t => t.key === key);
+    if (t && t.pkg && !out.some(o => o[0] === t.pkg)) out.push([t.pkg, `${esc(t.label)} <i>· its search</i>`]);
+  }
+  return out;
+}
+function drawCustom() {
+  custom.els.forEach((el, i) => {
+    const n = custom.pick.indexOf(custom.tiles[i].key);
+    el.classList.toggle("sel", n >= 0); el.querySelector(".n").textContent = n >= 0 ? n + 1 : "";
+    el.classList.toggle("foc", custom.zone === 0 && custom.gi === i);
+  });
+  const row = Math.floor(custom.gi / COLS);                   // three rows show; the grid scrolls a row (a tile with its border, and the gap) at a time
+  custom.scroll = clamp(custom.scroll || 0, row - 2, row);
+  $("#custom .rows").style.transform = `translateY(${-custom.scroll * 146}px)`;
+  custom.pills = filmChoices();
+  if (!custom.pills.some(p => p[0] === custom.films)) custom.films = custom.pills[0][0];
+  $("#custom .films").innerHTML = custom.pills.map(([v, l], i) =>
+    `<div class="pill${v === custom.films ? " sel" : ""}${custom.zone === 1 && custom.fi === i ? " foc" : ""}">${l}</div>`).join("");
+  if (!TVMODE) $("#custom .films").querySelectorAll(".pill").forEach((el, i) => el.addEventListener("click", () => { custom.zone = 1; custom.fi = i; customKey("Enter"); }));
+  document.querySelectorAll("#custom .btn").forEach((b, i) => b.classList.toggle("foc", custom.zone === 2 && custom.bi === i));
+}
+if (!TVMODE) document.querySelectorAll("#custom .btn").forEach((b, i) => b.addEventListener("click", () => { custom.zone = 2; custom.bi = i; customKey("Enter"); }));
+let noteTimer = 0;
+function note(t) { $("#custom .note").textContent = t; clearTimeout(noteTimer); noteTimer = setTimeout(() => ($("#custom .note").textContent = ""), 2200); }
+function customKey(k) {
+  const n = custom.tiles.length;
+  if (k === "Escape" || k === "Backspace") return closeCustom();
+  if (custom.zone === 0) {
+    if (k === "ArrowRight" && custom.gi + 1 < n && (custom.gi + 1) % COLS) custom.gi++;
+    else if (k === "ArrowLeft" && custom.gi % COLS) custom.gi--;
+    else if (k === "ArrowUp" && custom.gi >= COLS) custom.gi -= COLS;
+    else if (k === "ArrowDown") { if (custom.gi + COLS < n) custom.gi += COLS; else if (Math.floor(custom.gi / COLS) < Math.floor((n - 1) / COLS)) custom.gi = n - 1; else custom.zone = 1; }
+    else if (k === "Enter" || k === " ") {
+      const key = custom.tiles[custom.gi].key, at = custom.pick.indexOf(key);
+      if (at >= 0) custom.pick.splice(at, 1);
+      else if (custom.pick.length >= 6) note("The fence has six lanterns. Drop one first.");
+      else custom.pick.push(key);
+    }
+  } else if (custom.zone === 1) {
+    if (k === "ArrowRight") custom.fi = Math.min(custom.pills.length - 1, custom.fi + 1);
+    else if (k === "ArrowLeft") custom.fi = Math.max(0, custom.fi - 1);
+    else if (k === "ArrowUp") custom.zone = 0;
+    else if (k === "ArrowDown") custom.zone = 2;
+    else if (k === "Enter" || k === " ") custom.films = custom.pills[custom.fi][0];
+  } else {
+    if (k === "ArrowRight") custom.bi = 1;
+    else if (k === "ArrowLeft") custom.bi = 0;
+    else if (k === "ArrowUp") custom.zone = 1;
+    else if (k === "Enter" || k === " ") {
+      if (custom.bi === 0) return closeCustom();
+      custom.pick = DEFAULTS.dock.map(e => tileKeyFor(e, custom.tiles)).filter(Boolean).slice(0, 6);
+      custom.films = DEFAULTS.films; note("Back to the starting apps.");
+    }
+  }
+  drawCustom();
+}
+function closeCustom() {
+  settings.dock = custom.pick.map(key => { const t = custom.tiles.find(t => t.key === key); return { pkg: key, label: t.label }; });
+  settings.films = custom.films;
+  saveSettings();
+  custom.open = false; $("#custom").classList.remove("open");
+  for (const id of ["#home", "#films", "#eye"]) css($(id), "visibility", "visible");
+  buildLanterns();
+  Object.assign(moth, { go: 1 }); moth.x.x = lanterns[app].x; moth.y.x = lanterns[app].y - 60; moth.x.v = moth.y.v = 0;
+}
+let wheelAt = 0;
+addEventListener("wheel", e => { const n = performance.now(); if (n - wheelAt < 600 || Math.abs(e.deltaY) < 8) return; wheelAt = n; section = clamp(section + Math.sign(e.deltaY), 0, 2); }, { passive: true });
+
+// ================================================================ the loop
+let last = performance.now(), perf = { n: 0, sum: 0, worst: 0, slow: 0, at: last };
+function frame(now) {
+  // a frame's time can be from before a long task (decoding the pictures), so behind the last one: never step backwards
+  const ms = now - last, dt = clamp(ms / 1000, 0, .05); last = Math.max(last, now);
+  const t = now / 1000;
+  if (window.TV && ms > 0) {                                             // frame times to the TV's log, every 5 s
+    perf.n++; perf.sum += ms; perf.worst = Math.max(perf.worst, ms); if (ms > 25) perf.slow++;
+    if (now - perf.at > 5000) {
+      console.log(`perf section=${section} fps=${(1000 * perf.n / perf.sum).toFixed(1)} worst=${perf.worst.toFixed(0)}ms slow=${perf.slow}/${perf.n}`);
+      perf = { n: 0, sum: 0, worst: 0, slow: 0, at: now };
+    }
+  }
+  if (warm || custom.open) return requestAnimationFrame(frame);          // the pictures are still decoding, or the Customise panel covers it all
+  let pg;
+  if (warmPlan.length) { pg = page.x = warmPlan.shift(); page.v = 0; if (!warmPlan.length) liftCurtain(); }   // visiting each section
+  else pg = clamp(step(page, section, dt), 0, 2);
+  css($("#home"), "transform", `translate3d(0, ${(-1080 * pg).toFixed(1)}px, 0)`);
+  css($("#films"), "transform", `translate3d(0, ${(1080 * (1 - pg)).toFixed(1)}px, 0)`);
+  css($("#eye"), "transform", `translate3d(0, ${(1080 * (2 - pg)).toFixed(1)}px, 0)`);
+  if (pg < .999) home(dt, t);
+  if (pg > .001 && pg < 1.999) films(dt, t);
+  if (pg > 1.001 && !(opening && opening.kind === "eye" && opening.t > 1)) eye(dt, t);   // (under the Eye's full flare, Mordor holds still: frames to spare)
+  updateOpening(dt);
+  requestAnimationFrame(frame);
+}
+function fit() {
+  // the TV uses CSS zoom, not a scale transform: under a transform its WebView keeps every moving layer rendered at full
+  // 2x density (four times the pixels), runs out of graphics memory and drops to a few frames a second
+  if (TVMODE) { $("#stage").style.zoom = Math.min(innerWidth / 1920, innerHeight / 1080); return; }
+  $("#stage").style.transform = `scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`;
+}
+addEventListener("resize", fit); fit();
+// Start-up on the TV: behind a (nearly) black curtain, wait for the pictures to decode, then show each section in turn for a
+// few frames, every light on and the opening marks drawn once, so the TV has drawn all of it before you first get there.
+let warm = 0, warmPlan = [];
+const hold = (pg, n) => Array(n).fill(pg);
+function liftCurtain() { warming = false; opening = null; curtain("", false); if (firstRun) setTimeout(openCustom, 900); }
+if (TVMODE) {
+  css($("#opening"), "transition", "none"); css($("#opening"), "opacity", ".995");   // not quite opaque, so what's behind still gets drawn
+  warm = 1; warming = true;
+  const lit = ["img/shire-lit.jpg", "img/beacons-lit.jpg"].map(src => Object.assign(new Image(), { src }));
+  const pics = [...document.images, lava, ...lit].map(im => im.decode().catch(() => {}));
+  Promise.race([Promise.all(pics), new Promise(r => setTimeout(r, 5000))]).then(() => {
+    warmPlan = [...hold(1, 12), ...hold(2, 12), ...hold(0, 10), ...hold(section, 8)];
+    opening = { kind: "warm", t: 0 };
+    warm = 0;
+  });
+}
+requestAnimationFrame(frame);
+if (!TVMODE && firstRun) setTimeout(openCustom, 600);             // in a browser there's no warm-up curtain
+</script>
+</body>
+</html>

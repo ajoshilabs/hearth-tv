@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chanakya Niti — a quote a day</title>
+<style>
+  :root { color-scheme: dark; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1.5rem; padding: 2rem 1.5rem; text-align: center;
+    font-family: Georgia, "Times New Roman", serif; color: #f2ead8;
+    background: radial-gradient(130% 130% at 50% 0%, #2a1c12 0%, #171009 55%, #0b0805 100%);
+  }
+  .mark { font-size: 2.4rem; }
+  .date { font-size: 0.95rem; letter-spacing: 0.14em; text-transform: uppercase; color: #b99; opacity: 0.8; }
+  blockquote {
+    max-width: 44rem; font-size: clamp(1.4rem, 4.5vw, 2.1rem); line-height: 1.5; font-style: italic;
+  }
+  blockquote::before { content: "\201C"; }
+  blockquote::after { content: "\201D"; }
+  .who { font-size: 1rem; letter-spacing: 0.1em; color: #d8b98a; font-style: normal; }
+  .ref { font-size: 0.8rem; color: #9a8; opacity: 0.6; }
+  button {
+    margin-top: 0.5rem; padding: 0.6rem 1.4rem; border: 1px solid #6b5a44; border-radius: 2rem;
+    background: transparent; color: #f2ead8; font: inherit; font-size: 0.95rem; cursor: pointer;
+  }
+  button:hover { background: rgba(255, 255, 255, 0.06); }
+  footer { font-size: 0.75rem; color: #8a7; opacity: 0.6; max-width: 40rem; }
+</style>
+</head>
+<body>
+  <div class="mark">🚩</div>
+  <div class="date" id="date"></div>
+  <blockquote id="quote">Loading…</blockquote>
+  <div class="who">— Chanakya</div>
+  <div class="ref" id="ref"></div>
+  <button id="another" hidden>Another</button>
+  <footer>Chanakya Niti, public-domain English translation. One verse a day, the same for everyone;
+    the “Another” button shows a random one.</footer>
+
+<script>
+  // The whole day shows one verse, chosen by the date so every visitor sees the same one; "Another"
+  // steps through at random. The TV reads the same chanakya.json and picks its own.
+  var QUOTES = [];
+  function epochDay() { return Math.floor(Date.now() / 86400000); }
+  function show(i) {
+    var q = QUOTES[((i % QUOTES.length) + QUOTES.length) % QUOTES.length];
+    document.getElementById("quote").textContent = q.text;
+    document.getElementById("ref").textContent = q.c ? ("Chanakya Niti · Chapter " + q.c + (q.v ? ", verse " + q.v : "")) : "";
+  }
+  document.getElementById("date").textContent =
+    new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  fetch("chanakya.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+    QUOTES = (d && d.quotes) || [];
+    if (!QUOTES.length) { document.getElementById("quote").textContent = "No quotes found."; return; }
+    show(epochDay());
+    var b = document.getElementById("another");
+    b.hidden = false;
+    b.addEventListener("click", function () { show(Math.floor(Math.random() * QUOTES.length)); });
+  }).catch(function () {
+    document.getElementById("quote").textContent = "Could not load the quotes.";
+  });
+</script>
+</body>
+</html>

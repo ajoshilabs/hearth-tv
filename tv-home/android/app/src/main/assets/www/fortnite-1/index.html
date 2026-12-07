@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fortnite OG</title>
+<style>
+@font-face { font-family: FN; src: url(img/BarlowCondensed-BlackItalic.ttf); font-weight: 900; font-style: italic; }
+:root { --y: #fff22d; --ink: #fff; --c0: #b3b8c2; --c1: #6cc03c; --c2: #3aa3f2; --c3: #b95cf0; --c4: #f5a623; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #07041c; overflow: hidden; }
+body { display: flex; align-items: center; justify-content: center; font-family: FN, Impact, "Arial Narrow", sans-serif; font-weight: 900; font-style: italic; color: var(--ink); text-transform: uppercase; letter-spacing: .03em; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; flex: none; background: #12234a; }
+.abs { position: absolute; }
+img { display: block; }
+#bgday, #bgnight { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; }
+#shade { position: absolute; inset: 0; transition: background .4s; }
+#storm { position: absolute; inset: 0; pointer-events: none; z-index: 40; opacity: .6; animation: stormpulse 7s ease-in-out infinite alternate;
+  background: radial-gradient(ellipse 75% 80% at 50% 50%, rgba(80,20,160,0) 55%, rgba(120,40,210,.55) 85%, rgba(150,60,240,.85) 100%); }
+@keyframes stormpulse { from { opacity: .45; } to { opacity: .9; } }
+
+/* tabs */
+#tabs { position: absolute; top: 34px; left: 0; right: 0; height: 84px; display: flex; justify-content: center; gap: 10px; z-index: 30; }
+.tab { height: 74px; min-width: 190px; padding: 0 34px; display: flex; align-items: center; justify-content: center; font-size: 52px; color: rgba(255,255,255,.62);
+  transform: skewX(-10deg); position: relative; }
+.tab > span { transform: skewX(10deg); display: block; }
+.tab.sel { color: #fff; }
+.tab.sel::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 7px; background: var(--y); }
+.tab.foc { background: var(--y); color: #0b0b2a; box-shadow: 0 0 0 4px #fff, 0 0 30px rgba(255,242,45,.7); }
+.tab.foc::after { display: none; }
+.tab svg { width: 46px; height: 46px; transform: skewX(10deg); fill: currentColor; }
+#tabs .gear { min-width: 100px; padding: 0 24px; }
+
+/* panels */
+.panel { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+.panel.on { opacity: 1; visibility: visible; transition: opacity .25s; }
+.panel:not(.on) * { animation-play-state: paused !important; }
+
+/* lobby */
+#bus { position: absolute; left: 1330px; top: 150px; width: 330px; animation: busbob 6s ease-in-out infinite; transform-origin: 50% 0; }
+@keyframes busbob { 0%,100% { transform: translate(0,0) rotate(-2.5deg); } 50% { transform: translate(14px,-16px) rotate(2.5deg); } }
+#hud { position: absolute; left: 70px; top: 40px; width: 420px; height: 150px; transform: skewX(-8deg); background: linear-gradient(90deg, rgba(20,10,60,.88), rgba(60,20,120,.75)); border-left: 10px solid #b95cf0; z-index: 5; }
+#hud > div { transform: skewX(8deg); }
+#hud .lab { position: absolute; left: 24px; top: 12px; font-size: 26px; color: #d8b6ff; }
+#hud .time { position: absolute; left: 24px; top: 38px; font-size: 92px; line-height: 1; color: #fff; text-shadow: 3px 3px 0 #6a2db8; }
+#hud .date { position: absolute; left: 26px; top: 118px; font-size: 26px; color: var(--y); }
+#hud .bar { position: absolute; right: 24px; top: 24px; width: 120px; height: 14px; background: rgba(255,255,255,.2); }
+#hud .bar i { display: block; height: 100%; width: 60%; background: #b95cf0; }
+#stagechar { position: absolute; left: 660px; width: 600px; bottom: 270px; height: 690px; }
+#shadow { position: absolute; left: 90px; bottom: -10px; width: 420px; height: 70px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.6), rgba(0,0,0,0)); }
+#spot { position: absolute; left: 50px; bottom: -40px; width: 500px; height: 170px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.28), rgba(255,255,255,0)); }
+#char { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; display: flex; justify-content: center; animation: breathe 4.2s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+#char .box { position: relative; height: 100%; }
+#char img { height: 100%; width: auto; }
+#rim { position: absolute; inset: 0; overflow: hidden; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+#rim i { position: absolute; top: -10%; bottom: -10%; width: 40%; left: -50%; transform: skewX(-18deg); background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0)); animation: sweep 9s linear infinite; }
+@keyframes breathe { from { transform: translateY(0) scaleY(1); } to { transform: translateY(-5px) scaleY(1.011); } }
+@keyframes sweep { 0% { transform: translateX(0) skewX(-18deg); } 28%,100% { transform: translateX(520%) skewX(-18deg); } }
+#axe { position: absolute; left: 1130px; top: 540px; height: 330px; transform: rotate(10deg); filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 16px rgba(255,255,255,.55)); }
+#nameplate { position: absolute; left: 90px; top: 590px; width: 560px; }
+#nameplate .n { font-size: 78px; line-height: .95; text-shadow: 4px 4px 0 rgba(30,0,70,.7); }
+#nameplate .s { margin-top: 12px; display: inline-block; font-size: 30px; padding: 4px 22px; background: var(--y); color: #0b0b2a; transform: skewX(-10deg); }
+#nameplate .s span { display: block; transform: skewX(10deg); }
+#dockfade { position: absolute; left: 0; right: 0; bottom: 0; height: 330px; background: linear-gradient(0deg, rgba(8,4,32,.92), rgba(8,4,32,0)); }
+#dock { position: absolute; left: 0; right: 0; bottom: 78px; height: 190px; display: flex; justify-content: center; align-items: flex-end; gap: 16px; }
+.slot { position: relative; width: 150px; height: 150px; transform: skewX(-6deg); transition: transform .22s cubic-bezier(.3,1.5,.5,1); background: rgba(15,10,40,.75); }
+.slot .rar { position: absolute; inset: 0; opacity: .85; }
+.slot .ico { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; transform: skewX(6deg); border-radius: 18px; object-fit: contain; }
+.slot .ltr { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; transform: skewX(6deg); font-size: 66px; text-align: center; line-height: 92px; }
+.slot .num { position: absolute; left: 10px; top: 4px; font-size: 28px; color: rgba(255,255,255,.9); transform: skewX(6deg); }
+.slot .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; }
+.slot .ring { position: absolute; inset: -6px; border: 6px solid var(--y); opacity: 0; box-shadow: 0 0 34px 6px rgba(255,242,45,.75), inset 0 0 22px rgba(255,242,45,.45); transition: opacity .15s; }
+.slot .tag { position: absolute; left: 50%; top: 172px; transform: translateX(-50%) skewX(6deg); background: var(--y); color: #0b0b2a; font-size: 34px; padding: 2px 20px; white-space: nowrap; opacity: 0; transition: opacity .15s; }
+.slot.foc { transform: skewX(-6deg) translateY(-28px) scale(1.12); z-index: 3; }
+.slot.foc .ring, .slot.foc .tag { opacity: 1; }
+.r0 { --rc: var(--c0); } .r1 { --rc: var(--c1); } .r2 { --rc: var(--c2); } .r3 { --rc: var(--c3); } .r4 { --rc: var(--c4); }
+.rar { background: linear-gradient(0deg, var(--rc), color-mix(in srgb, var(--rc) 35%, #0a0a30) 80%); }
+.bar { background: var(--rc); }
+#hint { position: absolute; right: 60px; bottom: 26px; font-size: 26px; color: rgba(255,255,255,.7); }
+#hint b { color: var(--y); font-weight: 900; }
+#empty { position: absolute; left: 0; right: 0; bottom: 130px; text-align: center; font-size: 48px; color: #fff; display: none; }
+
+/* locker */
+.sec { position: absolute; left: 110px; font-size: 40px; color: var(--y); }
+.sec::before { content: ""; display: inline-block; width: 14px; height: 34px; background: var(--y); transform: skewX(-12deg); margin-right: 16px; vertical-align: -5px; }
+.row { position: absolute; left: 0; right: 0; display: flex; justify-content: center; gap: 14px; }
+.card { position: relative; flex: none; transform: skewX(-5deg); transition: transform .16s ease-out; overflow: visible; }
+.card .rar { position: absolute; inset: 0; }
+.card .shine { position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255,255,255,.25), rgba(255,255,255,0) 40%); }
+.card img { position: absolute; left: 50%; transform: translateX(-50%) skewX(5deg); }
+.card .nm { position: absolute; left: 0; right: 0; bottom: 0; min-height: 62px; padding: 4px 6px; background: rgba(5,3,25,.82); font-size: 27px; line-height: .95; text-align: center; display: flex; align-items: center; justify-content: center; }
+.card .nm span { display: block; transform: skewX(5deg); }
+.card .ring { position: absolute; inset: -6px; border: 6px solid var(--y); opacity: 0; box-shadow: 0 0 34px 6px rgba(255,242,45,.75); transition: opacity .15s; }
+.card .eq { position: absolute; right: -8px; top: -12px; background: var(--y); color: #0b0b2a; font-size: 26px; padding: 0 14px; display: none; transform: skewX(5deg); z-index: 2; }
+.card.eqd .eq { display: block; }
+.card.foc { transform: skewX(-5deg) translateY(-12px) scale(1.07); z-index: 3; }
+.card.foc .ring { opacity: 1; }
+.card.big { width: 200px; height: 330px; }
+.card.big img { height: 250px; top: 18px; }
+.card.big .nm { font-size: 30px; }
+.card.sm { width: 150px; height: 190px; }
+.card.sm img { max-height: 120px; max-width: 124px; top: 24px; }
+.card.sm .nm { font-size: 23px; min-height: 54px; }
+#eqbar { position: absolute; left: 110px; right: 110px; bottom: 60px; height: 100px; background: rgba(10,6,40,.8); border-left: 10px solid var(--y); transform: skewX(-6deg); display: flex; align-items: center; padding: 0 40px; gap: 40px; font-size: 38px; }
+#eqbar > * { transform: skewX(6deg); }
+#eqbar small { font-size: 26px; color: var(--y); margin-right: 10px; }
+
+/* loot */
+#lootbg { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 55% at 50% 62%, rgba(255,190,40,0), rgba(5,3,30,.35) 70%), rgba(10,5,40,.5); }
+#ltitle { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font-size: 84px; text-shadow: 5px 5px 0 rgba(40,0,90,.7); }
+#lsub { position: absolute; left: 0; right: 0; top: 245px; text-align: center; font-size: 34px; color: var(--y); }
+#glow { position: absolute; left: 660px; top: 330px; width: 600px; height: 600px; border-radius: 50%; opacity: 0; transform: scale(.2); transition: transform .9s ease-out, opacity .9s;
+  background: radial-gradient(closest-side, rgba(255,230,120,.95), rgba(255,170,30,.55) 45%, rgba(255,150,0,0)); }
+#rays { position: absolute; left: 410px; top: 80px; width: 1100px; height: 1100px; opacity: 0; transition: opacity 1s;
+  -webkit-mask-image: radial-gradient(closest-side, #000 15%, rgba(0,0,0,0)); mask-image: radial-gradient(closest-side, #000 15%, rgba(0,0,0,0)); }
+#rays i { position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg, rgba(255,210,80,.45) 0 8deg, rgba(255,210,80,0) 8deg 24deg); animation: spin 40s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.open #glow { opacity: 1; transform: scale(1.5); }
+.open #rays { opacity: .85; }
+#crate { position: absolute; left: 810px; top: 640px; width: 300px; height: 300px; display: flex; align-items: flex-end; justify-content: center; }
+#crate img { max-width: 300px; max-height: 300px; transform-origin: 50% 100%; }
+.shake #crate img { animation: shake .5s ease-in-out; }
+@keyframes shake { 0%,100% { transform: rotate(0); } 15% { transform: rotate(-7deg) translateY(-6px); } 35% { transform: rotate(7deg); } 55% { transform: rotate(-5deg); } 75% { transform: rotate(4deg); } }
+.loot { position: absolute; left: 810px; top: 540px; width: 300px; height: 360px; display: flex; flex-direction: column; align-items: center; opacity: 0;
+  transform: translate(0,150px) scale(.3); transition: transform .8s cubic-bezier(.2,1.4,.4,1), opacity .5s; }
+.loot img { max-width: 260px; max-height: 220px; filter: drop-shadow(0 10px 12px rgba(0,0,0,.55)); }
+.loot .t { margin-top: 16px; padding: 2px 22px; font-size: 36px; background: var(--rc); color: #10102e; transform: skewX(-10deg); white-space: nowrap; }
+.loot .t span { display: block; transform: skewX(10deg); }
+.loot .rn { font-size: 24px; color: var(--rc); margin-top: 4px; text-shadow: 2px 2px 0 rgba(0,0,0,.6); }
+.open .loot { opacity: 1; transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1); }
+#pager { position: absolute; left: 0; right: 0; bottom: 80px; display: flex; justify-content: center; align-items: center; gap: 26px; font-size: 38px; }
+#pager b { font-weight: 900; padding: 4px 26px; transform: skewX(-10deg); background: rgba(255,255,255,.14); color: rgba(255,255,255,.8); }
+#pager b.on { background: var(--y); color: #0b0b2a; box-shadow: 0 0 0 4px #fff, 0 0 26px rgba(255,242,45,.7); }
+#pager u { text-decoration: none; color: var(--y); font-size: 50px; }
+
+/* transitions */
+#drop { position: absolute; inset: 0; z-index: 90; background: linear-gradient(180deg, #2a6fe0, #7fc6ff 60%, #d6f0ff); opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; overflow: hidden; }
+#drop.on { opacity: 1; visibility: visible; transition: opacity .3s; }
+#drop .clouds { position: absolute; left: -10%; right: -10%; height: 1500px; top: 1000px; background: radial-gradient(ellipse 14% 7% at 15% 6%, #fff, rgba(255,255,255,0)), radial-gradient(ellipse 18% 8% at 55% 14%, #fff, rgba(255,255,255,0)), radial-gradient(ellipse 12% 6% at 85% 2%, #fff, rgba(255,255,255,0)), radial-gradient(ellipse 16% 7% at 35% 30%, #fff, rgba(255,255,255,0)), radial-gradient(ellipse 15% 7% at 75% 38%, #fff, rgba(255,255,255,0)); }
+#drop.on .clouds { animation: rise 1.2s linear forwards; }
+@keyframes rise { to { transform: translateY(-2300px); } }
+#drop img { position: absolute; left: 810px; top: 250px; height: 300px; animation: swing 1.4s ease-in-out infinite alternate; transform-origin: 50% 0; }
+@keyframes swing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+#drop .t { position: absolute; left: 0; right: 0; top: 650px; text-align: center; font-size: 130px; color: #fff; text-shadow: 6px 6px 0 #2a2a8a; }
+#drop .a { position: absolute; left: 0; right: 0; top: 800px; text-align: center; font-size: 56px; color: var(--y); text-shadow: 4px 4px 0 #2a2a8a; }
+#splash { position: absolute; inset: 0; z-index: 100; background: radial-gradient(ellipse at 50% 60%, #3a1d82, #0b0630 70%); transition: opacity .35s; overflow: hidden; }
+#splash.out { opacity: 0; }
+#splash img { position: absolute; top: 300px; left: -400px; height: 420px; animation: cross 2s ease-in-out forwards; }
+@keyframes cross { to { transform: translateX(2500px) rotate(-3deg); } }
+#splash .t { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font-size: 190px; line-height: 1; color: #fff; text-shadow: 8px 8px 0 #6a2db8; opacity: 0; animation: pop .5s .35s ease-out forwards; }
+#splash .t b { color: var(--y); font-weight: 900; }
+#splash .s { position: absolute; left: 0; right: 0; top: 860px; text-align: center; font-size: 44px; color: #cdb6ff; opacity: 0; animation: pop .4s .6s ease-out forwards; }
+@keyframes pop { from { opacity: 0; transform: scale(1.3); } to { opacity: 1; transform: scale(1); } }
+
+/* interaction effects (transform and opacity only, pooled) */
+#fx { position: absolute; inset: 0; z-index: 45; pointer-events: none; }
+#fx > * { position: absolute; left: 0; top: 0; opacity: 0; }
+.fxb { width: 90px; height: 260px; transform-origin: 50% 100%; background: linear-gradient(0deg, var(--rc, #fff), rgba(255,255,255,0)); clip-path: polygon(18% 100%,82% 100%,64% 0,36% 0); }
+.fxs { width: 16px; height: 16px; margin: -8px 0 0 -8px; background: #fff6a8; clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); }
+.fxs.g { background: #ffc631; } .fxs.b { background: #7fe0ff; }
+.fxp { width: 300px; margin-left: -150px; text-align: center; font-size: 80px; line-height: 1; color: #fff; white-space: nowrap; text-shadow: 3px 3px 0 #1a0a50, -2px -2px 0 #1a0a50, 2px -2px 0 #1a0a50, -2px 2px 0 #1a0a50; }
+.fxp.crit { color: #5fd0ff; font-size: 104px; } .fxp.y { color: var(--y); }
+.fxw { border: 5px solid #8fdcff; transform-origin: 50% 100%; background: repeating-linear-gradient(0deg, transparent 0 46px, rgba(255,255,255,.75) 46px 50px), repeating-linear-gradient(90deg, transparent 0 46px, rgba(255,255,255,.75) 46px 50px), rgba(100,190,255,.38); }
+#wipe { position: absolute; left: 0; top: 0; width: 1100px; height: 1080px; z-index: 25; pointer-events: none; opacity: 0; transform: translateX(-1200px);
+  background: linear-gradient(90deg, rgba(80,20,160,0), rgba(110,40,200,.85) 18%, rgba(150,60,240,.95) 45%, rgba(60,10,120,.5) 80%, rgba(60,10,120,0)); }
+#wipe img { position: absolute; left: 560px; top: 380px; height: 230px; }
+html.lighter #bus, html.lighter #char, html.lighter #rim i, html.lighter #storm { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+  #splash { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <img id="bgday" src="img/bg_day.jpg" alt="">
+  <img id="bgnight" src="img/bg_night.jpg" alt="" style="opacity:0">
+  <div id="shade"></div>
+
+  <div id="p0" class="panel on">
+    <img id="bus" src="img/bus.webp" alt="">
+    <div id="hud"><div class="lab">STORM ETA</div><div class="bar"><i></i></div><div class="time" id="clock">--:--</div><div class="date" id="date"></div></div>
+    <div id="stagechar">
+      <div id="spot"></div><div id="shadow"></div>
+      <div id="char"><div class="box"><img id="charimg" src="" alt=""><div id="rim"><i></i></div></div></div>
+    </div>
+    <img id="axe" src="" alt="">
+    <div id="nameplate"><div class="n" id="cname"></div><div class="s"><span id="cside"></span></div></div>
+    <div id="dockfade"></div>
+    <div id="dock"></div>
+    <div id="empty">NO APPS FOUND</div>
+    <div id="hint">OK <b>DROP IN</b> &nbsp; UP <b>MENU</b></div>
+  </div>
+
+  <div id="p1" class="panel">
+    <div class="abs" style="inset:0;background:rgba(8,4,34,.72)"></div>
+    <div class="sec" style="top:128px;z-index:4">OUTFITS</div>
+    <div class="row" id="rowc" style="top:215px"></div>
+    <div class="sec" style="top:553px;z-index:4">PICKAXES &amp; GLIDERS</div>
+    <div class="row" id="rowp" style="top:640px"></div>
+    <div id="eqbar"><span><small>OUTFIT</small><span id="eqc"></span></span><span><small>PICKAXE</small><span id="eqa"></span></span><span><small>GLIDER</small><span id="eqg"></span></span></div>
+  </div>
+
+  <div id="p2" class="panel">
+    <div id="lootbg"></div>
+    <div id="ltitle"></div><div id="lsub"></div>
+    <div id="rays"><i></i></div><div id="glow"></div>
+    <div id="lootitems"></div>
+    <div id="crate"><img id="crateimg" src="" alt=""></div>
+    <div id="pager"></div>
+  </div>
+
+  <div id="wipe"><img src="img/bus.webp" alt=""></div>
+  <div id="tabs"></div>
+  <div id="storm"></div>
+  <div id="fx"></div>
+  <div id="drop"><div class="clouds"></div><img id="dropimg" src="" alt=""><div class="t">DROPPING IN&hellip;</div><div class="a" id="dropapp"></div></div>
+  <div id="splash"><img src="img/bus.webp" alt=""><div class="t">OG <b>LOBBY</b></div><div class="s">PRESS ANY BUTTON</div></div>
+</div>
+
+<script>if (/[?&]mock=1/.test(location.search)) document.write('<script src="mock.js"><\/script>');</script>
+<script src="../theme-shim.js"></script>
+<script src="config.js"></script>
+<script>
+"use strict";
+const CFG = window.FORTNITE1 || {};
+const HAS_TV = !!window.TV;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const parse = (j, d) => { try { const v = JSON.parse(j); return v == null ? d : v; } catch (e) { return d; } };
+const RARS = ["common", "uncommon", "rare", "epic", "legendary"];
+const RI = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4 };
+
+const CHARS = [
+  { id: "jonesy", name: "Jonesy The First", r: "rare" }, { id: "raven", name: "Raven", r: "legendary" },
+  { id: "drift", name: "Drift", r: "legendary" }, { id: "peely", name: "Peely", r: "epic" },
+  { id: "fishstick", name: "Fishstick", r: "epic" }, { id: "cuddle", name: "Cuddle Team Leader", r: "legendary" },
+  { id: "skull", name: "Skull Trooper", r: "epic" }, { id: "knight", name: "Black Knight", r: "legendary" },
+];
+const PROPS = [
+  { id: "px_default", kind: "axe", name: "Pickaxe", r: "common" }, { id: "px_reaper", kind: "axe", name: "Reaper", r: "rare" },
+  { id: "px_axecal", kind: "axe", name: "Axecalibur", r: "rare" }, { id: "px_acdc", kind: "axe", name: "AC/DC", r: "epic" },
+  { id: "px_candy", kind: "axe", name: "Candy Axe", r: "epic" }, { id: "px_raider", kind: "axe", name: "Raider's Revenge", r: "epic" },
+  { id: "gl_umbrella", kind: "glider", name: "The Umbrella", r: "common" }, { id: "gl_gold", kind: "glider", name: "Gold Umbrella", r: "legendary" },
+  { id: "gl_mako", kind: "glider", name: "Mako", r: "uncommon" }, { id: "gl_feather", kind: "glider", name: "Feathered Flyer", r: "rare" },
+];
+const byId = (list, id) => list.find(x => x.id === id);
+const CRATES = [
+  { name: "Loot Chest", sub: "WEAPONS FAN OUT BY RARITY", img: "chest", items: [
+    { img: "shield", n: "Shield Potion", r: "rare" }, { img: "pump", n: "Pump Shotgun", r: "epic" }, { img: "scar", n: "SCAR", r: "legendary" } ] },
+  { name: "Supply Llama", sub: "STRAIGHT FROM THE SKY", img: "llama", items: [
+    { img: "slurp", n: "Slurp Juice", r: "rare" }, { img: "pump", n: "Pump Shotgun", r: "epic" }, { img: "chug", n: "Chug Jug", r: "legendary" }, { img: "rocket", n: "Rocket Launcher", r: "legendary" } ] },
+];
+
+// ---------- settings
+let st = Object.assign({}, CFG.defaults || { char: "jonesy", axe: "px_raider", glider: "gl_umbrella" });
+(function load() {
+  let j = HAS_TV ? TV.loadConfig() : "";
+  if (!j) try { j = localStorage.getItem("fortnite1") || ""; } catch (e) {}
+  const v = parse(j, null);
+  if (v && typeof v === "object") {
+    if (byId(CHARS, v.char)) st.char = v.char;
+    if (byId(PROPS, v.axe)) st.axe = v.axe;
+    if (byId(PROPS, v.glider)) st.glider = v.glider;
+  }
+})();
+function save() {
+  const j = JSON.stringify(st);
+  if (HAS_TV) TV.saveConfig(j);
+  try { localStorage.setItem("fortnite1", j); } catch (e) {}
+}
+
+// ---------- apps
+function readDock() {
+  let row = HAS_TV ? parse(TV.couchDock(), []) : [];
+  if (!Array.isArray(row) || !row.length) {
+    const all = HAS_TV ? parse(TV.apps(), []) : [];
+    const media = all.filter(a => a && a.hasBanner !== false);
+    row = (media.length ? media : all).map(a => ({ pkg: a.package, label: a.label }));
+  }
+  return row.filter(e => e && e.pkg).slice(0, CFG.dockMax || 8);
+}
+const iconUrl = p => (window.TVOS && TVOS.mockIcon && TVOS.mockIcon(p)) || (HAS_TV ? TV.icon(p) : "");
+let dock = [];
+function buildDock() {
+  dock = readDock();
+  $("#empty").style.display = dock.length ? "none" : "block";
+  $("#dock").innerHTML = dock.map((a, i) => `<div class="slot r${i % 5}"><div class="rar"></div><div class="bar"></div>` +
+    `<img class="ico" src="${esc(iconUrl(a.pkg))}" alt=""><div class="ltr" style="display:none">${esc((a.label || "?").charAt(0))}</div>` +
+    `<div class="num">${i + 1}</div><div class="ring"></div><div class="tag">${esc(a.label)}</div></div>`).join("");
+  document.querySelectorAll("#dock .ico").forEach(img => {
+    const fail = () => { img.style.display = "none"; img.nextElementSibling.style.display = "block"; };
+    img.addEventListener("error", fail);
+    if (!img.getAttribute("src")) fail();
+  });
+  if (di >= dock.length) di = Math.max(0, dock.length - 1);
+}
+window.couchSync = () => { const was = JSON.stringify(dock); if (JSON.stringify(readDock()) !== was) { buildDock(); paint(); } };
+
+// ---------- lobby / locker / loot drawing
+const IMG = n => `img/${n}.webp`;
+function drawLobby() {
+  const c = byId(CHARS, st.char), a = byId(PROPS, st.axe);
+  $("#charimg").src = IMG("c_" + c.id);
+  const m = `url(${IMG("c_" + c.id)})`;
+  $("#rim").style.webkitMaskImage = m; $("#rim").style.maskImage = m;
+  $("#axe").src = IMG(a.id);
+  $("#cname").textContent = c.name;
+  $("#cside").textContent = "EQUIPPED: " + a.name;
+}
+function card(kind, o, i) {
+  return `<div class="card ${kind} r${RI[o.r]}" data-i="${i}"><div class="rar"></div><div class="shine"></div><img src="${IMG(o.kind ? o.id : "c_" + o.id)}" alt="">` +
+    `<div class="nm"><span>${esc(o.name)}</span></div><div class="eq">EQUIPPED</div><div class="ring"></div></div>`;
+}
+function drawLocker() {
+  $("#rowc").innerHTML = CHARS.map((o, i) => card("big", o, i)).join("");
+  $("#rowp").innerHTML = PROPS.map((o, i) => card("sm", o, i)).join("");
+  $("#eqc").textContent = byId(CHARS, st.char).name;
+  $("#eqa").textContent = byId(PROPS, st.axe).name;
+  $("#eqg").textContent = byId(PROPS, st.glider).name;
+  document.querySelectorAll("#rowc .card").forEach((el, i) => el.classList.toggle("eqd", CHARS[i].id === st.char));
+  document.querySelectorAll("#rowp .card").forEach((el, i) => el.classList.toggle("eqd", PROPS[i].id === st.axe || PROPS[i].id === st.glider));
+}
+let lootT = 0;
+function drawLoot(replay) {
+  const c = CRATES[cr], n = c.items.length;
+  $("#ltitle").textContent = c.name; $("#lsub").textContent = c.sub;
+  $("#crateimg").src = IMG(c.img);
+  $("#pager").innerHTML = (cr > 0 ? "<u>&#9664;</u>" : "<u style='opacity:.25'>&#9664;</u>") + CRATES.map((x, i) => `<b class="${i === cr ? "on" : ""}">${esc(x.name)}</b>`).join("") + (cr < CRATES.length - 1 ? "<u>&#9654;</u>" : "<u style='opacity:.25'>&#9654;</u>");
+  $("#lootitems").innerHTML = c.items.map((o, i) => {
+    const f = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;
+    const tx = Math.round(f * 100 * (n - 1) * 1.45), ty = Math.round(-90 + f * f * 90 - 150), rot = Math.round(f * 9);
+    return `<div class="loot r${RI[o.r]}" style="--tx:${tx}px;--ty:${ty}px;--rot:${rot}deg;transition-delay:${0.1 + i * 0.12}s"><img src="${IMG(o.img)}" alt=""><div class="t"><span>${esc(o.n)}</span></div><div class="rn">${o.r.toUpperCase()}</div></div>`;
+  }).join("");
+  const p = $("#p2"); p.classList.remove("open", "shake"); void p.offsetWidth;
+  clearTimeout(lootT);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    p.classList.add("shake");
+    const fall = (replay === "quick" || replay === "swap") && !LITE();
+    if (fall) crateFx();
+    lootT = setTimeout(() => { p.classList.add("open"); if (!LITE()) try { openFx(c); } catch (e) {} }, fall ? 520 : 550);
+  } else p.classList.add("open");
+}
+
+// ---------- state, focus
+let tab = 0, zone = "content", tf = 0, di = 0, lr = 0, lc = [0, 0], cr = 0;
+const TABS = [["LOBBY"], ["LOCKER"], ["LOOT"], ["GEAR"]];
+const GEAR = '<svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.2h-4l-.4 2.7a7.400 7.400 0 0 0-1.7 1l-2.500-1-2 3.500L6.600 11a7.600 7.600 0 0 0 0 2l-2.100 1.600 2 3.500 2.500-1a7.400 7.400 0 0 0 1.700 1l.4 2.700h4l.4-2.700a7.400 7.400 0 0 0 1.700-1l2.500 1 2-3.500zM13 15.500a3.500 3.500 0 1 1 0-7 3.500 3.500 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
+$("#tabs").innerHTML = TABS.map((t, i) => `<div class="tab${i === 3 ? " gear" : ""}"><span>${i === 3 ? GEAR : t[0]}</span></div>`).join("");
+const tabEls = [...document.querySelectorAll(".tab")];
+
+function showTab(n) {
+  tab = n;
+  [0, 1, 2].forEach(i => $("#p" + i).classList.toggle("on", i === n));
+  $("#bgday").style.opacity = n === 2 ? 0 : 1; $("#bgnight").style.opacity = n === 2 ? 1 : 0;
+  $("#shade").style.background = n === 0 ? "none" : "rgba(5,3,30,.2)";
+  if (n === 2) drawLoot("quick");
+  else { clearTimeout(lootT); $("#p2").classList.remove("open", "shake"); }
+  if (n === 1) drawLocker();
+}
+function paint() {
+  tabEls.forEach((el, i) => { el.classList.toggle("sel", i === tab); el.classList.toggle("foc", zone === "tabs" && i === tf); });
+  document.querySelectorAll("#dock .slot").forEach((el, i) => el.classList.toggle("foc", tab === 0 && zone === "content" && i === di));
+  document.querySelectorAll("#rowc .card").forEach((el, i) => el.classList.toggle("foc", tab === 1 && zone === "content" && lr === 0 && i === lc[0]));
+  document.querySelectorAll("#rowp .card").forEach((el, i) => el.classList.toggle("foc", tab === 1 && zone === "content" && lr === 1 && i === lc[1]));
+  $("#hint").style.display = tab === 0 ? "block" : "none";
+}
+
+// ---------- interaction effects
+const LITE = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("lighter");
+const fxl = $("#fx"), run = new Set(), fxTimers = new Set();
+function an(el, kf, o) {
+  if (!el || !el.animate) return null;
+  const a = el.animate(kf, Object.assign({ easing: "ease-out" }, o)), d = () => run.delete(a);
+  run.add(a); a.onfinish = d; a.oncancel = d; return a;
+}
+function later(fn, ms) { const t = setTimeout(() => { fxTimers.delete(t); fn(); }, ms); fxTimers.add(t); }
+function cut() { run.forEach(a => a.cancel()); run.clear(); fxTimers.forEach(clearTimeout); fxTimers.clear(); }
+function mk(cls, n) { const a = []; for (let i = 0; i < n; i++) { const d = document.createElement("div"); d.className = cls; fxl.appendChild(d); a.push(d); } a.i = 0; return a; }
+const nxt = p => p[p.i++ % p.length];
+const P = { beam: mk("fxb", 4), spark: mk("fxs", 10), pop: mk("fxp", 4), wall: mk("fxw", 1) };
+function beam(x, yb, r, h) {
+  const b = nxt(P.beam), y = yb - h; b.className = "fxb r" + r; b.style.height = h + "px";
+  const t = `translate(${x - 45}px,${y}px)`;
+  an(b, [{ transform: t + " scaleY(0)", opacity: .95 }, { transform: t + " scaleY(1)", opacity: .9, offset: .35 }, { transform: t + " scaleY(1) scaleX(.3)", opacity: 0 }], { duration: 380 });
+}
+function burst(x, y, n, R, cls) {
+  for (let i = 0; i < n; i++) {
+    const s = nxt(P.spark), a = i / n * 6.283 + (i % 2) * .3, r = R * (.7 + (i % 3) * .2);
+    s.className = "fxs " + cls[i % cls.length];
+    an(s, [{ transform: `translate(${x}px,${y}px) scale(1)`, opacity: 1 }, { transform: `translate(${x + Math.cos(a) * r}px,${y + Math.sin(a) * r}px) scale(.3) rotate(200deg)`, opacity: 0 }], { duration: 420, easing: "cubic-bezier(.1,.7,.3,1)" });
+  }
+}
+function pop(x, y, text, cls, delay) {
+  const p = nxt(P.pop); p.textContent = text; p.className = "fxp " + (cls || "");
+  an(p, [{ transform: `translate(${x}px,${y}px) scale(.3)`, opacity: 0 }, { transform: `translate(${x}px,${y - 18}px) scale(1.35)`, opacity: 1, offset: .2 }, { transform: `translate(${x}px,${y - 40}px) scale(1)`, opacity: 1, offset: .6 }, { transform: `translate(${x}px,${y - 90}px) scale(.9)`, opacity: 0 }], { duration: 520, delay: delay || 0 });
+}
+function stagePos(el) { const s = $("#stage").getBoundingClientRect(), r = el.getBoundingClientRect(), k = s.width / 1920 || 1; return { x: (r.left - s.left) / k, y: (r.top - s.top) / k, w: r.width / k, h: r.height / k }; }
+function squash(el, base) { an(el, [{ transform: base }, { transform: base + " scale(.85,1.22)", offset: .3 }, { transform: base + " scale(1.08,.94)", offset: .65 }, { transform: base }], { duration: 300 }); }
+function slotFx(i) {
+  const s = document.querySelectorAll("#dock .slot")[i]; if (!s) return;
+  beam(s.offsetLeft + 75, 840, i % 5, 460);
+  const ic = s.querySelector(".ico"); squash(ic.style.display === "none" ? s.querySelector(".ltr") : ic, "skewX(6deg)");
+  const k = Math.max(-1, Math.min(1, (s.offsetLeft + 75 - 960) / 500));
+  an($("#stagechar"), [{ transform: "none" }, { transform: `translateX(${k * 16}px) rotate(${k * 1.8}deg) scale(1.025,.975)`, offset: .35 }, { transform: "none" }], { duration: 300 });
+}
+function tabFx(i, dir) {
+  an(tabEls[i].firstElementChild, [{ transform: "skewX(10deg) scale(1)" }, { transform: "skewX(10deg) scale(1.3)", offset: .4 }, { transform: "skewX(10deg) scale(1)" }], { duration: 260 });
+  if (dir) { const w = $("#wipe"), f = dir > 0, sc = f ? "" : " scaleX(-1)";
+    an(w, [{ transform: `translateX(${f ? -1200 : 1920}px)${sc}`, opacity: 1 }, { transform: `translateX(${f ? 1920 : -1200}px)${sc}`, opacity: 1 }], { duration: 420, easing: "cubic-bezier(.5,0,.5,1)" }); }
+}
+function cardFx(el, o) {
+  const r = stagePos(el), base = "translateX(-50%) skewX(5deg)", im = el.querySelector("img");
+  beam(r.x + r.w / 2, r.y, RI[o.r], Math.min(220, r.y - 20));
+  if (o.kind === "axe") an(im, [{ transform: base + " rotate(-25deg)" }, { transform: base + " rotate(15deg)", offset: .6 }, { transform: base }], { duration: 360 });
+  else if (o.kind) an(im, [{ transform: base }, { transform: base + " translateY(-10px) rotate(-6deg)", offset: .35 }, { transform: base + " translateY(2px) rotate(5deg)", offset: .7 }, { transform: base }], { duration: 400 });
+  else an(im, [{ transform: base + " scaleX(.05)" }, { transform: base + " scaleX(1.12)", offset: .6 }, { transform: base }], { duration: 300 });
+}
+function equipFx(el) {
+  const r = stagePos(el), w = P.wall[0], im = el.querySelector("img"), base = "translateX(-50%) skewX(5deg)";
+  w.style.width = r.w + "px"; w.style.height = r.h + "px"; const t = `translate(${r.x}px,${r.y}px)`;
+  an(w, [{ transform: t + " scaleY(0)", opacity: .9 }, { transform: t + " scaleY(1.08)", opacity: .9, offset: .45 }, { transform: t + " scaleY(1)", opacity: 0 }], { duration: 480 });
+  an(im, [{ transform: base }, { transform: base + " translateY(-26px) scale(1.1,.92)", offset: .4 }, { transform: base + " scale(1.05,.95)", offset: .7 }, { transform: base }], { duration: 420 });
+  burst(r.x + r.w / 2, r.y + r.h / 2, 8, 130, ["", "g"]);
+}
+function crateFx(openAt) {
+  an($("#crate"), [{ transform: "translateY(-950px) rotate(-5deg)", easing: "ease-in" }, { transform: "translateY(0) rotate(3deg)", offset: .85 }, { transform: "scale(1.1,.88)", offset: .93 }, { transform: "none" }], { duration: 460 });
+  later(() => burst(960, 930, 6, 160, ["g", ""]), 390);
+}
+function openFx(c) {
+  const pts = [...document.querySelectorAll("#lootitems .loot")];
+  pts.forEach((el, i) => { const tx = parseFloat(el.style.getPropertyValue("--tx")), ty = parseFloat(el.style.getPropertyValue("--ty"));
+    later(() => { beam(960 + tx, 540 + ty + 240, RI[c.items[i].r], 260); pop(960 + tx, 540 + ty + 60, "+" + (20 + i * 25), "y"); }, 100 + i * 120); });
+  burst(960, 800, 10, 260, ["g", "", "b"]);
+}
+function fireFx(i, done) {
+  const s = document.querySelectorAll("#dock .slot")[i], r = s ? stagePos(s) : { x: 900, y: 850, w: 150, h: 150 };
+  const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+  an($("#axe"), [{ transform: "rotate(10deg)" }, { transform: "rotate(-55deg)", offset: .35 }, { transform: "rotate(80deg)", offset: .6 }, { transform: "rotate(10deg)" }], { duration: 440 });
+  later(() => { burst(cx, cy - 20, 10, 150, ["", "b", "g"]); pop(cx, cy - 60, "99", "crit"); }, 230);
+  later(done, 450);
+}
+let lastKey = performance.now(), idleN = 0;
+setInterval(() => {
+  if (LITE() || splash || busy || document.hidden || tab !== 0 || performance.now() - lastKey < 30000) return;
+  lastKey = performance.now(); idleN++;
+  an($("#stagechar"), [{ transform: "none" }, { transform: "translateY(-30px) rotate(-5deg) scale(.98,1.03)", offset: .25 }, { transform: "scale(1.03,.96)", offset: .5 }, { transform: "translateY(-30px) rotate(5deg) scale(.98,1.03)", offset: .75 }, { transform: "none" }], { duration: 900, iterations: 3 });
+}, 2000);
+
+// ---------- launching
+let busy = false, dropT = 0, firing = null;
+function dropIn(app, i) {
+  busy = true;
+  if (LITE()) return goDrop(app);
+  cut(); const go = () => { if (firing) { firing = null; goDrop(app); } };
+  firing = go; fireFx(i, go);
+}
+function skipFire() { if (firing) { const f = firing; cut(); f(); } }
+function goDrop(app) {
+  $("#dropimg").src = IMG(st.glider);
+  $("#dropapp").textContent = app.label || "";
+  $("#drop").classList.add("on");
+  clearTimeout(dropT);
+  const fast = LITE();
+  if (!fast) { an($("#bus"), [{ transform: "rotate(0)" }, { transform: "rotate(-6deg) translateY(-8px)", offset: .3 }, { transform: "rotate(5deg)", offset: .6 }, { transform: "rotate(0)" }], { duration: 260 });
+    an($("#dropimg"), [{ transform: "translateY(-300px) scale(.3)" }, { transform: "scale(1.15)", offset: .6 }, { transform: "none" }], { duration: 500, delay: 150 }); }
+  dropT = setTimeout(() => {
+    if (HAS_TV) TV.launch(app.pkg);
+    dropT = setTimeout(endDrop, 1800);
+  }, fast ? 100 : 900);
+}
+function endDrop() { clearTimeout(dropT); firing = null; $("#drop").classList.remove("on"); busy = false; }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && busy) endDrop(); });
+
+// ---------- keys
+function key(k) {
+  const L = k === "ArrowLeft", R = k === "ArrowRight", U = k === "ArrowUp", D = k === "ArrowDown", OK = k === "Enter" || k === " ", BK = k === "Escape" || k === "Backspace";
+  if (!(L || R || U || D || OK || BK)) return false;
+  if (!busy) cut();
+  lastKey = performance.now();
+  const b = { tab, zone, tf, di, lr, l0: lc[0], l1: lc[1] }, fxOn = !LITE();
+  if (zone === "tabs") {
+    if (L || R) { tf = Math.max(0, Math.min(3, tf + (R ? 1 : -1))); if (tf < 3 && tf !== tab) showTab(tf); }
+    else if (D) { if (tf === 3) tf = tab; zone = "content"; }
+    else if (OK) { if (tf === 3) { if (HAS_TV) TV.couchSettings(); } else zone = "content"; }
+    else if (BK) { if (tab !== 0) { tf = 0; showTab(0); } else return false; }
+  } else if (tab === 0) {
+    if (L) di = Math.max(0, di - 1); else if (R) di = Math.min(dock.length - 1, di + 1);
+    else if (U || BK) { zone = "tabs"; tf = 0; }
+    else if (OK && dock[di]) dropIn(dock[di], di);
+  } else if (tab === 1) {
+    const list = lr === 0 ? CHARS : PROPS;
+    if (L) lc[lr] = Math.max(0, lc[lr] - 1); else if (R) lc[lr] = Math.min(list.length - 1, lc[lr] + 1);
+    else if (U) { if (lr === 1) lr = 0; else { zone = "tabs"; tf = 1; } }
+    else if (D) { if (lr === 0) lr = 1; }
+    else if (BK) { zone = "tabs"; tf = 1; }
+    else if (OK) {
+      const o = list[lc[lr]];
+      if (lr === 0) st.char = o.id; else if (o.kind === "axe") st.axe = o.id; else st.glider = o.id;
+      save(); drawLocker(); drawLobby();
+      if (fxOn) equipFx(document.querySelectorAll(lr === 0 ? "#rowc .card" : "#rowp .card")[lc[lr]]);
+    }
+  } else {
+    if (L && cr > 0) { cr--; drawLoot("swap"); } else if (R && cr < CRATES.length - 1) { cr++; drawLoot("swap"); }
+    else if (U || BK) { zone = "tabs"; tf = 2; }
+    else if (OK) drawLoot("ok");
+  }
+  paint();
+  if (fxOn) try {
+    if (tab !== b.tab) tabFx(tf, tab > b.tab ? 1 : -1);
+    else if (zone === "tabs" && (b.zone !== "tabs" || tf !== b.tf)) tabFx(tf, 0);
+    else if (zone === "content" && tab === 0 && (b.zone !== "content" || di !== b.di) && dock.length) slotFx(di);
+    else if (zone === "content" && tab === 1 && !OK && (b.zone !== "content" || lr !== b.lr || lc[0] !== b.l0 || lc[1] !== b.l1)) {
+      const o = (lr === 0 ? CHARS : PROPS)[lc[lr]]; cardFx(document.querySelectorAll(lr === 0 ? "#rowc .card" : "#rowp .card")[lc[lr]], o);
+    }
+  } catch (e) {}
+  return true;
+}
+let splash = true;
+function endSplash() {
+  if (!splash) return; splash = false;
+  const s = $("#splash"); s.classList.add("out"); setTimeout(() => s.remove(), 400);
+}
+addEventListener("keydown", e => {
+  if (splash) { endSplash(); e.preventDefault(); return; }
+  if (busy) { skipFire(); e.preventDefault(); return; }
+  if (key(e.key)) e.preventDefault();
+});
+window.tvBack = () => { if (splash) { endSplash(); return true; } if (busy) { skipFire(); return true; } return key("Escape"); };
+window.tvHome = () => { cut(); zone = "content"; tf = 0; showTab(0); paint(); };
+
+// ---------- clock, size, start
+function tick() {
+  const d = new Date();
+  $("#clock").textContent = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/\s?[ap]m$/i, "");
+  $("#date").textContent = d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
+}
+function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $("#stage").style.transform = s === 1 ? "none" : `scale(${s})`; }
+addEventListener("resize", fit); fit();
+tick(); setInterval(tick, 5000);
+buildDock(); drawLobby(); drawLocker(); showTab(0); paint();
+if (CFG.splash === false || matchMedia("(prefers-reduced-motion: reduce)").matches) endSplash();
+else setTimeout(endSplash, 2300);
+</script>
+</body>
+</html>

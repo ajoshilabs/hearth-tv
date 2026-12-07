@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Styles gallery</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<style>
+  html { font-size: 16px; background: #0c0c0f; }
+  body { margin: 0; padding: 24px 28px 80px; background: #0c0c0f; color: #e8e8ec; font: 15px/1.4 Inter, system-ui, sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; font-weight: 650; }
+  h2 { font-size: 17px; font-weight: 650; margin: 40px 0 4px; }
+  h3 { font-size: 13px; font-weight: 600; margin: 22px 0 8px; color: #9a9aa6; text-transform: uppercase; letter-spacing: .12em; }
+  p.n { margin: 0; color: #8d8d99; font-size: 13px; }
+  .bar { position: sticky; top: 0; z-index: 10; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; padding: 10px 14px; margin: 14px 0 6px; background: rgba(24,24,30,.92); border: 1px solid #2b2b34; border-radius: 12px; font-size: 13px; }
+  .bar label { display: flex; gap: 6px; align-items: center; }
+  .bar select { background: #1d1d24; color: inherit; border: 1px solid #34343e; border-radius: 6px; padding: 3px 6px; font: inherit; }
+  .fbox { position: relative; margin-top: 10px; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  .gf { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: #000; color: #fff; font-family: Inter, system-ui, sans-serif; }
+  .gf .bgi { position: absolute; inset: 0; background-size: cover; background-position: center; }
+  .gf .dimm { position: absolute; inset: 0; background: #000; }
+  .gf .pps { position: absolute; left: 80px; top: 36px; width: 200px; height: 52px; border-radius: 26px; background: rgba(255,255,255,.12); }
+  .gf .qb { position: absolute; top: 36px; width: 52px; height: 52px; border-radius: 26px; background: rgba(255,255,255,.12); }
+  .gf .kw { position: absolute; left: 80px; top: 640px; font-size: 30px; font-weight: 650; opacity: .85; }
+  .gf .shelf { position: absolute; top: 700px; width: 320px; height: 180px; border-radius: 14px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.07); }
+  .gf .app { position: absolute; top: 930px; width: 184px; height: 104px; border-radius: 14px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.07); }
+  .gf .scrim { position: absolute; left: 0; right: 0; top: 620px; bottom: 0; background: linear-gradient(transparent, rgba(0,0,0,.55)); }
+  .grid { display: flex; flex-wrap: wrap; gap: 18px; }
+  .cell { position: relative; border-radius: 10px; overflow: hidden; background-size: cover; background-position: center; }
+  .cell .cap { position: absolute; left: 8px; bottom: 6px; font: 11px Inter, sans-serif; color: rgba(255,255,255,.55); z-index: 3; }
+  .cell .sw { left: 0; top: 0; }
+</style>
+</head>
+<body>
+<h1>Styles gallery</h1>
+<p class="n">Development page for Hearth Styles. Frames are 1920x1080, scaled to fit. Not linked from the home.</p>
+<div class="bar">
+  <label><input type="checkbox" id="empty"> Empty ctx (every field missing)</label>
+  <label><input type="checkbox" id="lighter"> Lighter home</label>
+  <label>Widget font <select id="font"><option>inter</option><option>jost</option><option>nunito</option><option>cormorant</option><option>antonio</option></select></label>
+  <label>Widget corner <select id="corner"><option>soft</option><option>square</option><option>round</option><option>pill</option></select></label>
+</div>
+<div id="frames"></div>
+<h2>Widgets alone</h2>
+<p class="n">Each type in each panel style, over a scene. Font and corner follow the selectors above.</p>
+<div id="alone"></div>
+
+<script src="style-widgets.js"></script>
+<script src="style-presets.js"></script>
+<link rel="stylesheet" href="sports.css">
+<script src="sports.js"></script>
+<script>try { if (window.HearthSports && HearthSports.demo) HearthSports.demo(true); } catch (e) {}</script>
+<script>
+(function () {
+  var W = window.HearthStyleWidgets, P = window.HearthStylePresets;
+  function $(s) { return document.getElementById(s); }
+  var BG = { studio: "backgrounds/scene-night.jpg", bento: "backgrounds/scene-water.jpg" };
+  var SOON = new Date(2026, 11, 5, 19, 32, 14);
+
+  function demo() {
+    var base = SOON.getTime(), H = 3600000, D = 86400000, h0 = new Date(SOON); h0.setMinutes(0, 0, 0);
+    var codes = [2, 2, 3, 3, 61, 61, 3, 2, 0, 0, 1, 0], temps = [24, 23, 22, 21, 20, 19, 19, 18, 18, 17, 17, 16], hourly = [], daily = [], i;
+    for (i = 0; i < 12; i++) {
+      var t = h0.getTime() + (i + 1) * H, hr = new Date(t).getHours();
+      hourly.push({ t: t, temp: temps[i], code: codes[i], is_day: hr >= 6 && hr < 20 });
+    }
+    var dc = [2, 0, 1, 61, 80, 3, 0], hi = [26, 27, 29, 24, 22, 23, 26], lo = [18, 19, 20, 18, 17, 16, 17];
+    for (i = 0; i < 7; i++) daily.push({ t: base + i * D, hi: hi[i], lo: lo[i], code: dc[i] });
+    function at(days, h, m) { var d = new Date(SOON); d.setDate(d.getDate() + days); d.setHours(h, m, 0, 0); return d.getTime(); }
+    var cal = [
+      { t: at(0, 20, 15), title: "Dinner at Marco’s", n: "Family" },
+      { t: at(1, 9, 30), title: "Team standup", n: "Work" },
+      { t: at(2, 8, 0), title: "Dentist", n: "Family" },
+      { t: at(4, 0, 0), title: "School photos", n: "Family", d: true, e: at(4, 23, 59) }
+    ];
+    return {
+      now: SOON, clock24: false,
+      t: function (k) { return k; },
+      time: function (d) { var h = d.getHours(), m = d.getMinutes(); return (h % 12 || 12) + ":" + (m < 10 ? "0" : "") + m + " " + (h < 12 ? "am" : "pm"); },
+      day: function (d) { return d.toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" }); },
+      weather: { temp: 24, code: 2, is_day: true, text: "Partly cloudy", place: "Sydney", unit: "C", hourly: hourly, daily: daily },
+      calendar: cal,
+      motd: { text: "Pizza night is on, and everyone helps with the dishes.", from: "Mum" },
+      music: { title: "Harvest Moon", artist: "Neil Young", cover: "backgrounds/aresquiers-beach.jpg", playing: true },
+      person: { id: "amit", name: "Amit" },
+      photo: "backgrounds/scene-golden.jpg", lighter: false
+    };
+  }
+
+  function ctx() { var c = $("empty").checked ? {} : demo(); if (!$("empty").checked) c.lighter = $("lighter").checked; return c; }
+  function put(el, type, opts, c) {
+    var w = W[type];
+    if (!w) { el.textContent = type; return; }
+    if (opts && opts.size) el.style.fontSize = "";
+    w.render(el, c, opts || {});
+  }
+  function px(v) { return (v / 16) + "rem"; }
+  function cls(p) {
+    return "gf has-style style-" + p.id + " st-panel-" + p.panel + " st-corner-" + p.corner + " st-font-" + p.font +
+      (p.texture ? " st-tex-" + p.texture : "") + ($("lighter").checked ? " lighter" : "");
+  }
+
+  var frames = [];
+  function buildFrames() {
+    var host = $("frames"); host.innerHTML = ""; frames = [];
+    P.forEach(function (p) {
+      var h = document.createElement("div");
+      h.innerHTML = "<h2>" + p.name + "</h2><p class='n'>" + p.sub + " &middot; id <b>" + p.id + "</b>, " + p.font + ", " + p.panel + ", " + p.corner + "</p>";
+      var box = document.createElement("div"); box.className = "fbox";
+      var f = document.createElement("div"); f.className = cls(p); f.style.setProperty("--st-accent", p.accent);
+      var bg = p.background || {}, src = "", dim = p.dim || 0;
+      if (bg.kind === "photo") { src = bg.src; dim = Math.min(0.8, 1 - (1 - (bg.dim || 0)) * (1 - dim)); }
+      else if (bg.kind === "scene") src = BG[p.id] || "backgrounds/scene-night.jpg";
+      var html = "";
+      if (bg.kind === "colour") f.style.background = bg.colour;
+      if (src) html += '<div class="bgi" style="background-image:url(' + src + ')"></div>';
+      if (dim) html += '<div class="dimm" style="opacity:' + dim + '"></div>';
+      var black = bg.kind === "black";
+      html += black ? "" : '<div class="scrim"></div>';
+      html += '<div class="pps"></div>';
+      [1500, 1580, 1660, 1740, 1820].forEach(function (x) { html += '<div class="qb" style="left:' + x + 'px;opacity:' + (x > 1760 ? 0 : 1) + '"></div>'; });
+      html += '<div class="kw">Keep watching</div>';
+      for (var i = 0; i < 5; i++) html += '<div class="shelf" style="left:' + (80 + i * 360) + 'px"></div>';
+      for (i = 0; i < 8; i++) html += '<div class="app" style="left:' + (80 + i * 224) + 'px"></div>';
+      f.innerHTML = html + '<div class="layer"></div>';
+      var layer = f.lastChild; layer.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0";
+      p.widgets.forEach(function (w) {
+        var d = document.createElement("div"); d.className = "sw sw-" + w.type;
+        d.style.left = px(w.x); d.style.top = px(w.y); d.style.width = px(w.w); d.style.height = px(w.h);
+        d.__o = w.opts; d.__t = w.type; layer.appendChild(d);
+      });
+      box.appendChild(f); host.appendChild(h); host.appendChild(box);
+      frames.push({ box: box, f: f, layer: layer });
+    });
+    drawAll(); fit();
+  }
+  function drawAll() {
+    var c = ctx();
+    frames.forEach(function (fr) {
+      [].forEach.call(fr.layer.children, function (d) { put(d, d.__t, d.__o, c); });
+    });
+    drawAlone();
+  }
+  function fit() {
+    var k = (document.body.clientWidth - 56) / 1920;
+    frames.forEach(function (fr) {
+      fr.f.style.transform = "scale(" + k + ")";
+      fr.box.style.width = Math.floor(1920 * k) + "px"; fr.box.style.height = Math.floor(1080 * k) + "px";
+    });
+  }
+  window.addEventListener("resize", fit);
+
+  var SIZE = {
+    "clock-big": [660, 300], "clock-flip": [520, 240], "clock-analog": [260, 260], "clock-word": [520, 300], "date": [420, 170],
+    "greeting": [520, 190], "weather-now": [380, 300], "weather-hourly": [700, 190], "weather-week": [520, 400],
+    "agenda": [700, 280], "next-event": [330, 200], "message": [620, 180], "nowplaying": [460, 170], "photo": [360, 240], "sports": [520, 190]
+  };
+  var OPT = { "weather-hourly": { count: 8 }, "message": { size: 28 }, "agenda": { count: 3, size: 22 }, "next-event": { size: 22 } };
+  var PANELS = ["glass", "solid", "tint", "paper", "bare"];
+  function drawAlone() {
+    var host = $("alone"); host.innerHTML = "";
+    var c = ctx(), font = $("font").value, corner = $("corner").value;
+    Object.keys(SIZE).forEach(function (type) {
+      var h = document.createElement("h3"); h.textContent = type; host.appendChild(h);
+      var g = document.createElement("div"); g.className = "grid"; host.appendChild(g);
+      PANELS.forEach(function (pn, i) {
+        var cell = document.createElement("div");
+        cell.className = "cell st-panel-" + pn + " st-corner-" + corner + " st-font-" + font + (pn === "paper" ? " st-tex-paper" : "") + ($("lighter").checked ? " lighter" : "");
+        var s = SIZE[type], pad = 18;
+        cell.style.width = (s[0] + pad * 2) + "px"; cell.style.height = (s[1] + pad * 2) + "px";
+        cell.style.backgroundImage = "url(backgrounds/" + ["scene-night", "scene-dawn", "scene-water", "scene-golden", "scene-night"][i] + ".jpg)";
+        cell.style.setProperty("--st-accent", pn === "paper" ? "#a8452a" : "#ffd27a");
+        var d = document.createElement("div"); d.className = "sw sw-" + type;
+        d.style.left = pad + "px"; d.style.top = pad + "px"; d.style.width = s[0] + "px"; d.style.height = s[1] + "px";
+        var o = {}, k; for (k in (OPT[type] || {})) o[k] = OPT[type][k];
+        if (pn === "tint") o.tint = "#2a5da8";
+        if (type === "photo" && pn === "paper") o.frame = "mat";
+        cell.appendChild(d); g.appendChild(cell);
+        var cp = document.createElement("div"); cp.className = "cap"; cp.textContent = pn; cell.appendChild(cp);
+        put(d, type, o, c);
+      });
+    });
+  }
+
+  ["empty", "lighter", "font", "corner"].forEach(function (id) {
+    $(id).addEventListener("change", function () { if (id === "lighter") buildFrames(); else drawAll(); });
+  });
+  buildFrames();
+})();
+</script>
+</body>
+</html>

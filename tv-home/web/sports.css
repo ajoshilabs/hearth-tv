@@ -1,0 +1,27 @@
+/* Sports widget internals. The panel, font and corners come from the style (.sw in styles.css). */
+.sw-sports { --sp-accent: var(--st-accent, #ffd27a); --sp-live: #ff5a4f; overflow: hidden; }
+.sw-sports .sw-sports-in { display: flex; flex-direction: column; justify-content: space-around; gap: 0.5rem; height: 100%; box-sizing: border-box; padding: 0.5rem 1rem; }
+.sw-sports .sp-row { display: flex; align-items: center; gap: 0.9rem; min-height: 0; flex: 1 1 0; }
+.sw-sports .sp-row + .sp-row { border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 0.5rem; }
+.sw-sports .sp-ico { flex: none; width: 1.9rem; height: 1.9rem; color: var(--sp-accent); display: block; }
+.sw-sports .sp-ico svg { width: 100%; height: 100%; display: block; }
+.sw-sports .sp-main { flex: 1 1 auto; min-width: 0; }
+.sw-sports .sp-tight .sp-sub { display: none; }
+.sw-sports.sp-tight .sp-sub { display: none; }
+.sw-sports .sp-team { display: flex; align-items: center; gap: 0.6rem; font-size: 1.4rem; font-weight: 700; line-height: 1.15; white-space: nowrap; }
+.sw-sports .sp-team > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.sw-sports .sp-line { font-size: 1.15rem; line-height: 1.25; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw-sports .sp-sub { font-size: 1.05rem; line-height: 1.25; opacity: 0.62; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw-sports .sp-quiet .sp-line { opacity: 0.55; }
+.sw-sports .sp-empty { margin: auto; font-size: 1.2rem; opacity: 0.6; text-align: center; }
+.sw-sports .sp-score { flex: none; display: flex; align-items: baseline; gap: 0.4rem; font-size: 2.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sw-sports .sp-score span { opacity: 0.5; font-weight: 400; }
+.sw-sports .sp-badge { flex: none; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.1rem 0.55rem; border-radius: 99px; background: var(--sp-live); color: #fff;
+  font-size: 0.9rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.sw-sports .sp-badge i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #fff; animation: sp-pulse 1.4s ease-in-out infinite; }
+.sw-sports .sp-live .sp-ico { color: var(--sp-live); }
+.sw-sports .sp-w .sp-sub, .sw-sports .sp-w .sp-line { color: #7fe3a0; }
+.sw-sports .sp-l .sp-sub, .sw-sports .sp-l .sp-line { color: #ff9a92; }
+@keyframes sp-pulse { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .sw-sports .sp-badge i { animation: none; } }
+html.lighter .sw-sports .sp-badge i { animation: none; }

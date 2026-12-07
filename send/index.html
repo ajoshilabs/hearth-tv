@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1116">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TV Message">
+<title>TV Message</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='18' fill='%230E1116'/%3E%3Crect x='10' y='34' width='76' height='36' rx='8' fill='%23171B22' stroke='%23ffffff' stroke-opacity='.2'/%3E%3Ccircle cx='26' cy='52' r='8' fill='%23FFC27A'/%3E%3Crect x='42' y='48' width='34' height='6' rx='3' fill='%23fff'/%3E%3Crect x='12' y='66' width='44' height='3' rx='1.5' fill='%237CC4FF'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #ffffff; --panel: #f4f5f7; --ink: #15181e; --dim: #5d6671; --line: #d9dde3;
+    --accent1: #7CC4FF; --accent2: #B9A2FF; --on-accent: #10131A; --bad: #b3261e; --good: #1b7f4b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0E1116; --panel: #171B22; --ink: #E8ECF2; --dim: #9AA4B2; --line: #2A303A; --bad: #ff8a80; --good: #7ce0a8; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    padding: max(20px, env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+    display: flex; justify-content: center;
+  }
+  main { width: 100%; max-width: 480px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 4px 0 18px; letter-spacing: -0.02em; }
+  p.lede { color: var(--dim); margin: -10px 0 18px; font-size: 15px; }
+  label { display: block; font-size: 14px; font-weight: 600; color: var(--dim); margin: 0 0 6px; }
+  textarea, input[type=text], input[type=datetime-local] {
+    width: 100%; font: inherit; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 14px; padding: 14px; resize: none;
+  }
+  textarea { min-height: 120px; }
+  textarea:focus, input[type=text]:focus, input[type=datetime-local]:focus { outline: 2px solid var(--accent1); outline-offset: 1px; }
+  .count { text-align: right; font-size: 13px; color: var(--dim); margin: 6px 2px 14px; }
+  .count.full { color: var(--bad); }
+  .row { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; }
+  .row input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--accent1); margin: 0; flex: none; }
+  .row .hint { font-size: 13px; color: var(--dim); }
+  button {
+    width: 100%; font: inherit; font-weight: 700; font-size: 18px; color: var(--on-accent);
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    border: 0; border-radius: 14px; padding: 16px; cursor: pointer;
+  }
+  button:disabled { opacity: .45; cursor: default; }
+  button.plain { background: var(--panel); color: var(--ink); border: 1px solid var(--line); font-weight: 600; font-size: 16px; }
+  .status { min-height: 24px; margin: 14px 2px 0; font-size: 15px; color: var(--dim); }
+  .status.ok { color: var(--good); }
+  .status.bad { color: var(--bad); }
+  footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--dim);
+           display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  footer a { color: var(--dim); text-decoration: underline; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; cursor: pointer; width: auto;
+  }
+  .chip.on { background: linear-gradient(90deg, var(--accent1), var(--accent2)); color: var(--on-accent); border-color: transparent; }
+  .chip.add { font-weight: 500; color: var(--dim); border-style: dashed; }
+  .addrow { display: flex; gap: 8px; margin-top: 10px; }
+  .addrow input { flex: 1; }
+  button.narrow { width: auto; padding: 12px 18px; }
+  .hide { display: none !important; }
+  .err { color: var(--bad); font-size: 14px; margin: 6px 2px 0; min-height: 20px; }
+  #extra { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+  #extra h2 { font-size: 20px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+  #extra h2.next { margin-top: 30px; }
+  .note { font-size: 14px; color: var(--dim); margin: 0 2px 12px; }
+  .chips.later { margin-bottom: 18px; }
+  .pair { display: flex; gap: 10px; margin-top: 12px; }
+  .pair > button { flex: 1; }
+  .offscreen { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  #cal-names { margin: 0 0 12px; }
+  #cal-names:empty, #cal-list:empty { display: none; }
+  #cal-names label { margin-top: 10px; }
+  #cal-year-box { margin: 0 0 12px; }
+  #cal-year-box button { margin-top: 10px; }
+  #cal-list { max-height: 280px; overflow-y: auto; margin: 0 0 12px; padding: 4px 14px; background: var(--panel);
+              border: 1px solid var(--line); border-radius: 14px; }
+  .when { font-size: 15px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .when:last-child { border-bottom: 0; }
+  .when-day { display: block; font-size: 13px; color: var(--dim); }
+</style>
+</head>
+<body>
+<main>
+  <!-- first open on a phone, or "Change": the name and the family passphrase, kept on this phone only -->
+  <section id="setup" class="hide">
+    <h1>Message the TV</h1>
+    <p class="lede">Enter your name and the family passphrase. You only do this once on this phone.</p>
+    <label for="name">Your name</label>
+    <input id="name" type="text" autocomplete="name" enterkeyhint="next" placeholder="Priya">
+    <div style="height:14px"></div>
+    <label for="phrase">Family passphrase</label>
+    <input id="phrase" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
+           enterkeyhint="done" placeholder="the same one as on the TV">
+    <div id="setup-err" class="err"></div>
+    <div style="height:14px"></div>
+    <button id="save">Save</button>
+  </section>
+
+  <!-- the everyday screen -->
+  <section id="send" class="hide">
+    <h1>Message the TV</h1>
+    <label for="text">Message</label>
+    <textarea id="text" maxlength="200" enterkeyhint="send" placeholder="Type a message…"
+              autocapitalize="sentences" autocomplete="off"></textarea>
+    <div id="count" class="count">0 / 200</div>
+    <div class="row">
+      <input id="important" type="checkbox">
+      <label for="important" style="margin:0;color:var(--ink);font-size:17px;font-weight:600">Important
+        <span class="hint" style="display:block;font-weight:400">Shows big, in the middle of the screen</span>
+      </label>
+    </div>
+    <label for="people" style="margin-top:4px">From</label>
+    <div id="people" class="chips"></div>
+    <div id="add-person" class="addrow hide">
+      <input id="new-name" type="text" autocomplete="name" enterkeyhint="done" placeholder="Their name">
+      <button id="add-ok" class="plain narrow">Add</button>
+    </div>
+    <div style="height:18px"></div>
+    <button id="go" disabled>Send</button>
+    <div id="status" class="status"></div>
+
+    <section id="extra">
+      <h2>Message of the day</h2>
+      <p class="note">One short line at the top right of the TV's home screen, until it runs out or you clear it.</p>
+      <label for="motd-text">Line on the TV</label>
+      <input id="motd-text" type="text" maxlength="120" enterkeyhint="done" autocomplete="off"
+             autocapitalize="sentences" placeholder="Bins go out tonight">
+      <div id="motd-count" class="count">0 / 120</div>
+      <label>How long</label>
+      <div id="until" class="chips later">
+        <button type="button" class="chip on" data-when="today" aria-pressed="true">Today</button>
+        <button type="button" class="chip" data-when="week" aria-pressed="false">This week</button>
+        <button type="button" class="chip" data-when="keep" aria-pressed="false">Until I clear it</button>
+        <button type="button" class="chip" data-when="pick" aria-pressed="false">Pick a time</button>
+      </div>
+      <div id="motd-pick" class="hide">
+        <label for="motd-when">Ends at</label>
+        <input id="motd-when" type="datetime-local">
+        <div id="motd-when-err" class="err"></div>
+      </div>
+      <div class="pair">
+        <button id="motd-set" type="button" disabled>Set</button>
+        <button id="motd-clear" type="button" class="plain">Clear</button>
+      </div>
+
+      <h2 class="next">Calendar</h2>
+      <p class="note">Pick one or more calendar files: .ics, .csv, .md or .txt. They are read on this phone and never uploaded anywhere.</p>
+      <button id="cal-pick" type="button" class="plain">Choose files</button>
+      <input id="cal-file" type="file" multiple accept=".ics,.csv,.md,.txt" class="offscreen">
+      <div id="cal-names"></div>
+      <div id="cal-year-box" class="hide">
+        <label for="cal-year">Which school year does it start in?</label>
+        <input id="cal-year" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="2026">
+        <div id="cal-year-err" class="err"></div>
+        <p class="note">The file has no year in it. For 2026-2027, type 2026.</p>
+        <button id="cal-year-ok" type="button" class="plain">Use this year</button>
+      </div>
+      <div id="cal-info" class="note"></div>
+      <div id="cal-list"></div>
+      <div id="cal-how-box" class="hide">
+        <label>What about what the TV already has?</label>
+        <div id="cal-how" class="chips later">
+          <button type="button" class="chip" data-how="replace" aria-pressed="false">Replace it</button>
+          <button type="button" class="chip" data-how="merge" aria-pressed="false">Merge with it</button>
+        </div>
+        <p class="note">Replace: the TV shows only these. Merge: they are added to the events it has now.</p>
+      </div>
+      <div class="pair">
+        <button id="cal-send" type="button" disabled>Send</button>
+        <button id="cal-clear" type="button" class="plain">Clear</button>
+      </div>
+    </section>
+
+    <footer>
+      <span>Family passphrase saved on this phone</span>
+      <a href="#" id="change">Change</a>
+    </footer>
+  </section>
+</main>
+
+<script id="core">
+// The family passphrase, the mailbox it leads to, and the sealed message: exactly what the TV app
+// does (Passphrase.kt, Crypto.kt, Wire.kt). testdata/vector.json is the example both must open.
+const RELAY_DEFAULT = "https://ntfy.sh";
+const MAX_TEXT = 200, PHRASE_MIN = 12, PHRASE_MAX = 100;
+const enc = new TextEncoder(), dec = new TextDecoder();
+
+const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64url = s => {
+  if (!/^[A-Za-z0-9_-]+$/.test(s)) throw new Error("not base64url");
+  const b = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(b, c => c.charCodeAt(0));
+};
+const hex = bytes => [...bytes].map(b => b.toString(16).padStart(2, "0")).join("");
+
+// a function declaration, not a const: send/test.html evaluates this script and only reaches those
+function toHex(bytes) { return hex(bytes); }
+
+/**
+ * What one family passphrase works out to: the key its messages are sealed with, and the name of
+ * its mailbox. Both come out of one slow stretch of the passphrase, so guessing the mailbox costs
+ * as much as guessing the key — the relay holds the mailbox's name by design, and a plain hash of
+ * the passphrase would let anyone with it test billions of guesses a second. The TV app does
+ * exactly this (Crypto.kt, Passphrase.kt); testdata/vector.json is an example both must open.
+ */
+async function family(passphrase) {
+  const base = await crypto.subtle.importKey("raw", enc.encode(passphrase), "PBKDF2", false, ["deriveBits"]);
+  const master = new Uint8Array(await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt: enc.encode("tv-message-v2"), iterations: 100000, hash: "SHA-256" }, base, 256));
+  const label = s => { const b = enc.encode(s); const out = new Uint8Array(b.length + master.length); out.set(b); out.set(master, b.length); return out; };
+  const keyBytes = await crypto.subtle.digest("SHA-256", label("tv-message-key-v2:"));
+  const topicBytes = await crypto.subtle.digest("SHA-256", label("tv-message-topic-v2:"));
+  return {
+    key: await crypto.subtle.importKey("raw", keyBytes, { name: "AES-GCM" }, true, ["encrypt", "decrypt"]),
+    topic: "tvm-" + hex(new Uint8Array(topicBytes)).slice(0, 32)
+  };
+}
+
+async function seal(plain, key) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(plain)));
+  const out = new Uint8Array(iv.length + sealed.length);
+  out.set(iv); out.set(sealed, iv.length);
+  return b64url(out);
+}
+
+/** The text inside, or null for anything not sealed with this key. (The TV calls this open.) */
+async function unseal(payload, key) {
+  try {
+    const raw = unb64url(payload);
+    if (raw.length <= 12 + 16) return null;
+    return dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12) }, key, raw.slice(12)));
+  } catch (e) {
+    return null;
+  }
+}
+
+/** Line breaks and runs of spaces become one space; at most 200 characters, never half an emoji. */
+function cleanText(s) {
+  const t = s.replace(/\s+/g, " ").trim();
+  return [...t].slice(0, MAX_TEXT).join("");
+}
+
+/** Trimmed and in one Unicode form, 12 to 100 characters, else null. */
+function cleanPassphrase(s) {
+  const p = s.trim().normalize("NFC");
+  const n = [...p].length;
+  return n >= PHRASE_MIN && n <= PHRASE_MAX ? p : null;
+}
+
+// a plain function declaration, like the others here, so send/test.html can reach it
+function newId() { return hex(crypto.getRandomValues(new Uint8Array(8))); }
+
+const MAX_NAME = 24, MAX_NAMES = 8;
+
+/** A sender's name as it is kept: trimmed, at most 24 characters. "" when there is nothing. */
+function cleanName(s) {
+  return [...(s || "").trim()].slice(0, MAX_NAME).join("");
+}
+
+/**
+ * This phone's senders, newest first, so a phone the family shares remembers everyone who has used
+ * it. The same name in different capitals is the same person; at most eight are kept.
+ */
+function addName(names, name) {
+  const n = cleanName(name);
+  if (!n) return names;
+  return [n, ...names.filter(x => x.toLowerCase() !== n.toLowerCase())].slice(0, MAX_NAMES);
+}
+
+function buildMessage(from, text, important) {
+  return JSON.stringify({ v: 1, id: newId(), t: Date.now(), from: from, text: cleanText(text), important: !!important });
+}
+
+/** A setup link's "#p=<passphrase>&r=<relay>", or null. The part after # never leaves the phone. */
+function parseSetup(hash) {
+  const q = new URLSearchParams((hash || "").replace(/^#/, ""));
+  const p = cleanPassphrase(q.get("p") || "");
+  const r = q.get("r") || RELAY_DEFAULT;
+  if (!p || !/^https?:\/\/[^\s/]+(\/\S*[^\s/])?$/.test(r)) return null;
+  return { p, r };
+}
+
+// ---- the message of the day and the calendar (hearth: docs/MOTD-AND-CALENDAR.md) ----
+// Plain function declarations, so send/test.html can reach them. Reading a file is done elsewhere;
+// everything here works on text that is already in the page.
+const MAX_MOTD = 120, MAX_EVENTS = 10, MAX_CALENDAR = 50, MAX_EVENT_TITLE = 60, MAX_CAL_NAME = 40, WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** The name a calendar's events carry: cleaned like a message, at most 40 characters. "" when there is none. */
+function cleanCalName(s) { return [...cleanText(s || "")].slice(0, MAX_CAL_NAME).join(""); }
+
+/** When a message of the day runs out: midnight tonight (this phone's time), a week on, or 0 for "until cleared". */
+function motdUntil(choice, now) {
+  if (choice === "today") { const d = new Date(now); d.setHours(24, 0, 0, 0); return d.getTime(); }
+  if (choice === "week") return now + WEEK_MS;
+  return 0;
+}
+
+/** A message of the day as it is sent. Empty text means "take it down". */
+function buildMotd(from, text, until) {
+  const t = [...cleanText(text)].slice(0, MAX_MOTD).join("");
+  return JSON.stringify({ v: 1, id: newId(), t: Date.now(), kind: "motd", from: from, text: t, until: until });
+}
+
+/** The "Pick a time" choice: a datetime-local value ("2026-12-01T19:30") as ms since 1970, or null if it is not a real time. */
+function pickedUntil(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value || "");
+  return m ? makeTime(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], false) : null;
+}
+
+/** The calendar as it is sent: events already worked out, so an empty list takes it down. merge adds "merge": true. */
+function buildCalendar(from, events, merge) {
+  const body = { v: 1, id: newId(), t: Date.now(), kind: "calendar", from: from, events: events };
+  if (merge) body.merge = true;
+  return JSON.stringify(body);
+}
+
+/**
+ * The events that have not passed, soonest first, exact repeats (same start and same title) dropped,
+ * titles cut to 60 characters. At most max of them (the next ten by default).
+ */
+function nextEvents(list, now, max = MAX_EVENTS) {
+  const seen = new Set();
+  // an all-day event stays current until its day ends (e); a timed one until its own time (t)
+  const endOf = e => (e.e !== undefined ? e.e : e.t);
+  return list
+    .filter(e => endOf(e) >= now)
+    .map(e => {
+      const out = { t: e.t, title: [...cleanText(e.title)].slice(0, MAX_EVENT_TITLE).join("") || "Untitled event" };
+      if (e.d) { out.d = true; out.e = e.e; }
+      const n = cleanCalName(e.n);
+      if (n) out.n = n;
+      return out;
+    })
+    .sort((a, b) => a.t - b.t)
+    .filter(e => {
+      const k = e.t + "\n" + e.title;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .slice(0, max);
+}
+
+/** A local or UTC time as ms, or null when the numbers are not a real day. */
+function makeTime(y, mo, d, h, mi, utc) {
+  if (mo < 0 || mo > 11 || d < 1 || d > 31 || h > 23 || mi > 59) return null;
+  const ms = utc ? Date.UTC(y, mo, d, h, mi) : new Date(y, mo, d, h, mi).getTime();
+  const back = new Date(ms);
+  return (utc ? back.getUTCDate() : back.getDate()) === d ? ms : null;
+}
+
+/** An .ics DTSTART value: 20261201T193000Z (UTC), 20261201T193000 (own time), 20261201 (that day, 00:00). */
+function icsTime(v) {
+  const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(?:\d{2})?(Z)?)?$/.exec(v.trim());
+  if (!m) return null;
+  return makeTime(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), !!m[6]);
+}
+
+/** .ics: folded lines are joined back first, then each VEVENT's DTSTART and SUMMARY are read. */
+function parseIcs(text) {
+  const lines = [];
+  text.replace(/^﻿/, "").split(/\r?\n/).forEach(raw => {
+    if (/^[ \t]/.test(raw) && lines.length) lines[lines.length - 1] += raw.slice(1);
+    else lines.push(raw);
+  });
+  const events = [];
+  let unreadable = 0, ev = null, title = "";
+  lines.forEach(line => {
+    const colon = line.indexOf(":");
+    if (colon < 0) return;
+    const name = line.slice(0, colon).split(";")[0].toUpperCase();
+    const value = line.slice(colon + 1);
+    if (name === "BEGIN" && value.trim().toUpperCase() === "VEVENT") { ev = { start: null, end: null, allDay: false, title: "" }; return; }
+    if (!ev) { if (name === "X-WR-CALNAME") title = value.trim(); return; }
+    if (name === "END" && value.trim().toUpperCase() === "VEVENT") {
+      const t = icsTime(ev.start || "");
+      if (t === null) unreadable++;
+      else if (ev.allDay) {
+        // DTEND for a date is the day after the last one, so it is exactly when the run stops being current
+        const endAt = ev.end && /^\d{8}$/.test(ev.end.trim()) ? icsTime(ev.end) : null;
+        events.push({ t, title: ev.title, d: true, e: endAt !== null && endAt > t ? endAt : nextMidnight(t) });
+      } else events.push({ t, title: ev.title });
+      ev = null;
+    } else if (name === "DTSTART") { ev.start = value; ev.allDay = /^\d{8}$/.test(value.trim()); }
+    else if (name === "DTEND") ev.end = value;
+    else if (name === "SUMMARY") ev.title = value.replace(/\\(.)/g, (m, c) => (c === "n" || c === "N") ? " " : c);
+  });
+  if (ev) unreadable++;   // a VEVENT that never ends
+  return { events, unreadable, title };
+}
+
+/** CSV rows: a quoted field may hold commas and line breaks, and two quotes in a row are one quote. */
+function csvRows(text) {
+  const rows = [];
+  let row = [], field = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c !== '"') field += c;
+      else if (text[i + 1] === '"') { field += '"'; i++; }
+      else quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
+    else if (c !== "\r") field += c;
+  }
+  row.push(field);
+  rows.push(row);
+  return rows.filter(r => r.some(f => f.trim() !== ""));
+}
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+// "Aug 31", "Nov 23-27", "Feb 22 - 26", "Dec 21 - Jan 1": month names in full or short, any capitals.
+// Groups: 1 first month, 2 first day, 3 second month (only when it differs), 4 last day.
+const MON = "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
+const MONTH_DAY_RE = new RegExp("^(" + MON + ")\\.?\\s*(\\d{1,2})(?:\\s*[-–]\\s*(?:(" + MON + ")\\.?\\s*)?(\\d{1,2}))?$", "i");
+
+function monthIndex(name) { return MONTHS.indexOf(name.slice(0, 3).toLowerCase()); }
+
+/** August to December fall in the school year's first year, January to July in its second. */
+function yearForMonth(mo, schoolStart) { return mo >= 7 ? schoolStart : schoolStart + 1; }
+
+/** The moment a day ends: the next local midnight. */
+function nextMidnight(t) { const s = new Date(t); return new Date(s.getFullYear(), s.getMonth(), s.getDate() + 1).getTime(); }
+
+/**
+ * One CSV date and optional time. {t} for a timed date. {t, d: true, e} for an all-day date or run of days,
+ * e being when it stops being current; the time, if any, is not used for those. {needsYear: true} for a date
+ * with no year when the file names none. null for anything this page does not understand. schoolStart is
+ * the school year's first year, or null.
+ */
+function csvWhen(dateText, timeText, schoolStart) {
+  const d = dateText.trim();
+  const md = MONTH_DAY_RE.exec(d);
+  if (md) {
+    const m1 = monthIndex(md[1]), d1 = +md[2];
+    const m2 = md[3] ? monthIndex(md[3]) : m1, d2 = md[4] ? +md[4] : d1;
+    if (m1 < 0 || m2 < 0) return null;
+    if (schoolStart === null) return { needsYear: true };
+    const start = makeTime(yearForMonth(m1, schoolStart), m1, d1, 0, 0, false);
+    let end = makeTime(yearForMonth(m2, schoolStart), m2, d2, 0, 0, false);
+    if (start === null || end === null) return null;
+    if (end < start) end = makeTime(yearForMonth(m2, schoolStart) + 1, m2, d2, 0, 0, false);   // "Dec 21 - Jan 1" runs over the year end
+    if (end === null) return null;
+    return { t: start, d: true, e: nextMidnight(end) };
+  }
+  let y, mo, day, m;
+  if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(d))) { y = +m[1]; mo = +m[2] - 1; day = +m[3]; }
+  else if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(d))) {
+    const a = +m[1], b = +m[2];
+    if (a > 12) { day = a; mo = b - 1; } else { mo = a - 1; day = b; }
+    y = +m[3];
+  } else return null;
+  let h = 0, mi = 0;
+  const tt = timeText.trim();
+  if (tt) {
+    const tm = /^(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp][Mm])?$/.exec(tt);
+    if (!tm) return null;
+    h = +tm[1]; mi = +tm[2];
+    if (tm[3]) {
+      if (h < 1 || h > 12) return null;
+      h = h % 12 + (tm[3].toUpperCase() === "PM" ? 12 : 0);
+    }
+  }
+  const t = makeTime(y, mo, day, h, mi, false);
+  return t === null ? null : { t };
+}
+
+/**
+ * The school year a file names: the first year of a "2026-2027" if there is one, else a single year. Where
+ * several are named, the one named most often wins and a tie goes to the one nearest the header, because a
+ * template's own title can carry an old year. null when the file names no year at all.
+ */
+function schoolYearIn(rows, header) {
+  const pick = re => {
+    const found = new Map();
+    rows.forEach((r, i) => r.forEach(cell => {
+      const rx = new RegExp(re.source, "g");
+      let m;
+      while ((m = rx.exec(cell)) !== null) {
+        const y = +m[1], f = found.get(y) || { n: 0, near: Infinity };
+        f.n++;
+        f.near = Math.min(f.near, Math.abs(i - header));
+        found.set(y, f);
+      }
+    }));
+    let best = null;
+    // Most often wins. On a tie the later year wins, because a spreadsheet template carries its
+    // own stale title (this very file still says "2020-2021" from the template it was made from),
+    // and a leftover is always older than the real one. Nearest the header only breaks a dead heat.
+    found.forEach((f, y) => {
+      if (!best) { best = { y, f }; return; }
+      const better = f.n > best.f.n ||
+        (f.n === best.f.n && (y > best.y || (y === best.y && f.near < best.f.near)));
+      if (better) best = { y, f };
+    });
+    return best ? best.y : null;
+  };
+  const span = pick(/(?:^|\D)((?:19|20)\d{2})\s*[-–]\s*(?:19|20)\d{2}(?!\d)/);
+  return span !== null ? span : pick(/(?:^|\D)((?:19|20)\d{2})(?!\d)/);
+}
+
+/**
+ * The spreadsheet's own title, where it has one: the cell above the header (or in its row) that says
+ * "calendar", nearest the header first. The template's "Calendar Title" label does not count. "" if none.
+ */
+function csvTitle(rows, header) {
+  let best = "", bestNear = Infinity;
+  rows.slice(0, header + 1).forEach((r, i) => r.forEach(cell => {
+    const t = cell.trim();
+    if (t.length > 8 && /calendar/i.test(t) && !/^calendar title$/i.test(t) && header - i < bestNear) { best = t; bestNear = header - i; }
+  }));
+  return best;
+}
+
+/**
+ * .csv: the header is the first row that has both a date column and a title column, wherever it sits in the
+ * file; rows above it are ignored. Columns are named by Google Calendar's names or plain ones, in any order.
+ * yearHint is the school year's first year, used only when the file names no year of its own.
+ */
+function parseCsv(text, yearHint) {
+  const rows = csvRows(text.replace(/^﻿/, ""));
+  if (rows.length === 0) return { events: [], unreadable: 0, error: "This file is empty." };
+  const colIn = (head, names) => { for (const n of names) { const i = head.indexOf(n); if (i >= 0) return i; } return -1; };
+  let header = -1, cDate = -1, cTitle = -1, cTime = -1;
+  for (let i = 0; i < rows.length && header < 0; i++) {
+    const head = rows[i].map(h => h.trim().toLowerCase());
+    const d = colIn(head, ["start date", "date"]), t = colIn(head, ["subject", "title", "event"]);
+    if (d >= 0 && t >= 0) { header = i; cDate = d; cTitle = t; cTime = colIn(head, ["start time", "time"]); }
+  }
+  if (header < 0) {
+    return { events: [], unreadable: 0, error: "This file needs a title column (Subject, Title or Event) and a date column (Start Date or Date)." };
+  }
+  const found = schoolYearIn(rows, header);
+  const schoolStart = found !== null ? found : (yearHint || null);
+  const events = [];
+  let unreadable = 0, needsYear = false;
+  rows.slice(header + 1).forEach(r => {
+    const dateText = (r[cDate] || "").trim();
+    if (dateText === "") return;   // a row with no date is not an event: a key, a note, a gap
+    const w = csvWhen(dateText, cTime >= 0 ? (r[cTime] || "") : "", schoolStart);
+    if (w === null) unreadable++;
+    else if (w.needsYear) needsYear = true;
+    else events.push({ ...w, title: (r[cTitle] || "").trim() });
+  });
+  return { events, unreadable, needsYear, title: csvTitle(rows, header) };
+}
+
+/** .md / .txt: one event a line, "YYYY-MM-DD HH:MM Title" or "YYYY-MM-DD Title"; blanks, # headings and bullets are skipped. */
+function parseMarkdown(text) {
+  const events = [];
+  let unreadable = 0, title = "";
+  text.replace(/^﻿/, "").split(/\r?\n/).forEach(raw => {
+    const line = raw.trim();
+    if (line.startsWith("#")) { if (!title) title = line.replace(/^#+\s*/, ""); return; }   // the first heading is its title
+    if (!line) return;
+    const m = /^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{1,2}):(\d{2}))?\s+(.+)$/.exec(line.replace(/^[-*]\s+/, ""));
+    const t = m ? makeTime(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), false) : null;
+    if (t === null) unreadable++;
+    else if (!m[4]) events.push({ t, title: m[6].trim(), d: true, e: nextMidnight(t) });   // a day with no time: all day
+    else events.push({ t, title: m[6].trim() });
+  });
+  return { events, unreadable, title };
+}
+
+/** Picks the reader by the file name's ending. null for a file this page does not read. */
+function parseCalendarFile(name, text, yearHint) {
+  const ext = (name.split(".").pop() || "").toLowerCase();
+  if (ext === "ics") return parseIcs(text);
+  if (ext === "csv") return parseCsv(text, yearHint);
+  if (ext === "md" || ext === "txt") return parseMarkdown(text);
+  return null;
+}
+
+/**
+ * Several files read as one calendar. files is [{name, parsed}] where parsed is what parseCalendarFile
+ * gave (null for a type this page does not read, {error} for one it could not read). Returns the totals
+ * (found, unreadable), one problem line per file that failed, and the events to send: the next 50 that
+ * have not passed, with repeats across the files dropped.
+ */
+function combineCalendar(files, now) {
+  let found = 0, unreadable = 0, all = [];
+  const problems = [];
+  files.forEach(f => {
+    if (f.parsed === null) problems.push(f.name + ": not a .ics, .csv, .md or .txt file.");
+    else if (f.parsed.error) problems.push(f.name + ": " + f.parsed.error);
+    else {
+      found += f.parsed.events.length;
+      unreadable += f.parsed.unreadable;
+      all = all.concat(f.parsed.events.map(e => ({ ...e, n: f.calName || "" })));   // each event carries the name of its calendar
+    }
+  });
+  return { found, unreadable, problems, events: nextEvents(all, now, MAX_CALENDAR) };
+}
+</script>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const KEY = "tvmessage.v1";
+  // names: everyone who has sent from this phone, newest first; name: whoever is sending now
+  let me = { names: [], name: "", phrase: "", relay: RELAY_DEFAULT, calNames: {} };
+  let topic = "", key = null, sending = false, clearStatus = 0;
+
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (e) {} };
+
+  function show(which) {
+    $("setup").classList.toggle("hide", which !== "setup");
+    $("send").classList.toggle("hide", which !== "send");
+    if (which === "send") {
+      renderPeople();
+      $("text").focus({ preventScroll: true });
+    } else {
+      $("name").value = me.name;
+      $("phrase").value = me.phrase;
+    }
+  }
+
+  function status(text, kind) {
+    clearTimeout(clearStatus);
+    const el = $("status");
+    el.textContent = text;
+    el.className = "status" + (kind ? " " + kind : "");
+    if (kind === "ok") clearStatus = setTimeout(() => { el.textContent = ""; el.className = "status"; }, 4000);
+  }
+
+  // Who is sending: one tap to switch, so a phone the family shares sends in the right name.
+  function renderPeople() {
+    const box = $("people");
+    box.innerHTML = "";
+    me.names.forEach(n => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (n === me.name ? " on" : "");
+      b.textContent = n;
+      b.addEventListener("click", () => {
+        me.name = n;
+        me.names = addName(me.names, n);
+        save();
+        renderPeople();
+      });
+      box.appendChild(b);
+    });
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "chip add";
+    add.textContent = "+ Someone else";
+    add.addEventListener("click", () => {
+      $("add-person").classList.remove("hide");
+      $("new-name").value = "";
+      $("new-name").focus();
+    });
+    box.appendChild(add);
+  }
+
+  function addPerson() {
+    const n = cleanName($("new-name").value);
+    if (!n) return;
+    me.names = addName(me.names, n);
+    me.name = n;
+    save();
+    $("add-person").classList.add("hide");
+    renderPeople();
+    $("text").focus({ preventScroll: true });
+  }
+
+  function countAndButton() {
+    const n = [...$("text").value].length;
+    $("count").textContent = n + " / " + MAX_TEXT;
+    $("count").classList.toggle("full", n >= MAX_TEXT);
+    $("go").disabled = sending || cleanText($("text").value).length === 0;
+  }
+
+  async function useSetup(phrase, relay) {
+    me.phrase = phrase;
+    me.relay = relay || RELAY_DEFAULT;
+    const f = await family(me.phrase);   // one slow stretch, both halves out of it
+    topic = f.topic;
+    key = f.key;
+  }
+
+  // the one POST to the family mailbox, shared by every kind of send
+  async function post(payload) {
+    const r = await fetch(me.relay + "/" + topic, { method: "POST", body: payload, headers: { "Content-Type": "text/plain" } });
+    if (!r.ok) throw new Error("the mailbox answered " + r.status);
+  }
+
+  async function send() {
+    const text = cleanText($("text").value);
+    if (!text || sending) return;
+    sending = true;
+    countAndButton();
+    status("Sending…");
+    try {
+      await post(await seal(buildMessage(me.name, text, $("important").checked), key));
+      $("text").value = "";
+      $("important").checked = false;
+      // it went to the mailbox; whether the TV showed it is something only the TV knows
+      status("Sent ✓", "ok");
+    } catch (e) {
+      status("Could not reach the mailbox. Check your connection and try again.", "bad");
+    }
+    sending = false;
+    countAndButton();
+  }
+
+  $("text").addEventListener("input", countAndButton);
+  $("text").addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); if (!e.shiftKey) send(); }   // one line only: the TV shows no line breaks
+  });
+  $("go").addEventListener("click", send);
+  $("add-ok").addEventListener("click", addPerson);
+  $("new-name").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addPerson(); } });
+  $("change").addEventListener("click", e => { e.preventDefault(); show("setup"); });
+
+  $("save").addEventListener("click", async () => {
+    const name = cleanName($("name").value);
+    const phrase = cleanPassphrase($("phrase").value);
+    if (!name) { $("setup-err").textContent = "Please enter your name."; return; }
+    if (!phrase) { $("setup-err").textContent = "The passphrase is " + PHRASE_MIN + " to " + PHRASE_MAX + " characters, the same as on the TV."; return; }
+    $("setup-err").textContent = "";
+    me.name = name;
+    me.names = addName(me.names, name);
+    await useSetup(phrase, me.relay);
+    save();
+    show("send");
+    countAndButton();
+  });
+  $("phrase").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("save").click(); } });
+  $("name").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("phrase").focus(); } });
+
+  // ---- the message of the day and the calendar: the same mailbox, sealing and status line as a message ----
+  let motdWhen = "today", calEvents = null, calHow = null, sendingExtra = false;
+
+  function countMotd() {
+    const n = [...$("motd-text").value].length;
+    $("motd-count").textContent = n + " / " + MAX_MOTD;
+    $("motd-count").classList.toggle("full", n >= MAX_MOTD);
+    $("motd-set").disabled = sendingExtra || cleanText($("motd-text").value).length === 0;
+    $("motd-clear").disabled = sendingExtra;
+  }
+
+  function countCal() {
+    $("cal-send").disabled = sendingExtra || !calEvents || calEvents.length === 0 || !calHow;
+    $("cal-clear").disabled = sendingExtra;
+  }
+
+  /**
+   * Sends one or more parts, one after another, each {json, events}. The status line says how many
+   * events went, so a failure part-way is never a silent partial calendar. Returns true if all went.
+   */
+  async function sendExtra(parts) {
+    sendingExtra = true;
+    countMotd();
+    countCal();
+    const total = parts.reduce((n, p) => n + p.events, 0);
+    let sent = 0, ok = false;
+    try {
+      for (let i = 0; i < parts.length; i++) {
+        if (parts.length > 1) status("Sending " + (i + 1) + " of " + parts.length + "…");
+        else status("Sending…");
+        await post(await seal(parts[i].json, key));
+        sent += parts[i].events;
+      }
+      ok = true;
+      status(total ? "Sent " + plural(total, "event") + " ✓" : "Sent ✓", "ok");
+    } catch (e) {
+      status(sent
+        ? "Only " + sent + " of " + plural(total, "event") + " reached the mailbox. Check your connection and send again."
+        : "Could not reach the mailbox. Check your connection and try again.", "bad");
+    }
+    sendingExtra = false;
+    countMotd();
+    countCal();
+    $("status").scrollIntoView({ block: "nearest" });   // the status line sits above this section
+    return ok;
+  }
+
+  function chooseWhen(which) {
+    motdWhen = which;
+    $("motd-pick").classList.toggle("hide", which !== "pick");
+    document.querySelectorAll("#until .chip").forEach(b => {
+      const on = b.dataset.when === which;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+  }
+  document.querySelectorAll("#until .chip").forEach(b => b.addEventListener("click", () => chooseWhen(b.dataset.when)));
+
+  function chooseHow(which) {
+    calHow = which;
+    document.querySelectorAll("#cal-how .chip").forEach(b => {
+      const on = b.dataset.how === which;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    countCal();
+  }
+  document.querySelectorAll("#cal-how .chip").forEach(b => b.addEventListener("click", () => chooseHow(b.dataset.how)));
+
+  $("motd-text").addEventListener("input", countMotd);
+  $("motd-when").addEventListener("input", () => { $("motd-when-err").textContent = ""; });
+  $("motd-set").addEventListener("click", async () => {
+    const text = cleanText($("motd-text").value);
+    if (!text) return;
+    const until = motdWhen === "pick" ? pickedUntil($("motd-when").value) : motdUntil(motdWhen, Date.now());
+    if (until === null) { $("motd-when-err").textContent = "Pick a date and time."; return; }
+    if (until !== 0 && until <= Date.now()) { $("motd-when-err").textContent = "That time has already passed. Pick a later one."; return; }
+    $("motd-when-err").textContent = "";
+    if (await sendExtra([{ json: buildMotd(me.name, text, until), events: 0 }])) {
+      $("motd-text").value = "";
+      countMotd();
+    }
+  });
+  $("motd-clear").addEventListener("click", async () => {
+    if (!confirm("Take the message of the day off the TV? It will stop showing straight away.")) return;
+    await sendExtra([{ json: buildMotd(me.name, "", 0), events: 0 }]);
+  });
+
+  function readFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();   // read here in the browser; nothing is uploaded
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsText(file);
+    });
+  }
+
+  /** "1 event", "3 events": the word after the number, with an s unless it is one. */
+  function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+
+  // the picked files as they were read (text, and the title they carry), and the year typed in for a file that names none
+  let calFiles = [], calYear = null;
+
+  /** An event's day as a person reads it: "Saturday 5 December 2026, 7:30 pm", or the first and last day of a run. */
+  function whenWords(ev) {
+    const day = dt => dt.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const start = new Date(ev.t);
+    if (ev.d) {
+      const last = new Date(ev.e - 1);   // the last moment of the last day
+      return last.toDateString() === start.toDateString() ? day(start) : day(start) + " – " + day(last);
+    }
+    return day(start) + ", " + start.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true });
+  }
+
+  /** The events as they will be sent, each with its day worked out, so a wrong year is seen before sending. */
+  function showCalList(events) {
+    const box = $("cal-list");
+    box.innerHTML = "";
+    events.forEach(ev => {
+      const row = document.createElement("div");
+      row.className = "when";
+      const day = document.createElement("span");
+      day.className = "when-day";
+      day.textContent = whenWords(ev);
+      const title = document.createElement("span");
+      title.textContent = ev.title;
+      row.appendChild(day);
+      row.appendChild(title);
+      box.appendChild(row);
+    });
+  }
+
+  /** One name box per picked file, filled from what was remembered for that file, else its own title. */
+  function renderCalNames() {
+    const box = $("cal-names");
+    box.innerHTML = "";
+    calFiles.forEach((f, i) => {
+      const label = document.createElement("label");
+      label.htmlFor = "calname-" + i;
+      label.textContent = "Calendar name" + (calFiles.length > 1 ? " (" + f.name + ")" : "");
+      const input = document.createElement("input");
+      input.type = "text";
+      input.id = "calname-" + i;
+      input.maxLength = MAX_CAL_NAME;
+      input.autocomplete = "off";
+      input.enterKeyHint = "done";
+      input.value = (me.calNames && me.calNames[f.name]) || f.title;
+      input.addEventListener("input", applyCalendar);
+      f.box = input;
+      box.appendChild(label);
+      box.appendChild(input);
+    });
+  }
+
+  /** Works the picked files out again: the events, the list, and the year question when a file names no year. */
+  function applyCalendar() {
+    const files = calFiles.map(f => {
+      let parsed;
+      if (f.text === null) parsed = { error: "could not be read." };
+      else {
+        try { parsed = parseCalendarFile(f.name, f.text, calYear); }
+        catch (e) { parsed = { error: "could not be read." }; }
+      }
+      return { name: f.name, parsed, calName: cleanCalName(f.box ? f.box.value : f.title) };
+    });
+    const needYear = files.some(f => f.parsed && f.parsed.needsYear);
+    $("cal-year-box").classList.toggle("hide", !needYear);
+    if (needYear) {
+      calEvents = null;
+      $("cal-info").textContent = "A file has no year in it, so its dates cannot be worked out yet.";
+      showCalList([]);
+      $("cal-how-box").classList.add("hide");
+      countCal();
+      $("cal-year").focus({ preventScroll: true });
+      return;
+    }
+    const got = combineCalendar(files, Date.now());
+    calEvents = got.events;
+    let line = "Found " + plural(got.found, "event") + " in " + plural(files.length, "file") + ".";
+    if (got.unreadable) line += " " + got.unreadable + " could not be understood.";
+    got.problems.forEach(p => { line += " " + p; });
+    if (calEvents.length) {
+      line += " Will send " + calEvents.length + ": the next ones that have not passed" +
+        (calEvents.length === MAX_CALENDAR ? " (the TV keeps at most " + MAX_CALENDAR + ")" : "") + ".";
+      if (files.length > 1) line += " Repeats across the files are sent once.";
+    } else {
+      line += " None of them are still to come, so there is nothing to send.";
+    }
+    $("cal-info").textContent = line;
+    showCalList(calEvents);
+    $("cal-how-box").classList.toggle("hide", calEvents.length === 0);
+    countCal();
+  }
+
+  $("cal-pick").addEventListener("click", () => $("cal-file").click());
+  $("cal-file").addEventListener("change", async () => {
+    const picked = [...$("cal-file").files];
+    $("cal-file").value = "";   // so picking the same files again is still a change
+    calEvents = null;
+    calYear = null;
+    calFiles = [];
+    $("cal-names").innerHTML = "";
+    $("cal-year-box").classList.add("hide");
+    showCalList([]);
+    countCal();
+    if (picked.length === 0) { $("cal-info").textContent = ""; $("cal-how-box").classList.add("hide"); return; }
+    $("cal-info").textContent = "Reading…";
+    for (const file of picked) {
+      let text = null;
+      try { text = await readFile(file); } catch (e) { text = null; }
+      let title = "";
+      try { const p = text === null ? null : parseCalendarFile(file.name, text, null); title = (p && p.title) || ""; } catch (e) { title = ""; }
+      calFiles.push({ name: file.name, text, title: title || file.name.replace(/\.[^.]+$/, ""), box: null });
+    }
+    renderCalNames();
+    applyCalendar();
+  });
+  $("cal-year-ok").addEventListener("click", () => {
+    const v = $("cal-year").value.trim();
+    const y = +v;
+    if (!/^\d{4}$/.test(v) || y < 1900 || y > 2100) {
+      $("cal-year-err").textContent = "Type the first year of the school year, for example 2026 for 2026-2027.";
+      return;
+    }
+    $("cal-year-err").textContent = "";
+    calYear = y;
+    applyCalendar();
+  });
+  $("cal-year").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("cal-year-ok").click(); } });
+  $("cal-send").addEventListener("click", async () => {
+    if (!calEvents || calEvents.length === 0 || !calHow) return;
+    const parts = [];
+    for (let i = 0; i < calEvents.length; i += MAX_EVENTS) {
+      const chunk = calEvents.slice(i, i + MAX_EVENTS);
+      // the first part carries the household's choice; every part after it must merge, or it would wipe the one before
+      const merge = parts.length > 0 || calHow === "merge";
+      parts.push({ json: buildCalendar(me.name, chunk, merge), events: chunk.length });
+    }
+    calFiles.forEach(f => { if (f.box) me.calNames[f.name] = cleanCalName(f.box.value); });   // remembered for the next time this file is picked
+    save();
+    await sendExtra(parts);
+  });
+  $("cal-clear").addEventListener("click", async () => {
+    if (!confirm("Take the calendar off the TV? The TV will show no events until you send a new one.")) return;
+    await sendExtra([{ json: buildCalendar(me.name, []), events: 0 }]);
+  });
+
+  // A setup link: the passphrase comes in, then the address bar is cleaned so it is not shared on.
+  async function takeLink(hash) {
+    const fromLink = parseSetup(hash);
+    if (!fromLink) return false;
+    me.phrase = fromLink.p;
+    me.relay = fromLink.r;
+    history.replaceState(null, "", location.pathname + location.search);
+    await useSetup(me.phrase, me.relay);
+    return true;
+  }
+
+  // Opening a setup link while this page is already open only changes the part after the "#", which
+  // does not start the page again: take the new passphrase here instead.
+  window.addEventListener("hashchange", async () => {
+    if (!(await takeLink(location.hash))) return;
+    if (me.name) {
+      save();
+      show("send");
+      countAndButton();
+      status("This phone now uses the new passphrase.", "ok");
+    } else {
+      show("setup");
+    }
+  });
+
+  (async () => {
+    const saved = load();
+    if (saved) me = Object.assign(me, saved);
+    if (!Array.isArray(me.names)) me.names = [];
+    if (!me.calNames || typeof me.calNames !== "object") me.calNames = {};
+    if (me.name) me.names = addName(me.names, me.name);   // a phone set up before there was a list
+    const fromLink = await takeLink(location.hash);
+    if (me.name && me.phrase) {
+      // a setup link has already worked the key out; otherwise do it now
+      if (fromLink) save();
+      else await useSetup(me.phrase, me.relay);
+      show("send");
+      countAndButton();
+    } else {
+      show("setup");
+      ($("name").value ? $("phrase") : $("name")).focus({ preventScroll: true });
+    }
+  })();
+})();
+</script>
+</body>
+</html>

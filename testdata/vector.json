@@ -1,0 +1,7 @@
+{
+  "passphrase": "blue-mango-river-42 é",
+  "topic": "tvm-294d33f19b69da1e06ce6e3aec920550",
+  "key_hex": "de7fd507e94ad62e1500530cb1599326961e6118433cf0d2707176f008beef18",
+  "plain": "{\"v\":1,\"id\":\"0123456789abcdef\",\"t\":1794700000000,\"from\":\"Priya\",\"text\":\"Dinner is ready, come down!\",\"important\":false}",
+  "payload": "AAECAwQFBgcICQoLreWKm4YanG6BTECfbwgWgsjKtZiQYGCKMAHs_9fkCWleUx6ZUEeuH0IrlmMX6jcHqSpha03xfyDKCG1_9SlciTKsHA1CF7wKkJOJdwPBYSlGieXIoz3yA8X_Mt2IgCcjAwERrqQUK0UBFfktHS1nGxqNxC37qg3yfWfx47iE6zJMpXhX5rsf"
+}
