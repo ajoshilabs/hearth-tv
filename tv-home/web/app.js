@@ -334,7 +334,19 @@
     if (styleOn()) refreshWeather();
   }
   // A film home is a page of its own inside the app; night and classic are this page's own looks.
-  function isFilmLook(id) { return ["hogwarts", "middle-earth", "star-wars", "fortnite-1", "fortnite-2"].indexOf(id) >= 0; }
+  // Which ones this TV has comes from the app (built in, or downloaded from the Theme Store); an older
+  // app, or a browser, gets the five that always came with it.
+  var STATIC_FILMS = ["hogwarts", "middle-earth", "star-wars", "fortnite-1", "fortnite-2"];
+  function filmLooks() {
+    try {
+      if (TV && TV.looks) {
+        var v = JSON.parse(TV.looks());
+        if (Array.isArray(v)) return v.filter(function (x) { return x && x.id; });
+      }
+    } catch (e) {}
+    return STATIC_FILMS.map(function (id) { return { id: id, name: id, sub: "", source: "built-in", version: 1, bytes: 0 }; });
+  }
+  function isFilmLook(id) { return filmLooks().some(function (x) { return x.id === id; }); }
   // Every look change goes to the app, not only the film ones: night and classic are how it is
   // told to stop opening a film home and show this page again.
   function openLook(id) {
@@ -2198,7 +2210,7 @@
   function openSettings() {
     closeGear();
     zone = "settings";
-    SET.col = "secs"; SET.sec = 0; SET.ri = 0; SET.keyFocus = null; SET.sub = null; SET.lift = null; SET.confirm = null; SET.msg = "";
+    SET.col = "secs"; SET.sec = 0; SET.ri = 0; SET.keyFocus = null; SET.sub = null; SET.lift = null; SET.confirm = null; SET.msg = ""; THS.asked = false;
     clearFocus();
     $("settings").classList.add("on");
     document.documentElement.classList.add("setting");
@@ -2236,6 +2248,7 @@
     if (id === "location") return locationRows();
     if (id === "weather") return weatherRows();
     if (id === "look") return lookRows();
+    if (id === "themes") return themeRows();
     if (id === "apps") return appsRows();
     if (id === "people") return peopleRows();
     if (id === "quick") return quickRows();
@@ -2408,7 +2421,9 @@
   // ---- look, scenes and the household's own photos ----
   var SECS_STEPS = [10, 15, 20, 30, 45, 60, 120];
   // The looks: this page's own two, then the three film homes, each a whole page inside the app.
-  var LOOK_IDS = ["night", "classic", "hogwarts", "middle-earth", "star-wars", "fortnite-1", "fortnite-2"];
+  function lookList() { return [{ id: "night" }, { id: "classic" }].concat(filmLooks()); }
+  // a look's name in the home's language when it has one, else the theme's own
+  function lookWord(key, fallback) { var w = t(key); return w === key ? fallback || "" : w; }
   var MSG_SECS_STEPS = [5, 10, 15, 20, 30];
   var MSG_OPACITY_STEPS = [60, 70, 80, 90, 100];
   // Calendar: the events sent from the send page. It is a snapshot, so the rows say plainly that it
@@ -2613,11 +2628,96 @@
     if (st) rows.push(info("art-status", st));
     return rows;
   }
+  // ---- Theme Store: film looks downloaded from GitHub, and removed again to free the space ----
+  // The app does the work (ThemeStore.kt); this asks, and looks again every half second while a
+  // fetch or a download is going.
+  var THS = { asked: false, timer: null, cat: null };
+  function tsJson(fn, dflt) {
+    try { var v = JSON.parse(fn()); return v && typeof v === "object" ? v : dflt; } catch (e) { return dflt; }
+  }
+  function tsSize(n) {
+    n = Number(n) || 0;
+    return n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : n >= 1e5 ? (n / 1e6).toFixed(1) + " MB" : Math.round(n / 1e3) + " KB";
+  }
+  function tsErr(code) { var k = "ts_err_" + code; return lookWord(k, t("ts_err_unknown")); }
+  function tsBusy(s) { return s.state === "downloading" || s.state === "installing"; }
+  // Look again soon while something is in flight; stops by itself when nothing is, or the section closes.
+  function tsPoll() {
+    if (THS.timer) return;
+    THS.timer = setInterval(function () {
+      var open = zone === "settings" && !SET.typing && SECS[SET.sec] && SECS[SET.sec][0] === "themes";
+      if (!open) { clearInterval(THS.timer); THS.timer = null; return; }
+      renderSettings();
+    }, 500);
+  }
+  function tsStopPoll() { if (THS.timer) { clearInterval(THS.timer); THS.timer = null; } }
+  function themeRows() {
+    if (!TV || !TV.themeCatalog) return [info("ts-none", t("sec_themes"), "", t("ts_off"))];
+    // asked once per visit (and again on Try again); only a fetch still running is looked at again
+    if (!THS.asked || !THS.cat || THS.cat.state === "loading") {
+      THS.asked = true;
+      THS.cat = tsJson(function () { return TV.themeCatalog(); }, { state: "error", error: "bad", themes: [] });
+    }
+    var cat = THS.cat;
+    var used = tsJson(function () { return TV.themeStorage(); }, { used: 0, free: 0 });
+    var have = {};
+    filmLooks().forEach(function (x) { have[x.id] = x; });
+    var rows = [], moving = cat.state === "loading";
+    if (cat.state === "off") return [info("ts-off", t("sec_themes"), "", t("ts_off"))];
+    rows.push(head(t("ts_storage", { used: tsSize(used.used), free: tsSize(used.free) })));
+    (cat.themes || []).forEach(function (c) {
+      var s = tsJson(function () { return TV.themeStatus(c.id); }, { state: "idle" }), mine = have[c.id];
+      var name = lookWord("look_" + c.id, c.name), size = tsSize(c.size), thumb = c.preview || "";
+      if (tsBusy(s)) moving = true;
+      if (mine && mine.source === "built-in" && s.state !== "installed") {
+        rows.push({ kind: "info", key: "ts:" + c.id, label: name, value: t("ts_built_in"), sub: t("ts_built_in_sub") });
+        return;
+      }
+      if (tsBusy(s)) {
+        rows.push({ kind: "action", key: "ts:" + c.id, label: name, thumb: thumb, sub: c.sub,
+          value: s.state === "downloading" ? t("ts_downloading", { p: s.progress || 0 }) : t("ts_installing"), act: function () {} });
+      } else if (mine && mine.source === "installed") {
+        var v = Number(mine.version) || 1;
+        if (Number(c.version) > v) {
+          rows.push({ kind: "action", key: "tsu:" + c.id, label: name, thumb: thumb, sub: t("ts_update_sub"), value: t("ts_update", { v: c.version }),
+            act: function () { tsInstall(c.id); } });
+        }
+        rows.push({ kind: "action", key: "ts:" + c.id, label: name, thumb: Number(c.version) > v ? "" : thumb, danger: true, confirmText: t("ts_confirm"),
+          sub: t("ts_uninstall_sub", { size: tsSize(mine.bytes) }), value: t("ts_installed", { v: v }) + " · " + t("ts_uninstall"),
+          act: function () { tsUninstall(c.id); } });
+      } else {
+        rows.push({ kind: "action", key: "ts:" + c.id, label: name, thumb: thumb,
+          sub: s.state === "error" ? tsErr(s.error) : (c.sub ? c.sub + " · " : "") + size,
+          value: s.state === "error" ? t("ts_try_again") : t("ts_install"), act: function () { tsInstall(c.id); } });
+      }
+    });
+    if (cat.state === "loading" && !(cat.themes || []).length) rows.push(info("ts-loading", t("ts_loading")));
+    else if (cat.state === "error" && !(cat.themes || []).length) {
+      rows.push(info("ts-err", tsErr(cat.error || "net")));
+      rows.push({ kind: "action", key: "ts-retry", label: t("ts_try_again"), act: function () { THS.asked = false; } });
+    } else if (cat.state !== "loading" && !(cat.themes || []).length) rows.push(info("ts-empty", t("ts_none")));
+    else if (cat.state === "error") rows.push(info("ts-err", tsErr(cat.error || "net")));
+    if (moving) tsPoll();
+    return rows;
+  }
+  function tsInstall(id) {
+    var ok = false;
+    try { ok = !!TV.themeInstall(id); } catch (e) {}
+    if (!ok) SET.msg = tsErr("bad");
+    tsPoll();
+  }
+  function tsUninstall(id) {
+    var r = tsJson(function () { return TV.themeUninstall(id); }, { ok: false, freed: 0 });
+    SET.msg = r.ok ? t("ts_freed", { size: tsSize(r.freed) }) : tsErr("busy");
+    if (r.ok && lookSetting() === id) { ST.look = "night"; keep("tvhome.look", "night"); saveSettings(); }
+  }
   function lookRows() {
-    var look = LOOK_IDS.indexOf(lookSetting()) >= 0 ? lookSetting() : "night", st = sceneState(), rows = [];
+    var looks = lookList(), st = sceneState(), rows = [];
+    var look = looks.some(function (x) { return x.id === lookSetting(); }) ? lookSetting() : "night";
     rows.push(head(t("look_head")));
-    LOOK_IDS.forEach(function (id) {
-      rows.push({ kind: "choice", key: "look:" + id, label: t("look_" + id), sub: t("look_" + id + "_sub"), checked: look === id,
+    looks.forEach(function (x) {
+      var id = x.id;
+      rows.push({ kind: "choice", key: "look:" + id, label: lookWord("look_" + id, x.name), sub: lookWord("look_" + id + "_sub", x.sub), checked: look === id,
         act: function () { ST.look = id; keep("tvhome.look", id); saveSettings(); openLook(id); } });
     });
     // Styles: widget designs over the Night look (Classic and the film looks ignore them)
@@ -3686,6 +3786,7 @@
     staticText();
     initSettings();
     // Home settings gets an Updates section, before About, where the launcher can update itself
+    if (TV && TV.themeCatalog) SECS.splice(SECS.map(function (x) { return x[0]; }).indexOf("look") + 1, 0, ["themes", "download"]);
     if (updRead() && UPD.supported) SECS.splice(SECS.length - 1, 0, ["updates", "download"]);
     if (window.HearthSports && window.HearthSports.settingsRows) SECS.splice(SECS.map(function (x) { return x[0]; }).indexOf("calendar") + 1, 0, ["sports", "ball"]);
     if (OVERLAY) {

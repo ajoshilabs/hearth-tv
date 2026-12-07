@@ -1,6 +1,5 @@
 package app.hearthtv.home
 
-import com.sun.net.httpserver.HttpServer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -10,7 +9,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.net.InetSocketAddress
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -149,13 +147,27 @@ class ThemeStoreTest {
 
     @Test fun downloadFollowsARedirectAndStopsAtTheLimit() {
         val body = goodPack()
-        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        server.createContext("/go") { ex -> ex.responseHeaders.add("Location", "/real"); ex.sendResponseHeaders(302, -1); ex.close() }
-        server.createContext("/real") { ex -> ex.sendResponseHeaders(200, body.size.toLong()); ex.responseBody.use { it.write(body) } }
-        server.createContext("/nope") { ex -> ex.sendResponseHeaders(404, -1); ex.close() }
-        server.start()
+        val server = java.net.ServerSocket(0, 10, java.net.InetAddress.getByName("127.0.0.1"))
+        val t = Thread {
+            try {
+                while (true) {
+                    val c = server.accept()
+                    val path = c.getInputStream().bufferedReader().readLine().split(" ")[1]
+                    val out = c.getOutputStream()
+                    val crlf = "\r\n"
+                    fun head(line: String, extra: String = "") = out.write((line + crlf + extra + "Connection: close" + crlf + crlf).toByteArray())
+                    when (path) {
+                        "/go" -> head("HTTP/1.1 302 Found", "Location: /real" + crlf + "Content-Length: 0" + crlf)
+                        "/real" -> { head("HTTP/1.1 200 OK", "Content-Length: " + body.size + crlf); out.write(body) }
+                        else -> head("HTTP/1.1 404 Not Found", "Content-Length: 0" + crlf)
+                    }
+                    out.flush(); c.close()
+                }
+            } catch (e: Exception) {}
+        }
+        t.isDaemon = true; t.start()
         try {
-            val base = "http://127.0.0.1:${server.address.port}"
+            val base = "http://127.0.0.1:${server.localPort}"
             val dest = File(tmp.root, "dl.zip")
             var last = 0L
             ThemeStore.download("$base/go", dest, 1_000_000, true) { got, _ -> last = got }
@@ -166,7 +178,7 @@ class ThemeStoreTest {
             expectBad("net") { ThemeStore.download("$base/nope", File(tmp.root, "n.zip"), 1000, true) }
             expectBad("net") { ThemeStore.download("$base/go", File(tmp.root, "h.zip"), 1000, false) }   // http refused by default
         } finally {
-            server.stop(0)
+            server.close()
         }
     }
 }

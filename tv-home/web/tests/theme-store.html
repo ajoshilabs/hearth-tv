@@ -1,0 +1,93 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Theme Store test page</title>
+<!--
+Loads the real home page with a pretend window.TVOS (no app, no network) so the Theme Store in Home
+settings can be tried in a browser. Serve tv-home/web and open
+  /tests/theme-store.html?scn=ok
+scn: ok (a mix: built in, installed, update, installing, failed, not installed), error (GitHub not
+reachable), off (store switched off), slow (catalog takes 2 s), empty (no themes on offer),
+old (an app without the store: the Theme Store section is not there).
+In the page: gear, Home settings, then the Theme Store section.
+Click Install to watch a pretend download. window.FAKE shows what the pretend app holds.
+-->
+<script>
+(function () {
+  var scn = (/[?&]scn=(\w+)/.exec(location.search) || [0, "ok"])[1];
+  var GB = 1e9, MB = 1e6;
+  var CAT = [
+    { id: "hogwarts", name: "Hogwarts", sub: "The castle, the owl and the library of films", version: 1, size: 2.7 * MB },
+    { id: "middle-earth", name: "Middle-earth", sub: "Bag End's lanterns, the beacons and Mordor", version: 2, size: 2.2 * MB },
+    { id: "star-wars", name: "Star Wars", sub: "The Falcon's cockpit, the Jedi Temple and Vader's bridge", version: 1, size: 8 * MB },
+    { id: "fortnite-1", name: "Fortnite OG", sub: "The Battle Bus, the storm and your locker", version: 1, size: 1.6 * MB },
+    { id: "fortnite-2", name: "Fortnite Chapter 2", sub: "Midas' gold, The Agency and the flooded island", version: 1, size: 2.4 * MB }
+  ];
+  var F = window.FAKE = {
+    looks: [
+      { id: "hogwarts", name: "Hogwarts", sub: "", source: "built-in", version: 1, bytes: 0 },
+      { id: "middle-earth", name: "Middle-earth", sub: "", source: "installed", version: 1, bytes: 2.4 * MB }
+    ],
+    jobs: {}, errors: { "fortnite-2": "net" }, calls: [], current: ""
+  };
+  if (scn === "ok") F.jobs["fortnite-1"] = { p: 40, hold: true };
+  function look(id) { return F.looks.filter(function (x) { return x.id === id; })[0]; }
+  function tick() {
+    Object.keys(F.jobs).forEach(function (id) {
+      var j = F.jobs[id];
+      if (j.hold) return;
+      j.p += 12;
+      if (j.p >= 100) {
+        delete F.jobs[id];
+        var c = CAT.filter(function (x) { return x.id === id; })[0];
+        F.looks.push({ id: id, name: c.name, sub: c.sub, source: "installed", version: c.version, bytes: c.size * 1.05 });
+      }
+    });
+  }
+  setInterval(tick, 400);
+  function used() { return F.looks.reduce(function (n, x) { return n + (x.source === "installed" ? x.bytes : 0); }, 0); }
+  var tv = {
+    looks: function () { return JSON.stringify(F.looks); },
+    themeCatalog: function () {
+      F.calls.push("catalog");
+      if (scn === "off") return JSON.stringify({ state: "off", error: "", themes: [] });
+      if (scn === "error") return JSON.stringify({ state: "error", error: "net", themes: [] });
+      if (scn === "slow" && !F.t0) F.t0 = Date.now();
+      var loading = scn === "slow" && Date.now() - F.t0 < 2000;
+      if (loading) return JSON.stringify({ state: "loading", error: "", themes: [] });
+      return JSON.stringify({ state: "ok", error: "", themes: scn === "empty" ? [] : CAT.map(function (c) {
+        return { id: c.id, name: c.name, sub: c.sub, version: c.version, size: c.size, preview: "" };
+      }) });
+    },
+    themeInstall: function (id) { F.calls.push("install " + id); delete F.errors[id]; F.jobs[id] = { p: 0 }; return true; },
+    themeStatus: function (id) {
+      var j = F.jobs[id];
+      if (j) return JSON.stringify({ state: j.p >= 90 ? "installing" : "downloading", progress: Math.min(99, j.p) });
+      if (F.errors[id]) return JSON.stringify({ state: "error", error: F.errors[id] });
+      var l = look(id);
+      return JSON.stringify(l && l.source === "installed" ? { state: "installed", progress: 100, version: l.version } : { state: "idle", progress: 0 });
+    },
+    themeUninstall: function (id) {
+      F.calls.push("uninstall " + id);
+      var l = look(id);
+      if (!l || l.source !== "installed") return JSON.stringify({ ok: true, freed: 0 });
+      F.looks = F.looks.filter(function (x) { return x.id !== id; });
+      return JSON.stringify({ ok: true, freed: l.bytes });
+    },
+    themeStorage: function () { return JSON.stringify({ used: used(), free: 3.2 * GB }); },
+    openLook: function (id) { F.current = id; return true; }
+  };
+  if (scn === "old") { delete tv.looks; delete tv.themeCatalog; }
+  var store = {};
+  tv.keep = function (k, v) { store[k] = v; };
+  tv.kept = function (k) { return store[k] == null ? "" : store[k]; };
+  window.TVOS = tv;
+  // the real page, with its own folder as the base
+  var x = new XMLHttpRequest();
+  x.open("GET", "../index.html", false);
+  x.send();
+  var html = x.responseText.replace("<head>", '<head><base href="../">');
+  var q = location.search.indexOf("mock") < 0 ? (location.search ? "&" : "?") + "mock=1" : "";
+  history.replaceState(null, "", location.pathname + (location.search || "?") + q);
+  document.open(); document.write(html); document.close();
+})();
+</script>
