@@ -108,9 +108,7 @@ class MainActivity : Activity() {
         val netBack = object : android.net.ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: android.net.Network) {
                 main.post { if (loadFailed || offline) connect() }
-                remoteServer.stop(); remoteServer.start()   // Wi-Fi (re)appeared: bind to its current address
             }
-            override fun onLost(network: android.net.Network) { remoteServer.stop() }
         }
         val cm = getSystemService(android.net.ConnectivityManager::class.java)
         if (Build.VERSION.SDK_INT >= 24) cm?.registerDefaultNetworkCallback(netBack)
@@ -129,11 +127,26 @@ class MainActivity : Activity() {
         // The daily line refreshes with the messages service, which only runs when messages are on;
         // ask here too, so it still comes in for a household that uses the line but not the messages.
         app.hearthtv.home.msg.Daily.refresh(this)
-        remoteServer.start()   // the phone remote (docs/PHONE-REMOTE-PLAN.md): same Wi-Fi only, paired once
+        // the phone remote (docs/PHONE-REMOTE-PLAN.md) runs with the app (RemoteHub); while the home
+        // screen exists it carries the keys out itself
+        RemoteHub.attach(this, remoteHost)
     }
 
     /** The phone remote. A key reaches here already validated (paired, same Wi-Fi); see RemoteServer.kt. */
-    private val remoteServer by lazy { RemoteServer(this) }
+    private val remoteHost = object : RemoteHost {
+        override fun remoteKey(name: String) = this@MainActivity.remoteKey(name)
+        override fun remoteLaunch(pkg: String) = this@MainActivity.remoteLaunch(pkg)
+        override fun remoteAppsJson() = this@MainActivity.remoteAppsJson()
+        override fun remoteAppBanner(pkg: String) = this@MainActivity.remoteAppBanner(pkg)
+        override fun remoteType(text: String) = this@MainActivity.remoteType(text)
+        override fun showPairingCode(code: String, onExpire: () -> Unit) = this@MainActivity.showPairingCode(code, onExpire)
+        override fun hidePairingCode() = this@MainActivity.hidePairingCode()
+    }
+
+    override fun onDestroy() {
+        RemoteHub.detach(remoteHost)
+        super.onDestroy()
+    }
 
     fun remoteKey(name: String) {
         when (name) {

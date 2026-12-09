@@ -24,6 +24,7 @@
     keyboardScreen.classList.add("hidden");
     remoteScreen.classList.remove("hidden");
     loadApps();
+    openLive();
   }
   function showKeyboard() {
     remoteScreen.classList.add("hidden");
@@ -104,21 +105,70 @@
     }).catch(function () { pairError.classList.remove("hidden"); });
   });
 
+  // ---- the live channel (docs: RemoteServer.websocket / LinkKeeper) ----
+  // One connection kept open while this page is on screen, like Google's TV remote: a press is a
+  // tiny frame on an open socket, not a new connection. While it is open the TV keeps its Wi-Fi
+  // awake; it closes when the phone screen goes off so the TV can rest.
+  var ws = null, wsOpen = false, wsRetry = null;
+  function openLive() {
+    if (ws || !token() || document.hidden || remoteScreen.classList.contains("hidden") && keyboardScreen.classList.contains("hidden")) return;
+    try { ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws?token=" + encodeURIComponent(token())); }
+    catch (e) { ws = null; return; }
+    ws.onopen = function () { wsOpen = true; statusEl.textContent = "Connected"; };
+    ws.onerror = function () {};
+    ws.onclose = function () {
+      wsOpen = false; ws = null;
+      clearTimeout(wsRetry);
+      if (!document.hidden) wsRetry = setTimeout(openLive, 1500);
+    };
+  }
+  function closeLive() {
+    clearTimeout(wsRetry);
+    if (!ws) return;
+    var w = ws; ws = null; wsOpen = false; w.onclose = null;
+    try { w.close(); } catch (e) {}
+  }
+  setInterval(function () { if (wsOpen) { try { ws.send('{"p":1}'); } catch (e) {} } }, 5000);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) closeLive(); else openLive(); });
+  window.addEventListener("pagehide", closeLive);
+
   function sendKey(key) {
-    if (navigator.vibrate) navigator.vibrate(15);
+    if (wsOpen) {
+      try { ws.send('{"k":"' + key + '"}'); return; } catch (e) {}
+    }
     fetch("/api/key", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token: token(), key: key })
     }).then(function (r) {
-      if (r.status === 401) { showPairing("Pairing expired."); setToken(""); checkState(); }
+      if (r.status === 401) { closeLive(); showPairing("Pairing expired."); setToken(""); checkState(); }
       else if (r.status === 403) { statusEl.textContent = "Not on the TV's Wi-Fi"; }
-      else { statusEl.textContent = "Connected"; }
+      else { statusEl.textContent = "Connected"; openLive(); }
     }).catch(function () { statusEl.textContent = "Can't reach TV"; });
   }
 
+  // Keys fire the moment a finger lands (a click waits for it to lift). Arrows and volume repeat
+  // while held, like the real remote.
+  var REPEAT = { up: 1, down: 1, left: 1, right: 1, volup: 1, voldown: 1 };
+  var holdWait = null, holdRep = null;
+  function stopHold() { clearTimeout(holdWait); clearInterval(holdRep); holdWait = holdRep = null; }
   [].forEach.call(document.querySelectorAll("[data-key]"), function (btn) {
-    btn.addEventListener("click", function () { sendKey(btn.dataset.key); });
+    var key = btn.dataset.key;
+    btn.addEventListener("pointerdown", function (e) {
+      if (e.button > 0) return;
+      e.preventDefault();
+      stopHold();
+      if (navigator.vibrate) navigator.vibrate(12);
+      btn.classList.add("pressed");
+      sendKey(key);
+      if (REPEAT[key]) holdWait = setTimeout(function () { holdRep = setInterval(function () { sendKey(key); }, 110); }, 450);
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (n) {
+      btn.addEventListener(n, function () { btn.classList.remove("pressed"); stopHold(); });
+    });
+    // a keyboard or switch-access "click" (no pointer): still works
+    btn.addEventListener("click", function (e) { if (e.detail === 0) sendKey(key); });
+    btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
   });
 
   // The full keyboard: its own screen (not a cramped bar under the D-pad), opened on purpose so

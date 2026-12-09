@@ -30,6 +30,12 @@
     background: #e8a33d; color: #1b1206; }
   #gameOff button:disabled { opacity: .5; }
   #gameMsg { color: #b9c8c2; max-width: 320px; }
+  /* Game tab: the controller gets the whole screen; a small button at the bottom centre goes back */
+  body.game nav { display: none; }
+  #toTv { display: none; position: fixed; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+    z-index: 5; border: 0; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px;
+    background: rgba(255,255,255,.12); color: #cfd8d4; }
+  body.game #toTv { display: block; }
   /* Landscape phone: tabs become a slim strip so the game pad keeps its room. */
   @media (orientation: landscape) and (max-height: 500px) {
     nav { padding: 3px 8px; } nav button { padding: 5px 0; font-size: 14px; }
@@ -41,6 +47,7 @@
   <button id="tabTv" class="on">📺 TV remote</button>
   <button id="tabGame">🎮 Game controller</button>
 </nav>
+<button id="toTv">📺 TV remote</button>
 <main>
   <iframe id="tv" class="on" src="/" title="TV remote"></iframe>
   <iframe id="game" title="Game controller" allow="fullscreen; gamepad"></iframe>
@@ -100,6 +107,7 @@
 
   function select(which) {
     var isGame = which === "game";
+    document.body.classList.toggle("game", isGame);
     tabTv.classList.toggle("on", !isGame);
     tabGame.classList.toggle("on", isGame);
     tv.classList.toggle("on", !isGame);
@@ -127,6 +135,7 @@
   });
 
   tabTv.addEventListener("click", function () { select("tv"); });
+  document.getElementById("toTv").addEventListener("click", function () { select("tv"); });
   tabGame.addEventListener("click", function () { select("game"); });
 
   // When the game is closed on the TV, the controller frame goes dead; recheck on return to the page.
