@@ -3088,7 +3088,15 @@
   }
   // System: language, updates (where the launcher has them), about
   function systemRows() {
-    var rows = [head(t("sec_language"))].concat(languageRows());
+    // Android's own settings, here too: a film look's gear opens Home settings straight away, with
+    // no Home settings / TV settings menu first
+    var rows = [{ kind: "action", key: "tv-settings", label: t("gear_tv"), sub: t("gear_tv_sub"), act: function () {
+      var done = false;
+      try { done = !!(TV && ((TV.launch && TV.launch(SETTINGS_PKG)) || (TV.openSettings && TV.openSettings()))); } catch (e) {}
+      if (!done && !OFFLINE) { api("POST", "/api/launch", { app: "settings" }).then(function () { done = true; }, function () {}); return; }
+      if (!done) SET.msg = t("tv_settings_none");
+    } }];
+    rows = rows.concat([head(t("sec_language"))], languageRows());
     if (updRead() && UPD.supported) rows = rows.concat([head(t("sec_updates"))], updateRows());
     return rows.concat([head(t("sec_about"))], aboutRows());
   }
