@@ -24,6 +24,8 @@
   S.en = {
     // ---- the home ----
     keep_watching: "Keep watching",
+    classic_cal: "Show calendar",
+    classic_cal_sub: "Classic look only: the household's calendar under the clock. Off by default.",
     keep_on: "Show Keep watching",
     keep_on_sub: "The row of shows you're part-way through. Off hides it; the people switch and Now playing stay.",
     who_watching: "Who is watching",

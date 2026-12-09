@@ -237,6 +237,10 @@
 .c-big.cf-glass .tm span, .c-big.cf-liquid .tm span { color: transparent; -webkit-text-stroke: 0.012em rgba(255, 255, 255, 0.7);
   background: linear-gradient(165deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0.3)); -webkit-background-clip: text; background-clip: text; }
 .c-big.cf-liquid .tm span { background: linear-gradient(165deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.16)); }
+/* tinted from the panel's own ink, so glass digits show on a light card (Paper) as well as on dark glass */
+.c-big.cf-glass .tm span, .c-big.cf-liquid .tm span { -webkit-text-stroke-color: color-mix(in srgb, var(--sw-fg, #fff) 75%, transparent);
+  background: linear-gradient(165deg, color-mix(in srgb, var(--sw-fg, #fff) 60%, transparent), color-mix(in srgb, var(--sw-fg, #fff) 18%, transparent) 55%, color-mix(in srgb, var(--sw-fg, #fff) 36%, transparent)); -webkit-background-clip: text; background-clip: text; }
+.c-big.cf-liquid .tm span { background: linear-gradient(165deg, color-mix(in srgb, var(--sw-fg, #fff) 40%, transparent), color-mix(in srgb, var(--sw-fg, #fff) 10%, transparent) 55%, color-mix(in srgb, var(--sw-fg, #fff) 24%, transparent)); }
 .has-accent .c-big.cf-glass .tm span, .has-accent .c-big.cf-liquid .tm span { -webkit-text-stroke-color: rgba(var(--ac-rgb), 0.85); }
 .c-big.big .dt { font-size: 2rem; margin-top: 0.9rem; }
 .c-big.big .tm { line-height: 0.88; }

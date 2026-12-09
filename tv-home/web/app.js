@@ -674,6 +674,7 @@
   // draw a scene (load its pictures, place its clock) so it can fade in
   function readyScene(i) {
     var s = SCENES[i], el = sceneEls[i];
+    if (!el || !s) return;
     if (!el.classList.contains("ready")) {
       el.querySelector(".sbg").src = s.src || bgPath(s.photo, ".jpg", !s.mine);
       if (s.fg) el.querySelector(".fg").src = bgPath(s.photo + "-fg", ".webp", !s.mine);
@@ -878,7 +879,8 @@
   }
 
   function applySunSync() {
-    if (!NIGHT || !SUN_SYNC || !SCENES.length) return;
+    // not before buildScenes(): clock() runs first at start, and showScene() needs the scenes built
+    if (!NIGHT || !SUN_SYNC || !SCENES.length || sceneEls.length !== SCENES.length) return;
     var targetId = sunTargetScene();
     var idx = SCENES.map(function (s) { return s.id; }).indexOf(targetId);
     if (idx >= 0 && idx !== scene) {
@@ -1042,6 +1044,8 @@
       groups[key].push(ev);
     });
     var html = "";
+    // Classic shows no calendar unless Home settings, Show calendar, switches it on (Night is unchanged)
+    if (!NIGHT && ST.classic_cal !== true) order = [];
     order.forEach(function (key) {
       var list = groups[key].slice(0, per);
       if (!list.length) return;
@@ -3068,7 +3072,12 @@
       value: keepOn() ? t("on") : t("off"), act: function () {
         ST.keep_off = keepOn(); saveSettings(); renderShelf(); if (typeof renderNp === "function") renderNp();
       } };
-    return [head(t("sec_people"))].concat(peopleRows(), [head(t("keep_watching")), keepRow], [head(t("sec_quick"))], quickRows(), appsRows());
+    // Classic only: the calendar is off there until someone switches it on
+    var calRow = { kind: "toggle", key: "classic-cal", label: t("classic_cal"), sub: t("classic_cal_sub"),
+      value: ST.classic_cal === true ? t("on") : t("off"), act: function () {
+        ST.classic_cal = ST.classic_cal !== true; saveSettings(); renderCalendar();
+      } };
+    return [head(t("sec_people"))].concat(peopleRows(), [head(t("keep_watching")), keepRow], NIGHT ? [] : [calRow], [head(t("sec_quick"))], quickRows(), appsRows());
   }
   // Weather: where, then what to show
   function weatherSectionRows() {
@@ -4045,12 +4054,14 @@
       return;
     }
     mark("app-start");
-    clock();
+    // One part failing must never leave a black home: each start step runs on its own.
+    var step = function (fn) { try { fn(); } catch (e) { try { console.error("start: " + (e && e.stack || e)); } catch (x) {} } };
+    step(clock);
     setInterval(clock, 15000);
     if (NIGHT) {
-      sportsStart();
-      styleStart();
-      buildScenes();
+      step(sportsStart);
+      step(styleStart);
+      step(buildScenes);
       // ?scene=fog starts on that scene, for previews (?scene=own: the first of the household's
       // photos; ?scene=<id>: one of your own scenes)
       var first = (Q.match(/[?&]scene=([a-z0-9]+)/) || [])[1];

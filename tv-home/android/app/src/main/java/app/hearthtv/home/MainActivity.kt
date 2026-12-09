@@ -506,6 +506,16 @@ class MainActivity : Activity() {
         addJavascriptInterface(Native(), "TVOS")
         addJavascriptInterface(HomeAssistant.Page(this@MainActivity, this), "TVHA")   // smart home, see HomeAssistant.kt
         addJavascriptInterface(Updater.Page(this@MainActivity, this), "TVUP")   // updates from GitHub releases, see Updater.kt
+        // The page's own errors and warnings go to the TV's log (tag "HearthPage"), so a page that
+        // stops half-way on the TV can be diagnosed without a debug build.
+        webChromeClient = object : android.webkit.WebChromeClient() {
+            override fun onConsoleMessage(m: android.webkit.ConsoleMessage): Boolean {
+                if (m.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR ||
+                    m.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.WARNING)
+                    android.util.Log.w("HearthPage", "${m.message()} @${m.sourceId()?.substringAfterLast('/')}:${m.lineNumber()}")
+                return true
+            }
+        }
         webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
                 if (!loadFailed && url.startsWith("http")) {

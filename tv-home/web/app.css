@@ -1027,6 +1027,15 @@ html:not(.theme-night) #motdline { top: 1.25rem; }
   box-shadow: inset 0 0 0 0.0625rem rgba(255, 255, 255, 0.14), 0 1rem 2.5rem rgba(0, 0, 0, 0.3);
   text-shadow: 0 0.0625rem 0.5rem rgba(0, 0, 0, 0.4);
 }
+/* Classic: the right column (clock, date, quick buttons, Now playing) runs down to the shows and the
+   apps, so the calendar sits in the empty sky to the LEFT of the clock instead, clear of the people
+   switch (left) and of the clock column, even with the longest photo credit (right edge 40rem in). Two columns,
+   one line per event, never taller than the sky above the shows. */
+html:not(.theme-night) #msgcal {
+  top: 4.5rem; right: 40rem; width: 48rem; max-width: calc(100vw - 40rem - 24rem); max-height: 14rem; overflow: hidden;
+  box-sizing: border-box; -webkit-column-count: 2; column-count: 2; -webkit-column-gap: 1.5rem; column-gap: 1.5rem;
+}
+html:not(.theme-night) #msgcal > div { -webkit-column-break-inside: avoid; break-inside: avoid; }
 /* a touch more scrim on the light scenes, where a bright sky sits behind the panel */
 .scene-fog #msgcal, .scene-golden #msgcal, .scene-dawn #msgcal { background: rgba(14, 10, 16, 0.56); }
 
