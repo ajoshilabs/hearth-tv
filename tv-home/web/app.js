@@ -281,7 +281,9 @@
   function styleCalendar(evs) {
     var now = Date.now();
     return (evs || lastCal).filter(function (ev) { var b = Number(ev && ev.t); return isFinite(b) && (Number(ev.e) > now || b >= now); })
-      .sort(function (a, b) { return a.t - b.t; }).slice(0, 5).map(function (ev) {
+      // as the plain home does: Home settings' count (1 to 5) of each calendar, soonest first
+      .sort(function (a, b) { return a.t - b.t; }).filter((function () { var per = calCount(), seen = {}; return function (ev) {
+        var k = "k" + (ev.n || ""); seen[k] = (seen[k] || 0) + 1; return seen[k] <= per; }; })()).slice(0, 15).map(function (ev) {
         return { t: Number(ev.t), title: String(ev.title || ""), d: !!ev.d, e: ev.e != null ? Number(ev.e) : null, n: ev.n ? String(ev.n) : "", when: eventWhen(ev) };
       });
   }

@@ -288,16 +288,21 @@
     var now = nowOf(ctx);
     if (!ev) html = '<div class="empty">' + esc(tr(ctx, "st_no_events")) + "</div>";
     else {
-      var max = Math.max(1, Math.min(5, opts.count || 4)), list = ev.slice(0, max), i, order = [], by = {};
+      // the home already chose how many (Home settings, Calendar: that many of each calendar); a
+      // style's own count only applies to the demo data, which has no such choice behind it
+      var max = demoOn() ? Math.max(1, Math.min(5, opts.count || 4)) : 15, list = ev.slice(0, max), i, order = [], by = {};
       for (i = 0; i < list.length; i++) {
         var nm = obj(list[i]).n ? String(list[i].n) : "";
         if (opts.groups === false) nm = "";
         if (!by.hasOwnProperty("k" + nm)) { by["k" + nm] = []; order.push(nm); }
         by["k" + nm].push(list[i]);
       }
+      // two or three calendars in a wide tile: one column each, side by side, so five of each stay readable
+      var bx = box(el), cols = order.length >= 2 && order.length <= 3 && bx.ok && bx.w > bx.h * 1.8 && bx.w / order.length > 14;
       var out = "";
       for (var g = 0; g < order.length; g++) {
         var rows = by["k" + order[g]];
+        if (cols) out += (g ? "</div>" : "") + '<div class="agc">';
         if (order[g]) out += '<div class="gh">' + esc(order[g]) + "</div>";
         for (i = 0; i < rows.length; i++) {
           var e = obj(rows[i]), when = "";
@@ -309,9 +314,18 @@
             esc(when) + '</span><span class="tt">' + esc(e.title || "") + "</span></div>";
         }
       }
-      html = '<div class="ag">' + out + "</div>";
+      if (cols) out += "</div>";
+      html = '<div class="ag' + (cols ? " cols c" + order.length : "") + '">' + out + "</div>";
     }
     put(el, opts, "", wrapIn("c-ag", opts, html));
+    if (ev) shrinkToFit(el, opts);
+  }
+  // A style sizes its calendar for three events; five of each of two calendars must still fit the tile
+  function shrinkToFit(el, opts) {
+    var inn = el.querySelector && el.querySelector(".in"), b = box(el);
+    if (!inn || !b.ok) return;
+    var rh = b.h * b.root, s = parseFloat(inn.style.fontSize) || (num(opts.size) ? opts.size / 16 : 1.5), n = 0;
+    while (inn.offsetHeight > rh + 1 && s > 0.7 && n++ < 30) { s = Math.round(s * 0.93 * 100) / 100; inn.style.fontSize = s + "rem"; }
   }
   function nextEvent(el, ctx, opts) {
     var e = ctx.calendar && ctx.calendar.length ? obj(ctx.calendar[0]) : null, html;

@@ -183,6 +183,12 @@
 .c-ag .ti { color: var(--sw-fg2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .c-ag .tt { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .st-font-cormorant .c-ag .ar { font-size: 1.14em; }
+/* several calendars side by side: the title on its own line, the day and time under it */
+.c-ag .ag.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.4em; align-items: start; }
+.c-ag .ag.cols.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.c-ag .ag.cols .ar { grid-template-columns: auto 1fr; column-gap: 0.5em; row-gap: 0.05em; padding: 0.32em 0; }
+.c-ag .ag.cols .tt { grid-column: 1 / -1; order: -1; }
+.c-ag .ag.cols .dy, .c-ag .ag.cols .ti { font-size: 0.84em; }
 .st-font-cormorant .c-ag .gh { font-size: 0.7em; }
 
 .sw-next-event .in { font-size: 1.5rem; }
