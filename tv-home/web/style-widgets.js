@@ -319,13 +319,32 @@
     }
     put(el, opts, "", wrapIn("c-ag", opts, html));
     if (ev) shrinkToFit(el, opts);
+    // drawn before the tile had its size (on the TV the first draw can come before layout): the
+    // columns and the fit were skipped, so draw once more when it has one
+    if (ev && !box(el).ok) { el.__agTry = (el.__agTry || 0) + 1; if (el.__agTry < 20) setTimeout(redrawer(el, agenda, ctx, opts), 250); }
+    else el.__agTry = 0;
   }
-  // A style sizes its calendar for three events; five of each of two calendars must still fit the tile
+  // A style sizes its calendar for three events. More than that: the words get a little smaller (never
+  // below 80% of the style's size, so they stay readable from the sofa), then whatever still does not
+  // fit is left out - the last of the longest calendar first, so every calendar keeps its soonest.
   function shrinkToFit(el, opts) {
     var inn = el.querySelector && el.querySelector(".in"), b = box(el);
     if (!inn || !b.ok) return;
-    var rh = b.h * b.root, s = parseFloat(inn.style.fontSize) || (num(opts.size) ? opts.size / 16 : 1.5), n = 0;
-    while (inn.offsetHeight > rh + 1 && s > 0.7 && n++ < 30) { s = Math.round(s * 0.93 * 100) / 100; inn.style.fontSize = s + "rem"; }
+    var rh = b.h * b.root, s0 = parseFloat(inn.style.fontSize) || (num(opts.size) ? opts.size / 16 : 1.5), s = s0, n = 0;
+    var over = function () { return inn.offsetHeight > rh + 1 || el.scrollHeight > el.clientHeight + 1; };
+    while (over() && s > s0 * 0.8 && n++ < 10) { s = Math.round(s * 0.95 * 100) / 100; inn.style.fontSize = s + "rem"; }
+    n = 0;
+    while (over() && n++ < 40) {
+      var groups = inn.querySelectorAll(".agc").length ? inn.querySelectorAll(".agc") : [inn.querySelector(".ag")], best = null, most = 1;
+      // in columns the tallest column decides; in one list, the calendar with the most rows gives one up
+      var heads = inn.querySelectorAll(".gh"), runs = [];
+      if (inn.querySelectorAll(".agc").length) for (var c = 0; c < groups.length; c++) runs.push(groups[c].querySelectorAll(".ar"));
+      else if (heads.length) for (var h = 0; h < heads.length; h++) { var r = [], x = heads[h].nextElementSibling; while (x && x.className === "ar") { r.push(x); x = x.nextElementSibling; } runs.push(r); }
+      else runs.push(inn.querySelectorAll(".ar"));
+      for (var k = 0; k < runs.length; k++) if (runs[k].length > most || (runs[k].length === most && best && inn.querySelectorAll(".agc").length && runs[k][0].parentNode.offsetHeight > best[0].parentNode.offsetHeight)) { most = runs[k].length; best = runs[k]; }
+      if (!best) break;   // one row each: nothing more to give up
+      var last = best[best.length - 1]; last.parentNode.removeChild(last);
+    }
   }
   function nextEvent(el, ctx, opts) {
     var e = ctx.calendar && ctx.calendar.length ? obj(ctx.calendar[0]) : null, html;

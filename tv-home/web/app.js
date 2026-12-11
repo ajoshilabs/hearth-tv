@@ -280,10 +280,9 @@
   }
   function styleCalendar(evs) {
     var now = Date.now();
-    return (evs || lastCal).filter(function (ev) { var b = Number(ev && ev.t); return isFinite(b) && (Number(ev.e) > now || b >= now); })
-      // as the plain home does: Home settings' count (1 to 5) of each calendar, soonest first
-      .sort(function (a, b) { return a.t - b.t; }).filter((function () { var per = calCount(), seen = {}; return function (ev) {
-        var k = "k" + (ev.n || ""); seen[k] = (seen[k] || 0) + 1; return seen[k] <= per; }; })()).slice(0, 15).map(function (ev) {
+    return calPick((evs || lastCal).filter(function (ev) { var b = Number(ev && ev.t); return isFinite(b) && (Number(ev.e) > now || b >= now); })
+      // as the plain home does: Home settings' count of each calendar, and at most its total
+      .sort(function (a, b) { return a.t - b.t; })).slice(0, 15).map(function (ev) {
         return { t: Number(ev.t), title: String(ev.title || ""), d: !!ev.d, e: ev.e != null ? Number(ev.e) : null, n: ev.n ? String(ev.n) : "", when: eventWhen(ev) };
       });
   }
@@ -953,6 +952,21 @@
   function calOn() {
     try { return !!(TV && TV.calendarOn && TV.calendarOn()); } catch (e) { return false; }
   }
+  // Home settings, Calendar, "Most events in the card": 0 is "as many as fit" (the card drops what it cannot hold)
+  var CAL_MAX = [0, 3, 4, 5, 6, 8, 10];
+  function calMax() { var n = Number(ST.cal_max); return CAL_MAX.indexOf(n) > 0 ? n : 0; }
+  // The events to show: soonest first, at most calCount() of each calendar, and at most calMax() in
+  // all, shared out a calendar at a time so each one keeps its soonest.
+  function calPick(evs) {
+    var per = calCount(), max = calMax(), seen = {}, groups = [], by = {};
+    var list = (evs || []).slice().sort(function (a, b) { return a.t - b.t; }).filter(function (ev) {
+      var k = "k" + (ev && ev.n || ""); seen[k] = (seen[k] || 0) + 1; return seen[k] <= per; });
+    if (!max || list.length <= max) return list;
+    list.forEach(function (ev) { var k = "k" + (ev.n || ""); if (!by[k]) { by[k] = []; groups.push(k); } by[k].push(ev); });
+    var out = [], i = 0;
+    while (out.length < max) { var took = false; for (var g = 0; g < groups.length && out.length < max; g++) if (by[groups[g]][i]) { out.push(by[groups[g]][i]); took = true; } if (!took) break; i++; }
+    return out.sort(function (a, b) { return a.t - b.t; });
+  }
   function calCount() {
     try { var n = parseInt(TV && TV.calCount ? TV.calCount() : 3, 10); return n >= 1 && n <= 5 ? n : 3; } catch (e) { return 3; }
   }
@@ -1034,6 +1048,7 @@
     var cal = tvObj("calendar");
     var evs = Array.isArray(cal.events) ? cal.events : [];
     lastCal = evs; styleUpdate("calendar");
+    evs = calPick(evs.filter(function (ev) { return isFinite(Number(ev && ev.t)); }));
     var per = calCount();
     // The calendar's name is a heading, shown once, with its events under it — not repeated on
     // every line. A merged list keeps each calendar's events together, in the order they first
@@ -2487,11 +2502,15 @@
       if (!ok) SET.msg = t("msg_failed");
       renderMsgCal();
     } });
-    rows.push({ kind: "cycle", key: "cal-count", label: t("cal_count"), value: String(n), act: function () {
+    rows.push({ kind: "cycle", key: "cal-count", label: t("cal_count"), sub: t("cal_count_sub"), value: String(n), act: function () {
       var ok = false;
       try { ok = !!(TV && TV.setCalCount && TV.setCalCount(n % 5 + 1)); } catch (e) {}
       if (!ok) SET.msg = t("msg_failed");
       renderMsgCal();
+    } });
+    var mx = calMax();
+    rows.push({ kind: "cycle", key: "cal-max", label: t("cal_max"), sub: t("cal_max_sub"), value: mx ? String(mx) : t("cal_max_fit"), act: function () {
+      ST.cal_max = CAL_MAX[(CAL_MAX.indexOf(calMax()) + 1) % CAL_MAX.length]; saveSettings(); renderMsgCal();
     } });
     var at = Number(cal.at) || 0;
     rows.push(info("cal-last", t("cal_last"), at ? whenText(at) : on ? t("cal_none") : t("cal_last_off")));
@@ -2600,13 +2619,22 @@
           var voices = tvList(function () { return TV.msgVoices(); });
           try { curVoice = TV.msgVoice() || ""; } catch (e) {}
           if (!voices.length) rows.push(info("msg-voices-none", t("msg_voices_none")));
-          voices.forEach(function (x) {
-            rows.push({ kind: "choice", key: "msg-voice:" + x.id, label: x.name, checked: x.id === curVoice, act: function () {
-              var ok = false;
-              try { ok = !!TV.setMsgVoice(x.id); } catch (e) {}
-              if (!ok) SET.msg = t("msg_failed");
+          else {
+            // a dropdown: one row with the voice in use; OK opens the list under it, picking one closes it
+            var curName = (voices.filter(function (x) { return x.id === curVoice; })[0] || voices[0]).name;
+            rows.push({ kind: "drop", key: "msg-voice", label: t("msg_voice"), value: curName + (SET.voiceOpen ? "  ▴" : "  ▾"), act: function () {
+              SET.voiceOpen = !SET.voiceOpen;
+              SET.keyFocus = SET.voiceOpen ? "msg-voice:" + (curVoice || voices[0].id) : "msg-voice";
             } });
-          });
+            if (SET.voiceOpen) voices.forEach(function (x) {
+              rows.push({ kind: "choice", opt: true, key: "msg-voice:" + x.id, label: x.name, checked: x.id === curVoice, act: function () {
+                var ok = false;
+                try { ok = !!TV.setMsgVoice(x.id); } catch (e) {}
+                if (!ok) SET.msg = t("msg_failed");
+                SET.voiceOpen = false; SET.keyFocus = "msg-voice";
+              } });
+            });
+          }
         }
       }
       rows.push(head(t("msg_test_head")));
@@ -3603,6 +3631,7 @@
   function setBack() {
     if (SET.typing) { stopTyping(); return; }
     if (SET.lift) { dropRow(); return; }
+    if (SET.voiceOpen) { SET.voiceOpen = false; SET.keyFocus = "msg-voice"; renderSettings(); return; }   // Back closes an open dropdown
     SET.confirm = null;
     if (SET.col === "rows") { leaveRows(); renderSettings(); return; }
     closeSettings();
@@ -3612,7 +3641,7 @@
   function rowHTML(r, i) {
     if (r.kind === "head") return '<div class="shead">' + esc(r.label) + "</div>";
     var f = SET.col === "rows" && i === SET.ri, lifted = SET.lift === r.key;
-    var cls = "srow k-" + r.kind + (f ? " focus" : "") + (lifted ? " lifted" : "") + (r.danger ? " danger" : "");
+    var cls = "srow k-" + r.kind + (f ? " focus" : "") + (lifted ? " lifted" : "") + (r.danger ? " danger" : "") + (r.opt ? " opt" : "");
     var lead = "";
     if (r.avatar) lead = avatarHTML(r.avatar);
     else if (r.icon && iconUrl(r.icon)) lead = '<img class="sicon" src="' + esc(iconUrl(r.icon)) + '" alt="" onerror="this.remove()">';

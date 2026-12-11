@@ -534,6 +534,8 @@ html.still .tile.focus .face, html.still .tile.focus .face::after { animation: n
 .srow.k-info .sl b { font-weight: 500; }
 .srow.k-info .sl small { font-size: 1.25rem; }
 .srow.danger .sl b { color: #ff7b72; }
+/* a dropdown's open list: its options sit indented under it */
+.srow.opt { margin-left: 2.5rem; min-height: 0; padding-top: 0.6rem; padding-bottom: 0.6rem; }
 .srow.danger.focus .sl b { color: #c4271b; }
 .srow.lifted { transform: scale(1.04) translateX(0.75rem); box-shadow: 0 1.25rem 2.5rem rgba(0, 0, 0, 0.5); animation: wiggle 0.32s ease-in-out infinite alternate; }
 .shead { flex: none; margin: 1.125rem 0 0.125rem 1.75rem; font-size: 1.25rem; line-height: 1.75rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
