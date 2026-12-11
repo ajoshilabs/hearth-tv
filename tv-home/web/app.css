@@ -538,6 +538,19 @@ html.still .tile.focus .face, html.still .tile.focus .face::after { animation: n
 .srow.opt { margin-left: 2.5rem; min-height: 0; padding-top: 0.6rem; padding-bottom: 0.6rem; }
 .srow.danger.focus .sl b { color: #c4271b; }
 .srow.lifted { transform: scale(1.04) translateX(0.75rem); box-shadow: 0 1.25rem 2.5rem rgba(0, 0, 0, 0.5); animation: wiggle 0.32s ease-in-out infinite alternate; }
+/* Theme Store: big preview tiles, three to a row (app.js gridMove) */
+.sgrid { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; padding: 0.5rem 0; }
+.stile { min-width: 0; padding: 0.75rem; border-radius: 1.5rem; background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.92);
+  transition: transform 200ms var(--ease), background 200ms var(--ease), box-shadow 200ms var(--ease); }
+.stile-pic { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 1rem; overflow: hidden; background: rgba(255, 255, 255, 0.08); }
+.stile-pic img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.stile-clock { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; font-size: 2.75rem; font-weight: 300; letter-spacing: -0.02em; color: rgba(255, 255, 255, 0.85); }
+.stile b { display: block; margin-top: 0.625rem; font-size: 1.5rem; line-height: 2rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stile small { display: block; font-size: 1.1875rem; line-height: 1.5rem; color: rgba(255, 255, 255, 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stile.st-have small { color: rgba(255, 255, 255, 0.8); }
+.stile.focus { background: var(--ac, #fff); color: #111; transform: scale(1.03); box-shadow: 0 1.25rem 2.5rem rgba(0, 0, 0, 0.45); }
+.stile.focus small { color: rgba(0, 0, 0, 0.6); }
+html.has-pointer #set-rows .stile { cursor: pointer; }
 .shead { flex: none; margin: 1.125rem 0 0.125rem 1.75rem; font-size: 1.25rem; line-height: 1.75rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
 .shead:first-child { margin-top: 0; }
 .smark { display: flex; flex: none; font-style: normal; }
@@ -1089,6 +1102,11 @@ html.overlay .settings { background: rgba(10, 8, 12, 0.86); }
 .has-font .gclock, .has-font .time, .has-font .date, .has-font .hero h1, .has-font .hero p, .has-font .c-word .lbl { font-family: var(--hf) !important; }
 .has-font.cf-glass .gclock, .has-font.cf-liquid .gclock { font-weight: var(--hfw) !important; }
 .has-accent .scene .gclock .rim { -webkit-text-stroke-color: rgba(var(--ac-rgb), 0.8) !important; }
+/* Font colour (Home settings, System): off, nothing changes. The home's own text, then a Style's widgets. */
+html.has-fc .date, html.has-fc .time, html.has-fc .hero h1, html.has-fc .shelf-head h2, html.has-fc .shelf-none, html.has-fc .gclock .solid { color: var(--fc) !important; }
+html.has-fc .date .wx, html.has-fc .hero p, html.has-fc .place, html.has-fc #motdline, html.has-fc #motdline .who { color: var(--fc-2) !important; }
+html.has-fc .gclock .rim { -webkit-text-stroke-color: var(--fc) !important; }
+html.has-fc .sw { --sw-fg: var(--fc) !important; --sw-fg2: var(--fc-2) !important; --sw-fg3: var(--fc-3) !important; }
 .has-accent .srow .sswatch.on { box-shadow: 0 0 0 0.1875rem var(--ac); }
 
 /* a row of colour swatches (Accent colour, Background colour) */

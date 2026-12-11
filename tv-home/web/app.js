@@ -233,7 +233,7 @@
     SOUND_STYLE = ["system", "soft", "off"].indexOf(ST.nav_sound || HOME.nav_sound) >= 0 ? (ST.nav_sound || HOME.nav_sound) : "system";
     document.documentElement.classList.toggle("glass-icons", GLASS_ICONS);
     GLASS_AMT = glassAmount();
-    FONT = pickOf(FONTS, ST.font)[0]; ACCENT = pickOf(ACCENTS, ST.accent)[0]; BG_COL = pickOf(BG_COLS, ST.bg_colour)[0];
+    FONT = pickOf(FONTS, ST.font)[0]; ACCENT = pickOf(ACCENTS, ST.accent)[0]; BG_COL = pickOf(BG_COLS, ST.bg_colour)[0]; FONTC = pickOf(FONTCOLS, ST.font_colour)[0];
     CLOCK_FACE = faceSetting();
     applyLook();
     // a link set in Home settings wins over home.video_url; one from config.json alone means on
@@ -2218,7 +2218,7 @@
   // Saved on this TV (page storage and the launcher's own store, TVOS.keep) and, with a bridge,
   // also on the computer (/api/settings), so the phone and the TV agree.
   var ST_KEY = "tvhome.settings";
-  var SECS = [["look", "look"], ["background", "picture"], ["home", "apps"], ["weather", "cloud"], ["msgcal", "note"], ["art", "art"], ["system", "gear"]];
+  var SECS = [["look", "look"], ["edit", "sliders"], ["home", "apps"], ["msgcal", "note"], ["art", "art"], ["system", "gear"]];
   var SET = { col: "secs", sec: 0, ri: 0, keyFocus: null, sub: null, lift: null, confirm: null, dirty: false, typing: null,
     msg: "", geo: { q: "", list: null, busy: false, err: false } };
   var REPO_URL = "github.com/ajoshilabs/hearth-tv";
@@ -2280,7 +2280,7 @@
   function openSettings() {
     closeGear();
     zone = "settings";
-    SET.col = "secs"; SET.sec = 0; SET.ri = 0; SET.keyFocus = null; SET.sub = null; SET.lift = null; SET.confirm = null; SET.msg = ""; THS.asked = false;
+    SET.col = "secs"; SET.sec = 0; SET.ri = 0; SET.gi = 0; SET.keyFocus = null; SET.sub = null; SET.lift = null; SET.confirm = null; SET.msg = ""; SET.dropOpen = null; THS.asked = false;
     clearFocus();
     $("settings").classList.add("on");
     document.documentElement.classList.add("setting");
@@ -2312,12 +2312,47 @@
   function head(label) { return { kind: "head", key: "h:" + label, label: label }; }
   function info(key, label, value, sub) { return { kind: "info", key: key, label: label, value: value, sub: sub }; }
 
+  // A dropdown: one row showing the chosen item; OK opens the list under it (SET.dropOpen = its key), picking
+  // an item closes it, Back closes it. items: [{ id, label, sub, act }]. Used by Look, Style, Voice and others.
+  function dropdownRows(rows, key, label, sub, items, curId) {
+    var open = SET.dropOpen === key, cur = items.filter(function (x) { return x.id === curId; })[0];
+    rows.push({ kind: "drop", key: key, label: label, sub: sub || "", value: (cur ? cur.label : "\u2014") + (open ? "  \u25B4" : "  \u25BE"), act: function () {
+      SET.dropOpen = open ? null : key;
+      SET.keyFocus = SET.dropOpen ? key + ":" + (cur ? cur.id : items[0] && items[0].id) : key;
+    } });
+    if (open) items.forEach(function (x) {
+      rows.push({ kind: "choice", opt: true, key: key + ":" + x.id, label: x.label, sub: x.sub || "", checked: x.id === curId, act: function () {
+        x.act(); SET.dropOpen = null; SET.keyFocus = key;
+      } });
+    });
+  }
+  // A grid of big tiles (the Theme Store): ONE row of kind "grid" { tiles: [{ name, label, pic, src, act }] }.
+  // Left and right move along the tiles, up and down by a row of GRID_N, OK runs the tile's act().
+  var GRID_N = 3;
+  function gridHue(id) { var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 360; return h; }
+  function gridMove(r, dx, dy) {
+    var n = r.tiles.length, gi = Math.max(0, Math.min(SET.gi, n - 1));
+    if (dx) {
+      if (dx < 0 && gi % GRID_N === 0) return false;
+      SET.gi = Math.max(0, Math.min(n - 1, gi + dx)); SET.gcol = SET.gi % GRID_N; return true;
+    }
+    var ng = gi + dy * GRID_N;
+    if (ng >= n && dy > 0 && Math.floor((n - 1) / GRID_N) > Math.floor(gi / GRID_N)) ng = n - 1;   // a short last row
+    if (ng < 0 || ng >= n) return false;
+    SET.gi = ng; return true;
+  }
+  function gridEnter(r, dy) {   // arriving on a grid row from above or below, in the same column when there is one
+    var n = r.tiles.length, c = Math.min(SET.gcol || 0, GRID_N - 1);
+    SET.gi = dy > 0 ? Math.min(c, n - 1) : Math.min(n - 1, Math.floor((n - 1) / GRID_N) * GRID_N + c);
+    if (SET.gi < 0) SET.gi = 0;
+  }
+
   function sectionRows(id) {
     if (id === "look") return lookRows();
     if (id === "background") return backgroundRows();
     if (id === "themes") return themeRows();
     if (id === "home") return homeRows();
-    if (id === "weather") return weatherSectionRows();
+    if (id === "edit") return editRows();
     if (id === "msgcal") return msgCalRows();
     if (id === "sports") return sportsRows();
     if (id === "art") return artSectionRows();
@@ -2621,19 +2656,13 @@
           if (!voices.length) rows.push(info("msg-voices-none", t("msg_voices_none")));
           else {
             // a dropdown: one row with the voice in use; OK opens the list under it, picking one closes it
-            var curName = (voices.filter(function (x) { return x.id === curVoice; })[0] || voices[0]).name;
-            rows.push({ kind: "drop", key: "msg-voice", label: t("msg_voice"), value: curName + (SET.voiceOpen ? "  ▴" : "  ▾"), act: function () {
-              SET.voiceOpen = !SET.voiceOpen;
-              SET.keyFocus = SET.voiceOpen ? "msg-voice:" + (curVoice || voices[0].id) : "msg-voice";
-            } });
-            if (SET.voiceOpen) voices.forEach(function (x) {
-              rows.push({ kind: "choice", opt: true, key: "msg-voice:" + x.id, label: x.name, checked: x.id === curVoice, act: function () {
+            dropdownRows(rows, "msg-voice", t("msg_voice"), "", voices.map(function (x) {
+              return { id: x.id, label: x.name, act: function () {
                 var ok = false;
                 try { ok = !!TV.setMsgVoice(x.id); } catch (e) {}
                 if (!ok) SET.msg = t("msg_failed");
-                SET.voiceOpen = false; SET.keyFocus = "msg-voice";
-              } });
-            });
+              } };
+            }), curVoice || voices[0].id);
           }
         }
       }
@@ -2729,6 +2758,50 @@
     }, 500);
   }
   function tsStopPoll() { if (THS.timer) { clearInterval(THS.timer); THS.timer = null; } }
+  function tsHave() { var h = {}; filmLooks().forEach(function (x) { h[x.id] = x; }); return h; }
+  // What the store knows about one catalog entry: built in, installed (and its version), updatable, downloading.
+  function tsInfo(c, have) {
+    var isStyle = c.kind === "style";
+    var s = tsJson(function () { return TV.themeStatus(c.id); }, { state: "idle" }), mine = isStyle ? null : have[c.id];
+    var o = { c: c, id: c.id, isStyle: isStyle, s: s, size: tsSize(c.size), name: isStyle ? c.name : lookWord("look_" + c.id, c.name) };
+    if (tsBusy(s)) { THS.busy[c.id] = 1; o.busy = true; }
+    else if (THS.busy[c.id]) { delete THS.busy[c.id]; if (isStyle && window.HearthStyles && HearthStyles.reload) HearthStyles.reload(); }
+    o.builtIn = !!(mine && mine.source === "built-in" && s.state !== "installed");
+    o.have = isStyle ? s.state === "installed" : !!(mine && mine.source === "installed");
+    o.v = isStyle ? Number(s.version) || 1 : o.have ? Number(mine.version) || 1 : 0;
+    o.bytes = isStyle ? c.size : o.have ? mine.bytes : 0;
+    o.update = o.have && Number(c.version) > o.v;
+    return o;
+  }
+  // OK on an installed or built-in tile: a page with Use, Update and Remove
+  function openThemeDetail(id, back) {
+    var find = function () { return ((THS.cat && THS.cat.themes) || []).filter(function (c) { return c.id === id; })[0]; };
+    var c0 = find();
+    if (!c0) return;
+    SET.sub = { back: back, crumb: t("sec_themes"), title: function () { var c = find(); return c ? (c.kind === "style" ? c.name : lookWord("look_" + c.id, c.name)) : id; },
+      rows: function () {
+        var c = find(), rows = [];
+        if (!c) return rows;
+        var o = tsInfo(c, tsHave());
+        if (o.busy) { rows.push(info("tsd-busy", o.s.state === "downloading" ? t("ts_downloading", { p: o.s.progress || 0 }) : t("ts_installing"))); tsPoll(); return rows; }
+        if (!o.have && !o.builtIn) return rows;   // removed: the page closes
+        if (c.sub) rows.push(info("tsd-sub", c.sub));
+        rows.push({ kind: "action", key: "tsd-use", label: t("ts_use"), act: function () { tsUse(o); } });
+        if (o.update) rows.push({ kind: "action", key: "tsd-update", label: t("ts_update", { v: c.version }), sub: t("ts_update_sub"), act: function () { tsInstall(id); } });
+        if (o.have) rows.push({ kind: "action", key: "tsd-remove", label: t("ts_uninstall"), danger: true, confirmText: t("ts_confirm"),
+          sub: t("ts_uninstall_sub", { size: tsSize(o.bytes) }), act: function () { tsUninstall(id, o.isStyle); SET.keyFocus = back; SET.sub = null; } });
+        return rows;
+      } };
+    SET.keyFocus = "tsd-use";
+  }
+  function tsUse(o) {
+    if (o.isStyle) {
+      if (lookSetting() !== "night") { ST.look = "night"; keep("tvhome.look", "night"); saveSettings(); }
+      setStyle(o.id);
+      if (lookSetting() === "night") openLook("night");
+    } else { ST.look = o.id; keep("tvhome.look", o.id); saveSettings(); openLook(o.id); }
+    SET.msg = t("ts_used", { name: o.name });
+  }
   function themeRows() {
     if (!TV || !TV.themeCatalog) return [info("ts-none", t("sec_themes"), "", t("ts_off"))];
     // asked once per visit (and again on Try again); only a fetch still running is looked at again
@@ -2738,53 +2811,38 @@
     }
     var cat = THS.cat;
     var used = tsJson(function () { return TV.themeStorage(); }, { used: 0, free: 0 });
-    var have = {};
-    filmLooks().forEach(function (x) { have[x.id] = x; });
+    var have = tsHave();
     var rows = [], moving = cat.state === "loading";
     if (cat.state === "off") return [info("ts-off", t("sec_themes"), "", t("ts_off"))];
     rows.push(head(t("ts_storage", { used: tsSize(used.used), free: tsSize(used.free) })));
-    // Looks first, then Styles grouped by category
+    // Looks first, then Styles grouped by category; each group is a grid of big tiles with a picture
     var all = cat.themes || [], looks = all.filter(function (c) { return c.kind !== "style"; }), styleList = all.filter(function (c) { return c.kind === "style"; });
-    var one = function (c) {
-      var isStyle = c.kind === "style";
-      var s = tsJson(function () { return TV.themeStatus(c.id); }, { state: "idle" }), mine = isStyle ? null : have[c.id];
-      var name = isStyle ? c.name : lookWord("look_" + c.id, c.name), size = tsSize(c.size), thumb = c.preview || "";
-      if (tsBusy(s)) { moving = true; THS.busy[c.id] = 1; }
-      else if (THS.busy[c.id]) { delete THS.busy[c.id]; if (isStyle && window.HearthStyles && HearthStyles.reload) HearthStyles.reload(); }
-      if (mine && mine.source === "built-in" && s.state !== "installed") {
-        rows.push({ kind: "info", key: "ts:" + c.id, label: name, value: t("ts_built_in"), sub: t("ts_built_in_sub") });
-        return;
-      }
-      var have2 = isStyle ? s.state === "installed" : !!(mine && mine.source === "installed");
-      var v = isStyle ? Number(s.version) || 1 : have2 ? Number(mine.version) || 1 : 0;
-      var bytes = isStyle ? c.size : have2 ? mine.bytes : 0;
-      if (tsBusy(s)) {
-        rows.push({ kind: "action", key: "ts:" + c.id, label: name, thumb: thumb, sub: c.sub,
-          value: s.state === "downloading" ? t("ts_downloading", { p: s.progress || 0 }) : t("ts_installing"), act: function () {} });
-      } else if (have2) {
-        if (Number(c.version) > v) {
-          rows.push({ kind: "action", key: "tsu:" + c.id, label: name, thumb: thumb, sub: t("ts_update_sub"), value: t("ts_update", { v: c.version }),
-            act: function () { tsInstall(c.id); } });
-        }
-        rows.push({ kind: "action", key: "ts:" + c.id, label: name, thumb: Number(c.version) > v ? "" : thumb, danger: true, confirmText: t("ts_confirm"),
-          sub: t("ts_uninstall_sub", { size: tsSize(bytes) }), value: t("ts_installed", { v: v }) + " · " + t("ts_uninstall"),
-          act: function () { tsUninstall(c.id, isStyle); } });
-      } else {
-        rows.push({ kind: "action", key: "ts:" + c.id, label: name, thumb: thumb,
-          sub: s.state === "error" ? tsErr(s.error) : (c.sub ? c.sub + " · " : "") + size,
-          value: s.state === "error" ? t("ts_try_again") : t("ts_install"), act: function () { tsInstall(c.id); } });
-      }
+    var grid = function (key, list) {
+      var tiles = list.map(function (c) {
+        var o = tsInfo(c, have);
+        if (o.busy) moving = true;
+        var label = o.busy ? (o.s.state === "downloading" ? t("ts_downloading", { p: o.s.progress || 0 }) : t("ts_installing")) :
+          o.builtIn ? t("ts_built_in") : o.update ? t("ts_update", { v: c.version }) : o.have ? t("ts_installed", { v: o.v }) :
+          o.s.state === "error" ? t("ts_try_again") : o.size;
+        return { id: c.id, name: o.name, label: label, src: c.preview || "", state: o.busy ? "busy" : o.have || o.builtIn ? "have" : "",
+          act: function () {
+            if (o.busy) return;
+            if (o.have || o.builtIn) openThemeDetail(c.id, key);
+            else tsInstall(c.id);
+          } };
+      });
+      rows.push({ kind: "grid", key: key, tiles: tiles, act: function (j) { if (tiles[j]) tiles[j].act(); } });
     };
-    if (styleList.length) rows.push(head(t("ts_looks")));
-    looks.forEach(one);
+    if (looks.length) { if (styleList.length) rows.push(head(t("ts_looks"))); grid("tsg:looks", looks); }
     if (styleList.length) {
       rows.push(head(t("ts_styles")));
-      var lastCat = null;
+      var groups = {}, order = [];
       styleList.slice().sort(function (x, y) { return (x.category || "").localeCompare(y.category || "") || x.name.localeCompare(y.name); }).forEach(function (c) {
-        if (c.category && c.category !== lastCat) rows.push(head(c.category));
-        lastCat = c.category || "";
-        one(c);
+        var k = c.category || "";
+        if (!groups[k]) { groups[k] = []; order.push(k); }
+        groups[k].push(c);
       });
+      order.forEach(function (k) { if (k) rows.push(head(k)); grid("tsg:s:" + k, groups[k]); });
     }
     if (cat.state === "loading" && !(cat.themes || []).length) rows.push(info("ts-loading", t("ts_loading")));
     else if (cat.state === "error" && !(cat.themes || []).length) {
@@ -2823,6 +2881,12 @@
   // for the same width, so they get the size that fills the same room (measured: "10:42" about 860 px wide)
   var BIG_PX = { inter: 326, jost: 325, nunito: 326, cormorant: 460, antonio: 400 };
   var FACES = ["glass", "liquid", "bold", "thin", "flip", "analogue"];
+  // The colour of the home's text: Auto leaves every look as it is; the others recolour the clock, date,
+  // greeting, shelf titles and a Style's widgets (html.has-fc with --fc, --fc-2, --fc-3; app.css and styles.css)
+  var FONTCOLS = [["", "fcol_auto", ""], ["white", "fcol_white", "#ffffff"], ["cream", "fcol_cream", "#f6ecd6"], ["silver", "fcol_silver", "#cfd4dc"],
+    ["black", "fcol_black", "#111111"], ["accent", "fcol_accent", "accent"]];
+  var FONTC = "";
+  function fcHex(id) { var h = pickOf(FONTCOLS, id)[2]; return h === "accent" ? styleAccent() || "#ffd27a" : h; }
   var FONT = "", ACCENT = "", BG_COL = "", CLOCK_FACE = "glass";
   function pickOf(list, id) { for (var i = 0; i < list.length; i++) if (list[i][0] === id) return list[i]; return list[0]; }
   function hexRgb(h) { var n = parseInt(String(h).slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
@@ -2846,6 +2910,10 @@
     r.classList.toggle("has-accent", !!a[2]);
     if (a[2]) { r.style.setProperty("--ac", a[2]); r.style.setProperty("--ac-rgb", hexRgb(a[2]).join(",")); }
     else { r.style.removeProperty("--ac"); r.style.removeProperty("--ac-rgb"); }
+    var fc = fcHex(FONTC);
+    r.classList.toggle("has-fc", !!fc);
+    if (fc) { var rgb = hexRgb(fc).join(","); r.style.setProperty("--fc", fc); r.style.setProperty("--fc-2", "rgba(" + rgb + ",0.78)"); r.style.setProperty("--fc-3", "rgba(" + rgb + ",0.58)"); }
+    else { r.style.removeProperty("--fc"); r.style.removeProperty("--fc-2"); r.style.removeProperty("--fc-3"); }
     r.classList.toggle("bg-col", NIGHT && !!b[2]);
     if (b[2]) { r.style.setProperty("--bgc-a", mixHex(b[2], 255, 0.1)); r.style.setProperty("--bgc-b", b[2]); }
     for (i = 0; i < FACES.length; i++) r.classList.toggle("cf-" + FACES[i], CLOCK_FACE === FACES[i]);
@@ -2910,7 +2978,7 @@
   }
   function lwName(x) { return lookWord("look_" + x.id, x.name); }
   function openLookWidgets(x) {
-    SET.sub = { back: "lwn:" + x.id, crumb: t("sec_look"), title: function () { return t("lw_head_on", { name: lwName(x) }); },
+    SET.sub = { back: "lwn:" + x.id, crumb: t("sec_edit"), title: function () { return t("lw_head_on", { name: lwName(x) }); },
       rows: function () { return lwRows(x.id, "lw:"); } };
     SET.keyFocus = "lw:clock";
   }
@@ -2930,63 +2998,35 @@
     rows.push(info("lw-note", t("lw_note")));
   }
 
-  // Look: the look, Style, font and colour, clock, glass, motion and sound
+  // Look: the look and Style pickers (dropdowns), Background (a page of its own), glass, motion and sound
   function lookRows() {
     var looks = lookList(), rows = [];
     var look = looks.some(function (x) { return x.id === lookSetting(); }) ? lookSetting() : "night";
     rows.push(head(t("look_head")));
-    looks.forEach(function (x) {
+    // the look, the style and the Theme Store themes are dropdowns: one row each, OK opens the list
+    dropdownRows(rows, "dd-look", t("look_head"), "", looks.map(function (x) {
       var id = x.id;
-      rows.push({ kind: "choice", key: "look:" + id, label: lookWord("look_" + id, x.name), sub: lookWord("look_" + id + "_sub", x.sub), checked: look === id,
-        act: function () { ST.look = id; keep("tvhome.look", id); saveSettings(); openLook(id); } });
-    });
+      return { id: id, label: lookWord("look_" + id, x.name), sub: lookWord("look_" + id + "_sub", x.sub),
+        act: function () { ST.look = id; keep("tvhome.look", id); saveSettings(); openLook(id); } };
+    }), look);
     // Styles: widget designs over the Night look (Classic and the film looks ignore them)
     var styles = NIGHT && window.HearthStyles ? window.HearthStyles.list() : [];
     if (styles.length) {
       var cur = window.HearthStyles.active();
-      rows.push(head(t("style_head")));
-      var one = function (p) {
-        rows.push({ kind: "choice", key: "style:" + p.id, label: p.name, sub: p.sub, checked: cur === p.id, act: function () { setStyle(p.id); } });
-      };
-      [{ id: "off", name: t("style_off"), sub: t("style_off_sub") }].concat(styles.filter(function (p) { return !p.pack; })).forEach(one);
-      // styles downloaded from the Theme Store, grouped by category
-      var lastCat = null;
-      styles.filter(function (p) { return p.pack; }).sort(function (a, b) {
-        return (a.category || "").localeCompare(b.category || "") || a.name.localeCompare(b.name);
-      }).forEach(function (p) {
-        if (lastCat === null) rows.push(head(t("style_installed_head")));
-        if (p.category && p.category !== lastCat) rows.push(head(p.category));
-        lastCat = p.category || "";
-        one(p);
+      var item = function (p) { return { id: p.id, label: p.name, sub: p.sub, act: function () { setStyle(p.id); } }; };
+      var built = [{ id: "off", name: t("style_off"), sub: t("style_off_sub") }].concat(styles.filter(function (p) { return !p.pack; }));
+      dropdownRows(rows, "dd-style", t("style_head"), "", built.map(item), cur);
+      // styles downloaded from the Theme Store, by category
+      var packs = styles.filter(function (p) { return p.pack; }).sort(function (x, y) {
+        return (x.category || "").localeCompare(y.category || "") || x.name.localeCompare(y.name);
       });
-      // the chosen style's tiles, each with a tick: unticked ones leave and a neighbour takes the room
-      if (cur !== "off" && window.HearthStyles.tiles) {
-        var off = styleHidden(cur), nm = (styles.filter(function (p) { return p.id === cur; })[0] || {}).name || cur;
-        rows.push(head(t("style_tiles_head", { name: nm })));
-        window.HearthStyles.tiles(cur).forEach(function (type) {
-          var lk = "tile_" + type.replace(/-/g, "_"), label = t(lk);
-          rows.push({ kind: "check", key: "tile:" + type, label: label === lk ? type : label, checked: off.indexOf(type) < 0,
-            act: function () { toggleTile(cur, type); } });
-        });
-      }
+      if (packs.length) dropdownRows(rows, "dd-style-store", t("style_installed_head"), "", packs.map(function (p) {
+        var it = item(p); if (p.category) it.sub = p.category + (p.sub ? " \u00B7 " + p.sub : ""); return it;
+      }), cur);
+      rows.push(info("style-edit-note", t("edit_note")));
     }
-    // font and accent colour
-    rows.push(head(t("fc_head")));
-    rows.push({ kind: "cycle", key: "font", label: t("font"), sub: t("font_sub"), value: t(pickOf(FONTS, FONT)[1]), act: function () {
-      FONT = stepList(FONTS, FONT, 1); ST.font = FONT; saveSettings(); relook();
-    } });
-    rows.push(swatchRow("accent", t("accent"), t("accent_sub"), ACCENTS, ACCENT, function (id) {
-      if (id === ACCENT) return;
-      ACCENT = id; ST.accent = id; saveSettings(); relook();
-    }));
-    // the clock
-    rows.push(head(t("clock_head")));
-    rows.push(faceRow());
-    if (styleOn()) rows.push(sizeRow());
-    rows.push({ kind: "cycle", key: "clock", label: t("clock"), value: CLOCK24 ? t("clock_24") : t("clock_12"), act: function () {
-      CLOCK24 = !CLOCK24; ST.clock = CLOCK24 ? "24h" : "12h"; saveSettings(); glassShown = ""; clock();
-      if (window.HearthStyles && styleOn()) window.HearthStyles.update("all");
-    } });
+    // Background is part of Look: its own page
+    rows.push({ kind: "nav", key: "bg-nav", label: t("sec_background"), sub: t("bg_nav_sub"), act: openBackground });
     // glass panels: off, on, on with no blur (for slower TVs)
     rows.push(head(t("glass_head")));
     rows.push({ kind: "cycle", key: "glass", label: t("glass"), value: GLASS === "lite" ? t("glass_lite") : GLASS === "on" ? t("on") : t("off"), act: function () {
@@ -3034,7 +3074,54 @@
     } });
     rows.push(info("np-note", t(OFFLINE ? "np_note_offline" : "np_note")));
     rows.push(info("glass-note", t("glass_note", { keep: t("keep_watching") }) + " " + t("glass_icons_note") + " " + t("glass_amount_note") + " " + t("moving_tiles_note") + " " + t("lighter_note")));
-    lwSection(rows);
+    return rows;
+  }
+  function openBackground() {
+    SET.sub = { back: "bg-nav", crumb: t("sec_look"), title: function () { return t("sec_background"); }, rows: backgroundRows };
+    SET.keyFocus = null; SET.ri = 0; SET.gi = 0;
+  }
+
+  // Edit theme: what the chosen style or film look draws (its tiles, the clock's size, film widgets)
+  function editRows() {
+    var rows = [], S = window.HearthStyles;
+    if (NIGHT && S && styleOn()) {
+      var cur = S.active(), off = styleHidden(cur), nm = (S.list().filter(function (p) { return p.id === cur; })[0] || {}).name || cur;
+      rows.push(head(t("style_tiles_head", { name: nm })));
+      if (S.tiles) S.tiles(cur).forEach(function (type) {
+        var lk = "tile_" + type.replace(/-/g, "_"), label = t(lk);
+        rows.push({ kind: "check", key: "tile:" + type, label: label === lk ? type : label, checked: off.indexOf(type) < 0,
+          act: function () { toggleTile(cur, type); } });
+      });
+      rows.push(sizeRow());
+    }
+    lwSection(rows);   // film looks: which widgets, and where
+    if (!rows.length) rows.push(info("edit-none", t("edit_none")));
+    return rows;
+  }
+  // System, Clock: the face, the 12 or 24 hour clock. More clock rows (world clocks) go in here.
+  function clockRows() {
+    var rows = [faceRow()];
+    rows.push({ kind: "cycle", key: "clock", label: t("clock"), value: CLOCK24 ? t("clock_24") : t("clock_12"), act: function () {
+      CLOCK24 = !CLOCK24; ST.clock = CLOCK24 ? "24h" : "12h"; saveSettings(); glassShown = ""; clock();
+      if (window.HearthStyles && styleOn()) window.HearthStyles.update("all");
+    } });
+    return rows;
+  }
+  // System, Font and colour: the font, the accent colour and the colour of the home's text
+  function fontColourRows() {
+    var rows = [];
+    rows.push({ kind: "cycle", key: "font", label: t("font"), sub: t("font_sub"), value: t(pickOf(FONTS, FONT)[1]), act: function () {
+      FONT = stepList(FONTS, FONT, 1); ST.font = FONT; saveSettings(); relook();
+    } });
+    rows.push(swatchRow("accent", t("accent"), t("accent_sub"), ACCENTS, ACCENT, function (id) {
+      if (id === ACCENT) return;
+      ACCENT = id; ST.accent = id; saveSettings(); relook();
+    }));
+    var fcl = FONTCOLS.map(function (x) { return [x[0], x[1], fcHex(x[0])]; });
+    rows.push(swatchRow("font-colour", t("font_colour"), t("font_colour_sub"), fcl, FONTC, function (id) {
+      if (id === FONTC) return;
+      FONTC = id; ST.font_colour = id; saveSettings(); relook();
+    }));
     return rows;
   }
 
@@ -3109,14 +3196,10 @@
       } };
     return [head(t("sec_people"))].concat(peopleRows(), [head(t("keep_watching")), keepRow], NIGHT ? [] : [calRow], [head(t("sec_quick"))], quickRows(), appsRows());
   }
-  // Weather: where, then what to show
-  function weatherSectionRows() {
-    return [head(t("sec_location"))].concat(locationRows(), [head(t("sec_weather"))], weatherRows());
-  }
   function msgCalRows() {
     return [head(t("sec_messages"))].concat(messagesRows(), [head(t("sec_calendar"))], calendarRows());
   }
-  // System: language, updates (where the launcher has them), about
+  // System: language, clock, weather and location, font and colour, updates (where the launcher has them), about
   function systemRows() {
     // Android's own settings, here too: a film look's gear opens Home settings straight away, with
     // no Home settings / TV settings menu first
@@ -3127,6 +3210,9 @@
       if (!done) SET.msg = t("tv_settings_none");
     } }];
     rows = rows.concat([head(t("sec_language"))], languageRows());
+    rows = rows.concat([head(t("clock_head"))], clockRows());
+    rows = rows.concat([head(t("sec_weather"))], weatherRows(), [head(t("sec_location"))], locationRows());
+    rows = rows.concat([head(t("fc_head"))], fontColourRows());
     if (updRead() && UPD.supported) rows = rows.concat([head(t("sec_updates"))], updateRows());
     return rows.concat([head(t("sec_about"))], aboutRows());
   }
@@ -3567,9 +3653,10 @@
   function enterRows() {
     var rows = rowsNow(), i = firstRow(rows);
     if (i < 0) return;
-    SET.col = "rows"; SET.ri = i; SET.keyFocus = rows[i].key;
+    SET.col = "rows"; SET.ri = i; SET.keyFocus = rows[i].key; SET.gi = 0; SET.gcol = 0;
   }
   function leaveRows() {
+    SET.dropOpen = null;
     if (SET.sub) { SET.keyFocus = SET.sub.back; SET.sub = null; return; }
     SET.col = "secs"; SET.keyFocus = null;
   }
@@ -3588,11 +3675,20 @@
     if (SET.col === "secs") {
       if (dy) {
         var n = Math.max(0, Math.min(SECS.length - 1, SET.sec + dy));
-        if (n !== SET.sec) { SET.sec = n; SET.sub = null; SET.msg = ""; SET.keyFocus = null; SET.ri = 0; }
+        if (n !== SET.sec) { SET.sec = n; SET.sub = null; SET.msg = ""; SET.keyFocus = null; SET.ri = 0; SET.dropOpen = null; }
       } else if (dx > 0) enterRows();
     } else if (dy) {
-      SET.ri = stepRow(rows, SET.ri, dy);
-      SET.keyFocus = rows[SET.ri] ? rows[SET.ri].key : null;
+      var cur = rows[SET.ri];
+      if (cur && cur.kind === "grid" && gridMove(cur, 0, dy)) { SET.keyFocus = cur.key; }
+      else {
+        var from = SET.ri;
+        if (cur && cur.kind === "grid") SET.gcol = SET.gi % GRID_N;
+        SET.ri = stepRow(rows, SET.ri, dy);
+        SET.keyFocus = rows[SET.ri] ? rows[SET.ri].key : null;
+        if (SET.ri !== from && rows[SET.ri] && rows[SET.ri].kind === "grid") gridEnter(rows[SET.ri], dy);
+      }
+    } else if (dx && rows[SET.ri] && rows[SET.ri].kind === "grid" && gridMove(rows[SET.ri], dx, 0)) {
+      SET.keyFocus = rows[SET.ri].key;
     } else if (dx && rows[SET.ri] && rows[SET.ri].adjust) {
       rows[SET.ri].adjust(dx);
       SET.keyFocus = rows[SET.ri].key;
@@ -3607,7 +3703,7 @@
     if (r.danger && SET.confirm !== r.key) { SET.confirm = r.key; renderSettings(); return; }
     SET.confirm = null;
     SET.keyFocus = r.key;
-    r.act();
+    r.act(r.kind === "grid" ? Math.max(0, Math.min(SET.gi, r.tiles.length - 1)) : undefined);
     if (zone === "settings" && !SET.typing) renderSettings();
   }
   function setHold() {
@@ -3631,7 +3727,7 @@
   function setBack() {
     if (SET.typing) { stopTyping(); return; }
     if (SET.lift) { dropRow(); return; }
-    if (SET.voiceOpen) { SET.voiceOpen = false; SET.keyFocus = "msg-voice"; renderSettings(); return; }   // Back closes an open dropdown
+    if (SET.dropOpen) { SET.keyFocus = SET.dropOpen; SET.dropOpen = null; renderSettings(); return; }   // Back closes an open dropdown
     SET.confirm = null;
     if (SET.col === "rows") { leaveRows(); renderSettings(); return; }
     closeSettings();
@@ -3640,6 +3736,14 @@
   // ---- drawing it ----
   function rowHTML(r, i) {
     if (r.kind === "head") return '<div class="shead">' + esc(r.label) + "</div>";
+    if (r.kind === "grid") {
+      var gf = SET.col === "rows" && i === SET.ri;
+      return '<div class="sgrid">' + r.tiles.map(function (x, j) {
+        var pic = '<span class="stile-pic" style="background:linear-gradient(135deg,hsl(' + gridHue(x.id) + ',42%,30%),hsl(' + ((gridHue(x.id) + 45) % 360) + ',48%,11%))"><span class="stile-clock">10:42</span>' +
+          (x.src ? '<img src="' + esc(x.src) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : "") + "</span>";
+        return '<div class="stile' + (gf && j === SET.gi ? " focus" : "") + (x.state ? " st-" + x.state : "") + '">' + pic + "<b>" + esc(x.name) + "</b><small>" + esc(x.label || "") + "</small></div>";
+      }).join("") + "</div>";
+    }
     var f = SET.col === "rows" && i === SET.ri, lifted = SET.lift === r.key;
     var cls = "srow k-" + r.kind + (f ? " focus" : "") + (lifted ? " lifted" : "") + (r.danger ? " danger" : "") + (r.opt ? " opt" : "");
     var lead = "";
@@ -3696,9 +3800,9 @@
       cur && cur.move ? t("hint_rows_move") : SET.col === "rows" && cur && cur.adjust ? t("hint_slider") : t("hint_rows");
     // keep the focused row well inside the list (a quarter of it from either edge), scrolling only
     // when it gets closer, so short lists and their headings never move
-    var f = box.querySelector(".srow.focus");
+    var f = box.querySelector(".srow.focus, .stile.focus");
     if (!f) { box.scrollTop = 0; return; }
-    var top = f.offsetTop, bottom = top + f.offsetHeight, view = box.clientHeight, edge = view / 4;
+    var top = f.offsetTop + (f.classList.contains("stile") ? f.parentNode.offsetTop : 0), bottom = top + f.offsetHeight, view = box.clientHeight, edge = view / 4;
     if (top - edge < box.scrollTop) box.scrollTop = Math.max(0, top - edge);
     else if (bottom + edge > box.scrollTop + view) box.scrollTop = bottom + edge - view;
   }
@@ -3817,7 +3921,11 @@
     if (zone === "settings") {
       if (SET.typing || SET.lift) return null;
       if ((i = inList(kids("set-secs"), el)) >= 0) return { zone: "settings", sec: i };
-      if ((i = inList(kids("set-rows"), el)) >= 0 && focusable(rowsNow()[i])) return { zone: "settings", i: i };
+      if ((i = inList(kids("set-rows"), el)) >= 0 && focusable(rowsNow()[i])) {
+        var pr = rowsNow()[i], tile = -1;
+        if (pr.kind === "grid") tile = inList(Array.prototype.slice.call(kids("set-rows")[i].children), el);
+        return tile >= 0 || pr.kind !== "grid" ? { zone: "settings", i: i, tile: tile } : null;
+      }
       return null;
     }
     if (zone === "inputs") { i = inList(Array.prototype.slice.call($("inputs-pop").children), el); return i >= 0 ? { zone: "inputs", i: i } : null; }
@@ -3838,11 +3946,13 @@
     if (p.zone === "settings") {
       if (p.sec !== undefined) {   // a section changes the page only on a click, so passing over the list is harmless
         if (!clicked) return false;
-        if (SET.sec !== p.sec) { SET.sec = p.sec; SET.sub = null; SET.msg = ""; SET.keyFocus = null; SET.ri = 0; }
+        if (SET.sec !== p.sec) { SET.sec = p.sec; SET.sub = null; SET.msg = ""; SET.keyFocus = null; SET.ri = 0; SET.dropOpen = null; }
         SET.col = "secs"; SET.confirm = null;
         renderSettings();
         return true;
       }
+      if (p.tile >= 0 && SET.gi !== p.tile && SET.col === "rows" && SET.ri === p.i) { SET.gi = p.tile; SET.gcol = p.tile % GRID_N; renderSettings(); return true; }
+      if (p.tile >= 0) { SET.gi = p.tile; SET.gcol = p.tile % GRID_N; }
       if (SET.col === "rows" && SET.ri === p.i) return false;
       var rows = rowsNow(), box = $("set-rows"), keep = box.scrollTop;
       SET.col = "rows"; SET.ri = p.i; SET.keyFocus = rows[p.i] ? rows[p.i].key : null; SET.confirm = null;
@@ -4081,7 +4191,7 @@
     staticText();
     initSettings();
     // System (Home settings) gets Updates, where the launcher can update itself
-    if (TV && TV.themeCatalog) SECS.splice(SECS.map(function (x) { return x[0]; }).indexOf("background") + 1, 0, ["themes", "download"]);
+    if (TV && TV.themeCatalog) SECS.splice(SECS.map(function (x) { return x[0]; }).indexOf("look") + 1, 0, ["themes", "download"]);
     updRead();
     if (window.HearthSports && window.HearthSports.settingsRows) SECS.splice(SECS.map(function (x) { return x[0]; }).indexOf("msgcal") + 1, 0, ["sports", "ball"]);
     if (OVERLAY) {
