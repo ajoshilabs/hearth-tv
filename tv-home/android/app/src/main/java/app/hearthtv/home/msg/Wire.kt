@@ -50,7 +50,7 @@ object Wire {
     const val MAX_TITLE = 60
     const val MAX_CAL_NAME = 40
     /** The most calendar events the TV keeps, whether a send replaced them or merged into them. */
-    const val MAX_STORED_EVENTS = 50
+    const val MAX_STORED_EVENTS = 100
     const val MAX_SHOWN = 24   // how many upcoming events the home may draw, before it groups them by calendar
     private val KINDS = setOf("message", "motd", "calendar")
     private val ID = Regex("[0-9a-f]{16}")

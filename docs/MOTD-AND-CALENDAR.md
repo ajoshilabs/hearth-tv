@@ -159,7 +159,7 @@ The payload gains one optional field: `"merge": true`. Absent or false means rep
 the first round already does, so nothing already sent changes meaning.
 
 On the TV, a merge joins the new events to the stored ones, drops exact duplicates the same way,
-sorts them, and keeps at most **50**. A payload still carries at most 10 events, so the page sends
+sorts them, and keeps at most **100**. A payload still carries at most 10 events, so the page sends
 several in a row when there are more: the first carries the household's choice, and the rest always
 merge.
 

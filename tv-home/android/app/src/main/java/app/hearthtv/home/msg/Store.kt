@@ -204,7 +204,7 @@ class Store(val ctx: Context) : Keep {
 
     override fun setCalendar(c: Calendar) {
         val now = System.currentTimeMillis()
-        // a merge keeps only what is still to come, so the cap of 50 is spent on the future, not the past
+        // a merge keeps only what is still to come, so the cap of 100 is spent on the future, not the past
         val events = if (c.merge) Wire.joinEvents(Wire.eventsFrom(calEvents).filterNot { Wire.isPast(it, now) }, c.events) else c.events
         prefs.edit()
             .putString("cal_events", Wire.eventsJson(events))

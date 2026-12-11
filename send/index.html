@@ -288,7 +288,7 @@ function parseSetup(hash) {
 // ---- the message of the day and the calendar (hearth: docs/MOTD-AND-CALENDAR.md) ----
 // Plain function declarations, so send/test.html can reach them. Reading a file is done elsewhere;
 // everything here works on text that is already in the page.
-const MAX_MOTD = 120, MAX_EVENTS = 10, MAX_CALENDAR = 50, MAX_EVENT_TITLE = 60, MAX_CAL_NAME = 40, WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const MAX_MOTD = 120, MAX_EVENTS = 10, MAX_CALENDAR = 100, MAX_EVENT_TITLE = 60, MAX_CAL_NAME = 40, WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** The name a calendar's events carry: cleaned like a message, at most 40 characters. "" when there is none. */
 function cleanCalName(s) { return [...cleanText(s || "")].slice(0, MAX_CAL_NAME).join(""); }
@@ -580,7 +580,7 @@ function parseCalendarFile(name, text, yearHint) {
 /**
  * Several files read as one calendar. files is [{name, parsed}] where parsed is what parseCalendarFile
  * gave (null for a type this page does not read, {error} for one it could not read). Returns the totals
- * (found, unreadable), one problem line per file that failed, and the events to send: the next 50 that
+ * (found, unreadable), one problem line per file that failed, and the events to send: the next 100 that
  * have not passed, with repeats across the files dropped.
  */
 function combineCalendar(files, now) {

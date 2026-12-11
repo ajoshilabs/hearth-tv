@@ -203,12 +203,12 @@ class MotdAndCalendarTest {
         )
     }
 
-    @Test fun joiningSortsAndKeepsAtMostFifty() {
-        val a = (31..60).map { Event(t + it * 1000L, "B$it") }
-        val b = (1..30).map { Event(t + it * 1000L, "A$it") }
+    @Test fun joiningSortsAndKeepsAtMostAHundred() {
+        val a = (61..120).map { Event(t + it * 1000L, "B$it") }
+        val b = (1..60).map { Event(t + it * 1000L, "A$it") }
         val joined = Wire.joinEvents(a, b)
-        assertEquals(50, joined.size)
-        assertEquals((1..50).map { t + it * 1000L }, joined.map { it.at })
+        assertEquals(100, joined.size)
+        assertEquals((1..100).map { t + it * 1000L }, joined.map { it.at })
     }
 
     @Test fun chanakyaQuotesReadsTextsAndDropsTheTooLong() {
