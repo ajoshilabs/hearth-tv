@@ -543,6 +543,7 @@
     document.body.classList.toggle("night", h >= 21 || h < 6);
     if (NIGHT) { glassClock(hm); if (SUN_SYNC) applySunSync(); }
     if (quickReady) renderQuick();
+    worldClocksDraw();
   }
 
   // Night: five lock screen scenes take turns every 20 s (home.scenes picks which and in what
@@ -2280,7 +2281,7 @@
   function openSettings() {
     closeGear();
     zone = "settings";
-    SET.col = "secs"; SET.sec = 0; SET.ri = 0; SET.keyFocus = null; SET.sub = null; SET.lift = null; SET.confirm = null; SET.msg = ""; THS.asked = false;
+    SET.wcOpen = -1; SET.wcPick = ""; SET.col = "secs"; SET.sec = 0; SET.ri = 0; SET.keyFocus = null; SET.sub = null; SET.lift = null; SET.confirm = null; SET.msg = ""; THS.asked = false;
     clearFocus();
     $("settings").classList.add("on");
     document.documentElement.classList.add("setting");
@@ -2930,6 +2931,62 @@
     rows.push(info("lw-note", t("lw_note")));
   }
 
+  // ---- World clocks (clocks.js): the home's own clock plus up to 3 more, side by side ----
+  function worldClocksDraw() {
+    if (!window.HearthClocks) return;
+    try {
+      HearthClocks.render({ st: ST, clock24: CLOCK24, t: t, locale: window.I18N ? window.I18N.locale() : undefined,
+        place: data.weather && data.weather.place ? String(data.weather.place) : "", show: zone !== "settings" });
+    } catch (e) {}
+  }
+  // The rows under the Clock settings: on/off, each extra clock (OK opens rename, city, move, remove) and Add a clock.
+  function clockRows() {
+    var HC = window.HearthClocks, rows = [];
+    if (!HC) return rows;
+    var list = HC.clamp(ST.clocks), on = ST.clocks_on === true;
+    var save = function () { ST.clocks = list; saveSettings(); worldClocksDraw(); };
+    var zoneRows = function (key, cur, pick) {
+      HC.ZONES.forEach(function (z) {
+        rows.push({ kind: "choice", opt: true, key: key + ":" + z[0], label: z[1], sub: z[0], checked: z[0] === cur, act: function () { pick(z); } });
+      });
+    };
+    rows.push({ kind: "toggle", key: "wc-on", label: t("wc_on"), sub: t("wc_on_sub"), value: on ? t("on") : t("off"), act: function () {
+      ST.clocks_on = !on; saveSettings(); worldClocksDraw();
+    } });
+    if (!on) return rows;
+    list.forEach(function (c, i) {
+      var open = SET.wcOpen === i;
+      rows.push({ kind: "drop", key: "wc:" + i, label: c.label, value: c.tz.split("/").pop().replace(/_/g, " ") + (open ? "  \u25b4" : "  \u25be"), act: function () {
+        SET.wcOpen = open ? -1 : i; SET.wcPick = ""; SET.keyFocus = "wc:" + i;
+      } });
+      if (!open) return;
+      rows.push({ kind: "action", key: "wc-ren:" + i, label: t("wc_rename"), act: function () {
+        startTyping({ label: t("wc_rename_type"), value: c.label, submit: function (v) { v = String(v).trim(); if (v) { list[i].label = v.slice(0, 24); save(); } } });
+      } });
+      rows.push({ kind: "drop", key: "wc-zone:" + i, label: t("wc_zone"), value: SET.wcPick === "zone" ? "\u25b4" : "\u25be", act: function () {
+        SET.wcPick = SET.wcPick === "zone" ? "" : "zone"; SET.keyFocus = "wc-zone:" + i;
+      } });
+      if (SET.wcPick === "zone") zoneRows("wc-z", c.tz, function (z) {
+        list[i] = { tz: z[0], label: z[1] }; save(); SET.wcPick = ""; SET.keyFocus = "wc-zone:" + i;
+      });
+      if (i > 0) rows.push({ kind: "action", key: "wc-left:" + i, label: t("wc_left"), act: function () {
+        var x = list[i]; list[i] = list[i - 1]; list[i - 1] = x; save(); SET.wcOpen = i - 1; SET.keyFocus = "wc:" + (i - 1);
+      } });
+      rows.push({ kind: "action", key: "wc-del:" + i, label: t("wc_remove"), danger: true, act: function () {
+        list.splice(i, 1); save(); SET.wcOpen = -1; SET.keyFocus = "wc-add";
+      } });
+    });
+    if (list.length < HC.MAX) {
+      rows.push({ kind: "drop", key: "wc-add", label: t("wc_add"), value: SET.wcPick === "add" ? "\u25b4" : "\u25be", act: function () {
+        SET.wcPick = SET.wcPick === "add" ? "" : "add"; SET.wcOpen = -1; SET.keyFocus = "wc-add";
+      } });
+      if (SET.wcPick === "add") zoneRows("wc-a", "", function (z) {
+        list.push({ tz: z[0], label: z[1] }); save(); SET.wcPick = ""; SET.keyFocus = "wc-add";
+      });
+    } else rows.push(info("wc-full", t("wc_full")));
+    return rows;
+  }
+
   // Look: the look, Style, font and colour, clock, glass, motion and sound
   function lookRows() {
     var looks = lookList(), rows = [];
@@ -2986,7 +3043,9 @@
     rows.push({ kind: "cycle", key: "clock", label: t("clock"), value: CLOCK24 ? t("clock_24") : t("clock_12"), act: function () {
       CLOCK24 = !CLOCK24; ST.clock = CLOCK24 ? "24h" : "12h"; saveSettings(); glassShown = ""; clock();
       if (window.HearthStyles && styleOn()) window.HearthStyles.update("all");
+      worldClocksDraw();
     } });
+    clockRows().forEach(function (r) { rows.push(r); });
     // glass panels: off, on, on with no blur (for slower TVs)
     rows.push(head(t("glass_head")));
     rows.push({ kind: "cycle", key: "glass", label: t("glass"), value: GLASS === "lite" ? t("glass_lite") : GLASS === "on" ? t("on") : t("off"), act: function () {
@@ -3631,6 +3690,7 @@
   function setBack() {
     if (SET.typing) { stopTyping(); return; }
     if (SET.lift) { dropRow(); return; }
+    if (SET.wcPick) { SET.wcPick = ""; renderSettings(); return; }
     if (SET.voiceOpen) { SET.voiceOpen = false; SET.keyFocus = "msg-voice"; renderSettings(); return; }   // Back closes an open dropdown
     SET.confirm = null;
     if (SET.col === "rows") { leaveRows(); renderSettings(); return; }
