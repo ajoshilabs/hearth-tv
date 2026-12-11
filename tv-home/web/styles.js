@@ -5,7 +5,7 @@
   "use strict";
 
   var A = null, current = "off", layer = null, items = [], timer = null, hasSec = false, lastMin = -1;
-  var added = [], sig = {}, kind = "", nudgeAt = 0, noNp = true, wired = false;
+  var added = [], sig = {}, kind = "", nudgeAt = 0, noNp = true, wired = false, animRun = null;
   // 1-2 px steps the black background's layer takes once a minute (burn-in)
   var NUDGE = [[0, 0], [1, 1], [2, 0], [1, -1], [0, -2], [-1, -1], [-2, 0], [-1, 1]];
   // which widget types draw what, for update(part)
@@ -36,6 +36,8 @@
     if (raw.background && typeof raw.background === "object") {
       p.background = copy(raw.background);
       if (p.background.src) p.background.src = inPack(base, p.background.src);
+      if (p.background.overlay) p.background.overlay = inPack(base, p.background.overlay);   // an animated background's extra pictures
+      if (p.background.strip) p.background.strip = inPack(base, p.background.strip);
     }
     p.widgets = raw.widgets.map(function (w) {
       if (!w || typeof w !== "object") return w;
@@ -218,7 +220,7 @@
 
   function build(p) {
     var root = document.documentElement, bg = p.background || {}, dim = Math.max(0, Math.min(0.8, Number(p.dim) || 0));
-    kind = ["scene", "photo", "black", "colour"].indexOf(bg.kind) >= 0 ? bg.kind : "scene";
+    kind = ["scene", "photo", "black", "colour", "anim"].indexOf(bg.kind) >= 0 ? bg.kind : "scene";
     addClass(root, "has-style");
     addClass(root, "style-" + word(p.id, "x"));
     addClass(root, "st-panel-" + word(p.panel, "glass"));
@@ -236,12 +238,21 @@
     var shade = dim ? "linear-gradient(rgba(0,0,0," + dim + "),rgba(0,0,0," + dim + "))" : "";
     if (kind === "black") back.style.background = "#000";
     else if (kind === "colour") back.style.background = (shade ? shade + "," : "") + cssColour(bg.colour, "#1c1b22");
-    else if (kind === "photo" && typeof bg.src === "string" && bg.src) {
+    else if (kind === "anim") {
+      // drawn in code (anim/anim.js); the picture, if any, shows until the first frame and when Lighter home holds it still
+      if (typeof bg.src === "string" && bg.src) back.style.background = "url(" + JSON.stringify(bg.src) + ") center / cover no-repeat #000";
+      else back.style.background = "#000";
+    } else if (kind === "photo" && typeof bg.src === "string" && bg.src) {
       var bd = Math.max(0, Math.min(0.8, Number(bg.dim) || 0));
       var sh2 = bd || dim ? "linear-gradient(rgba(0,0,0," + Math.max(bd, dim) + "),rgba(0,0,0," + Math.max(bd, dim) + ")),"  : "";
       back.style.background = sh2 + "url(" + JSON.stringify(bg.src) + ") center / cover no-repeat #000";
     } else if (shade) back.style.background = shade;
     layer.appendChild(back);
+    if (kind === "anim" && window.HearthAnim) {
+      var q = /[?&]animt=([\d.]+)/.exec(location.search || "");   // a fixed moment, for the Theme Store pictures
+      animRun = window.HearthAnim.start(back, { anim: word(bg.anim, ""), overlay: typeof bg.overlay === "string" ? bg.overlay : "", strip: typeof bg.strip === "string" ? bg.strip : "",
+        lighter: function () { return !!get(A.lighter); }, t0: q ? Number(q[1]) : 0 });
+    }
 
     var defs = widgets();
     hasSec = false; noNp = true; items = [];
@@ -267,6 +278,7 @@
 
   function teardown() {
     clearTimeout(timer);
+    if (animRun) { try { animRun.stop(); } catch (e) {} animRun = null; }
     var root = document.documentElement;
     added.forEach(function (c) { root.classList.remove(c); });
     added = [];

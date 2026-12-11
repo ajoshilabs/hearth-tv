@@ -1,0 +1,66 @@
+{
+ "kind": "style",
+ "id": "aurora",
+ "version": 1,
+ "name": "Aurora",
+ "sub": "Northern lights curling over a dark ridge",
+ "category": "Animated",
+ "background": {
+  "kind": "anim",
+  "anim": "aurora"
+ },
+ "dim": 0,
+ "font": "jost",
+ "panel": "bare",
+ "corner": "soft",
+ "texture": null,
+ "accent": "#7dffc0",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 24
+   }
+  },
+  {
+   "type": "clock-big",
+   "x": 96,
+   "y": 130,
+   "w": 800,
+   "h": 330,
+   "opts": {
+    "size": 270,
+    "date": true,
+    "face": "thin"
+   }
+  },
+  {
+   "type": "weather-now",
+   "x": 96,
+   "y": 480,
+   "w": 800,
+   "h": 70,
+   "opts": {
+    "line": true,
+    "size": 30
+   }
+  },
+  {
+   "type": "agenda",
+   "x": 1100,
+   "y": 130,
+   "w": 724,
+   "h": 260,
+   "opts": {
+    "count": 3,
+    "size": 24
+   }
+  }
+ ],
+ "note": "Animated background drawn in code on the TV (nothing to download but this file); it pauses when another app is in front."
+}

@@ -86,6 +86,18 @@
       "preview": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/previews/art-frame.jpg"
     },
     {
+      "id": "aurora",
+      "kind": "style",
+      "name": "Aurora",
+      "sub": "Northern lights curling over a dark ridge",
+      "category": "Animated",
+      "version": 1,
+      "size": 788,
+      "sha256": "906c655c7eb0ae71c5d1bbfe70c4f27df7e65f23e162318f64768051cff6607c",
+      "url": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/styles/aurora-1.zip",
+      "preview": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/previews/aurora.jpg"
+    },
+    {
       "id": "bedside-standby",
       "kind": "style",
       "name": "Bedside",
@@ -144,6 +156,18 @@
       "sha256": "b85038ec8135e7576a2ccec281538397eee7d6cfdc8038a67f9fb066f0994e95",
       "url": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/styles/couch-original-1.zip",
       "preview": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/previews/couch-original.jpg"
+    },
+    {
+      "id": "dusk-meadow",
+      "kind": "style",
+      "name": "Dusk Meadow",
+      "sub": "Fireflies drifting over the grass as the light goes",
+      "category": "Animated",
+      "version": 1,
+      "size": 814,
+      "sha256": "96ad8fc05db32ca2cdbc238c942c897a8e07e37bd9773a1c27fab5b8ff35384c",
+      "url": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/styles/dusk-meadow-1.zip",
+      "preview": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/previews/dusk-meadow.jpg"
     },
     {
       "id": "family-photo-wall",
@@ -206,6 +230,18 @@
       "preview": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/previews/kids-room.jpg"
     },
     {
+      "id": "lava-lamp",
+      "kind": "style",
+      "name": "Lava Lamp",
+      "sub": "Warm blobs of wax rising and sinking, slow and hypnotic",
+      "category": "Animated",
+      "version": 1,
+      "size": 803,
+      "sha256": "aa065f4199ae699926c20af0f239c51c0e1a247a89fac75347e5b932d9ac465b",
+      "url": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/styles/lava-lamp-1.zip",
+      "preview": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/previews/lava-lamp.jpg"
+    },
+    {
       "id": "log-cabin",
       "kind": "style",
       "name": "Hearthside Lodge",
@@ -242,15 +278,27 @@
       "preview": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/previews/music-room.jpg"
     },
     {
+      "id": "ocean-waves",
+      "kind": "style",
+      "name": "Ocean Waves",
+      "sub": "Golden-hour swell rolling toward the shore",
+      "category": "Animated",
+      "version": 1,
+      "size": 801,
+      "sha256": "1aef44f3c8a66288802c58d12203ab40dea008d58e420693747c51e4f7e1f276",
+      "url": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/styles/ocean-waves-1.zip",
+      "preview": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/previews/ocean-waves.jpg"
+    },
+    {
       "id": "orbit-deck",
       "kind": "style",
       "name": "Orbit Deck",
-      "sub": "Mission time over Earth's glowing edge",
-      "category": "Space",
-      "version": 1,
-      "size": 355323,
-      "sha256": "e9daf73e8e025299432b09c183f441cb11a10d811868de81dff3ba96bdffee58",
-      "url": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/styles/orbit-deck-1.zip",
+      "sub": "A station lounge window onto the slowly turning Earth",
+      "category": "Animated",
+      "version": 2,
+      "size": 370369,
+      "sha256": "f3cd170a4846a79852d85c9ee441b13f6fa73d906a9616f74d3865fdf4773308",
+      "url": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/styles/orbit-deck-2.zip",
       "preview": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/previews/orbit-deck.jpg"
     },
     {
@@ -264,6 +312,18 @@
       "sha256": "ddb75bd1df69fb0c5e50604e6c344b7f6d737244796e1d30e18eb1557942d1ee",
       "url": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/styles/packed-bento-1.zip",
       "preview": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/previews/packed-bento.jpg"
+    },
+    {
+      "id": "rain-on-glass",
+      "kind": "style",
+      "name": "Rain on Glass",
+      "sub": "Raindrops sliding down a window, city lights blurred behind",
+      "category": "Animated",
+      "version": 1,
+      "size": 813,
+      "sha256": "0af6848725e5ea2252440f5e9023e1a97948a71d966d23e6404eb6b3636573af",
+      "url": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/styles/rain-on-glass-1.zip",
+      "preview": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/previews/rain-on-glass.jpg"
     },
     {
       "id": "reef-tank",

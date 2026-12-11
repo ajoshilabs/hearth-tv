@@ -1,0 +1,24 @@
+/* Animated style backgrounds (anim.js) and the hud-clock widget (anim-widgets.js). */
+html.st-bg-anim .scenes, html.st-bg-anim .bgvid { display: none !important; }
+html.st-bg-anim body { background: #000; }
+#style-layer .st-bg .st-anim, #style-layer .st-bg .st-anim-fg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+#style-layer .st-bg .st-anim-fg { object-fit: cover; }
+#style-layer .st-bg .st-anim { background: transparent; }
+
+.sw.hud { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; align-items: center; text-align: center; padding: 0; }
+.sw.hud .in { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; text-align: center; color: #f4f7fb; }
+.sw.hud-mono .in { font-family: "Roboto Mono", "Cascadia Mono", Consolas, "DejaVu Sans Mono", "Droid Sans Mono", monospace; }
+.hud-label { font-size: 1.4rem; letter-spacing: 0.42em; text-transform: uppercase; color: var(--st-accent, #6fd3ff); margin-bottom: 0.4rem; text-indent: 0.42em; }
+.hud-time { font-weight: 500; letter-spacing: 0.02em; line-height: 1; text-shadow: 0 0 1.2rem rgba(120, 200, 255, 0.45); white-space: nowrap; }
+.hud-time small { font-size: 0.28em; letter-spacing: 0.08em; margin-left: 0.35em; text-transform: uppercase; opacity: 0.8; }
+.style-orbit-deck .sw-message { --sw-fg: #26323d; --sw-fg2: #3d4b58; --sw-fg3: #566572; color: #26323d; }
+.hud-date { margin-top: 0.7rem; font-size: 1.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(235, 242, 255, 0.85); }
+.hud-line { margin-top: 0.7rem; display: flex; align-items: center; gap: 0.9rem; font-size: 1.6rem; letter-spacing: 0.1em; color: rgba(235, 242, 255, 0.8); }
+.hud-line i { font-style: normal; opacity: 0.55; }
+.hud-ic { display: inline-block; width: 2.2rem; height: 2.2rem; }
+.hud-ic svg { width: 100%; height: 100%; display: block; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sw.hud-br .in::before, .sw.hud-br .in::after, .sw.hud-br::before, .sw.hud-br::after { content: ""; position: absolute; width: 2.2rem; height: 2.2rem; border: 0 solid rgba(255, 255, 255, 0.8); pointer-events: none; }
+.sw.hud-br .in::before { left: 0; top: 0; border-width: 0.18rem 0 0 0.18rem; }
+.sw.hud-br .in::after { right: 0; top: 0; border-width: 0.18rem 0.18rem 0 0; }
+.sw.hud-br::before { left: 0; bottom: 0; border-width: 0 0 0.18rem 0.18rem; }
+.sw.hud-br::after { right: 0; bottom: 0; border-width: 0 0.18rem 0.18rem 0; }

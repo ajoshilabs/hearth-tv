@@ -47,6 +47,18 @@ reading that release, which is left as it is.
   to the Style list.
 - Themes and styles are left out of Android backups.
 
+## Animated styles
+
+A style whose `background` is `{ "kind": "anim", "anim": "<scene>" }` is drawn in code, not from a
+photo (`tv-home/web/anim/anim.js`: `orbit`, `aurora`, `rain`, `meadow`, `waves`, `lava`). The scene code
+ships in the app; the pack is only `style.json`, a `preview.jpg` and, for `orbit`, three pictures
+(`background.src` the still picture, `overlay` the cabin with a clear window, `strip` the Earth strip, made
+by `tools/make_orbit_scene.py`). Each scene draws on a 480x270 canvas (960x540 for orbit) that the page scales
+up, at 10 to 30 frames a second, stops while the page is hidden (another app in front) and draws one still
+frame when Lighter home is on. `anim/anim-widgets.js` adds the `hud-clock` tile (label, monospace time,
+brackets, date and a place, weather, temperature line). The store tile uses the pack's `preview.jpg`
+(taken from the real home: `index.html?mock=1&stylepack=/style-src/<id>/&animt=45`).
+
 ## Previewing a style while designing it
 
 Serve the repository root and open the home in mock mode with the pack's source folder:
