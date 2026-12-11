@@ -79,6 +79,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         CrashGuard.install(this)
+        try { app.hearthtv.home.photos.GooglePhotos.refreshIfDue(this) } catch (e: Exception) {}   // the shared album, once a day
         restoreTimeout()   // a press left the screen timeout short: put it back
         // apply.sh starting the home on purpose (new settings) is always a fresh try.
         if (intent?.hasExtra("bridge") == true || intent?.hasExtra("config_b64") == true) CrashGuard.reset(this)
@@ -1291,6 +1292,16 @@ class MainActivity : Activity() {
         fun removePhoto(name: String) {
             photoFile(name)?.delete()
         }
+
+        // Your photos, a Google Photos shared-album link (photos/GooglePhotos.kt)
+        @JavascriptInterface
+        fun syncGoogleAlbum(link: String): Boolean = app.hearthtv.home.photos.GooglePhotos.start(this@MainActivity, link)
+
+        @JavascriptInterface
+        fun googleAlbumStatus(): String = app.hearthtv.home.photos.GooglePhotos.status(this@MainActivity)
+
+        @JavascriptInterface
+        fun removeGoogleAlbum() = app.hearthtv.home.photos.GooglePhotos.remove(this@MainActivity)
     }
 
     // ---------------------------------------------------------------- the household's own photos

@@ -607,8 +607,22 @@
   // no glass copy: the clock's fill is the photo itself, frosted in app.css (.s-own).
   function photoSrc(p) { return p.file ? "http://tvos.invalid/photo/" + encodeURIComponent(p.file) : p.url; }
   function ownScenes() {
-    return (Array.isArray(ST.photos) ? ST.photos : []).filter(function (p) { return p && p.id && (p.file || p.url); })
+    var own = (Array.isArray(ST.photos) ? ST.photos : []).filter(function (p) { return p && p.id && (p.file || p.url); })
       .map(function (p, i) { return { id: "p-" + p.id, src: photoSrc(p), own: true, n: i + 1, fg: false, glass: false }; });
+    return own.concat(googlePhotoScenes(own.length));
+  }
+  // Photos from a Google Photos shared album (GooglePhotos.kt), saved on the TV like own photos
+  var GP = null;
+  function gpStatus(fresh) {
+    if (GP && !fresh) return GP;
+    var s = { state: "none", files: [] };
+    try { if (TV && TV.googleAlbumStatus) s = JSON.parse(TV.googleAlbumStatus()) || s; } catch (e) {}
+    return (GP = s);
+  }
+  function googlePhotoScenes(base) {
+    return (gpStatus().files || []).map(function (f, i) {
+      return { id: "gp-" + f.replace(/\.jpg$/, ""), src: "http://tvos.invalid/photo/" + encodeURIComponent(f), own: true, n: base + i + 1, fg: false, glass: false };
+    });
   }
   function sceneById(id) { return SCENE_LIB.concat(ownScenes()).filter(function (s) { return s.id === id; })[0] || null; }
   // Which scenes take turns and in what order: Home settings (scene_order, scenes_off) when set,
@@ -3068,6 +3082,7 @@
       rows.push({ kind: "action", key: "photo-rm:" + p.id, label: t("photo_remove", { n: i + 1 }), thumb: photoSrc(p), danger: true,
         act: function () { removePhoto(p.id); } });
     });
+    googlePhotosRows(rows);
     rows.push(info("photos-note", t("photos_note")));
     // the video background: its switch only once there is a link
     rows.push(head(t("video_head")));
@@ -3191,6 +3206,37 @@
     v.onloadedmetadata = function () { finish(v.videoWidth > 0); };
     v.onerror = function () { finish(false); };
     v.src = u;
+  }
+  // Your photos: a Google Photos shared-album link. Why not a sign-in: docs/GOOGLE-PHOTOS.md.
+  var GPT = null;
+  function googlePhotosRows(rows) {
+    if (!TV || !TV.syncGoogleAlbum) return rows;
+    var s = gpStatus(true);
+    if (s.state === "working" && !GPT) {
+      GPT = setInterval(function () {
+        var was = GP && GP.state, n = gpStatus(true);
+        if (n.state !== "working") { clearInterval(GPT); GPT = null; }
+        if (zone === "settings" && was !== n.state) renderSettings();
+      }, 1000);
+    }
+    rows.push({ kind: "input", key: "gphotos-url", label: t("gp_link"), sub: s.url || t("gp_link_sub"), act: function () {
+      startTyping({ label: t("gp_link_type"), value: s.url || "", url: true, submit: function (v) {
+        var ok = false;
+        try { ok = !!TV.syncGoogleAlbum(String(v || "")); } catch (e) {}
+        SET.msg = ok ? t("gp_working") : t("gp_bad_link");
+        gpStatus(true);
+        if (zone === "settings") renderSettings();
+      } });
+    } });
+    if (s.state === "working") rows.push(info("gphotos-st", t("gp_working")));
+    else if (s.state === "error") rows.push(info("gphotos-st", t(["bad_link", "no_net", "no_photos"].indexOf(s.error) >= 0 ? "gp_err_" + s.error : "gp_err_failed")));
+    else if (s.state === "ready") rows.push(info("gphotos-st", t("gp_ready", { n: s.count })));
+    if (s.url) rows.push({ kind: "action", key: "gphotos-rm", label: t("gp_remove"), danger: true, act: function () {
+      try { TV.removeGoogleAlbum(); } catch (e) {}
+      gpStatus(true);
+    } });
+    rows.push(info("gphotos-note", t("gp_note")));
+    return rows;
   }
   function addPhotoUrl(u) {
     u = (u || "").trim();
