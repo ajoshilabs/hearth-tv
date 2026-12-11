@@ -1,0 +1,65 @@
+{
+ "kind": "style",
+ "id": "ocean-waves",
+ "version": 1,
+ "name": "Ocean Waves",
+ "sub": "Golden-hour swell rolling toward the shore",
+ "category": "Animated",
+ "background": {
+  "kind": "anim",
+  "anim": "waves"
+ },
+ "dim": 0,
+ "font": "nunito",
+ "panel": "glass",
+ "corner": "round",
+ "texture": null,
+ "accent": "#ffd9a0",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 24
+   }
+  },
+  {
+   "type": "clock-big",
+   "x": 96,
+   "y": 130,
+   "w": 800,
+   "h": 320,
+   "opts": {
+    "size": 250,
+    "date": true,
+    "face": "glass"
+   }
+  },
+  {
+   "type": "weather-hourly",
+   "x": 96,
+   "y": 450,
+   "w": 900,
+   "h": 150,
+   "opts": {
+    "count": 6
+   }
+  },
+  {
+   "type": "agenda",
+   "x": 1180,
+   "y": 130,
+   "w": 644,
+   "h": 260,
+   "opts": {
+    "count": 3,
+    "size": 22
+   }
+  }
+ ],
+ "note": "Animated background drawn in code on the TV (nothing to download but this file); it pauses when another app is in front."
+}

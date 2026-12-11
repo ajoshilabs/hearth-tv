@@ -1,0 +1,66 @@
+{
+ "kind": "style",
+ "id": "rain-on-glass",
+ "version": 1,
+ "name": "Rain on Glass",
+ "sub": "Raindrops sliding down a window, city lights blurred behind",
+ "category": "Animated",
+ "background": {
+  "kind": "anim",
+  "anim": "rain"
+ },
+ "dim": 0,
+ "font": "inter",
+ "panel": "glass",
+ "corner": "soft",
+ "texture": null,
+ "accent": "#ffb866",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 24
+   }
+  },
+  {
+   "type": "clock-big",
+   "x": 96,
+   "y": 130,
+   "w": 800,
+   "h": 330,
+   "opts": {
+    "size": 260,
+    "date": true,
+    "face": "bold"
+   }
+  },
+  {
+   "type": "weather-now",
+   "x": 96,
+   "y": 470,
+   "w": 800,
+   "h": 70,
+   "opts": {
+    "line": true,
+    "size": 30
+   }
+  },
+  {
+   "type": "agenda",
+   "x": 1100,
+   "y": 130,
+   "w": 724,
+   "h": 300,
+   "opts": {
+    "count": 3,
+    "size": 24
+   }
+  }
+ ],
+ "note": "Animated background drawn in code on the TV (nothing to download but this file); it pauses when another app is in front."
+}

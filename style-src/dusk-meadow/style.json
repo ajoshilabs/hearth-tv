@@ -1,0 +1,73 @@
+{
+ "kind": "style",
+ "id": "dusk-meadow",
+ "version": 1,
+ "name": "Dusk Meadow",
+ "sub": "Fireflies drifting over the grass as the light goes",
+ "category": "Animated",
+ "background": {
+  "kind": "anim",
+  "anim": "meadow"
+ },
+ "dim": 0,
+ "font": "cormorant",
+ "panel": "bare",
+ "corner": "soft",
+ "texture": null,
+ "accent": "#f6d27a",
+ "widgets": [
+  {
+   "type": "message",
+   "x": 520,
+   "y": 22,
+   "w": 900,
+   "h": 82,
+   "opts": {
+    "row": true,
+    "size": 24
+   }
+  },
+  {
+   "type": "clock-word",
+   "x": 96,
+   "y": 130,
+   "w": 640,
+   "h": 280,
+   "opts": {
+    "size": 64
+   }
+  },
+  {
+   "type": "date",
+   "x": 96,
+   "y": 420,
+   "w": 640,
+   "h": 110,
+   "opts": {
+    "size": 44
+   }
+  },
+  {
+   "type": "weather-now",
+   "x": 1100,
+   "y": 130,
+   "w": 420,
+   "h": 200,
+   "opts": {
+    "size": 26
+   }
+  },
+  {
+   "type": "agenda",
+   "x": 1100,
+   "y": 350,
+   "w": 724,
+   "h": 240,
+   "opts": {
+    "count": 3,
+    "size": 24
+   }
+  }
+ ],
+ "note": "Animated background drawn in code on the TV (nothing to download but this file); it pauses when another app is in front."
+}
