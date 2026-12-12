@@ -2,6 +2,7 @@ package app.hearthtv.home.art
 
 import android.content.Context
 import android.provider.Settings
+import app.hearthtv.home.ThemeStore
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -111,7 +112,7 @@ object Art {
 
     /** JSON list of every photograph: [{"id":...,"name":...,"on":true}]. */
     fun photos(ctx: Context): String = try {
-        val off = Config.load(ctx).offPhotos
+        val off = offIds(ctx)
         val arr = JSONArray()
         for (ph in available(ctx)) {
             arr.put(JSONObject().put("id", ph.id).put("name", ph.name).put("on", ph.id !in off))
@@ -123,9 +124,15 @@ object Art {
 
     fun setPhoto(ctx: Context, id: String, on: Boolean): Boolean = try {
         val p = prefs(ctx)
-        val off = HashSet(p.getStringSet("off_photos", null) ?: emptySet())
-        if (on) off.remove(id) else off.add(id)
-        p.edit().putStringSet("off_photos", off).commit()
+        if (id.startsWith("pack:")) {   // a downloaded theme's wallpaper is off until ticked
+            val onPacks = HashSet(p.getStringSet("on_packs", null) ?: emptySet())
+            if (on) onPacks.add(id) else onPacks.remove(id)
+            p.edit().putStringSet("on_packs", onPacks).commit()
+        } else {
+            val off = HashSet(p.getStringSet("off_photos", null) ?: emptySet())
+            if (on) off.remove(id) else off.add(id)
+            p.edit().putStringSet("off_photos", off).commit()
+        }
     } catch (e: Exception) {
         false
     }
@@ -168,7 +175,8 @@ object Art {
             val all = available(ctx).map { it.id }
             if (all.isEmpty()) return null
             val cfg = Config.load(ctx)
-            val ids = all.filter { it !in cfg.offPhotos }.ifEmpty { all }
+            val off = offIds(ctx)
+            val ids = all.filter { it !in off }.ifEmpty { all }
             val p = prefs(ctx)
             when (cfg.pick) {
                 "day" -> DailyPick.pick(ids, date)
@@ -199,6 +207,34 @@ object Art {
             ?.filter { it.isFile && isImage(it.name) }
             ?.sortedBy { it.name.lowercase() }
             ?.forEach { out.add(Photo("file:${it.name}", stem(it.name), null, it)) }
+        // the wallpaper of every installed Theme Store style pack, already on the TV
+        for ((id, m, f) in packWallpapers(ctx)) out.add(Photo("pack:$id", m.optString("name", id), null, f))
         return out
+    }
+
+    /** Photographs switched off: the ones ticked off, and every style pack wallpaper not ticked on. */
+    private fun offIds(ctx: Context): Set<String> {
+        val onPacks = prefs(ctx).getStringSet("on_packs", null) ?: emptySet()
+        return Config.load(ctx).offPhotos + packWallpapers(ctx).map { "pack:" + it.first }.filter { it !in onPacks }
+    }
+
+    private fun stylesDir(ctx: Context) = File(ctx.filesDir, "styles")
+
+    /** Installed style packs with a still wallpaper: (id, style.json, image). Animated packs only when style.json names a src. */
+    private fun packWallpapers(ctx: Context): List<Triple<String, JSONObject, File>> = try {
+        val dir = stylesDir(ctx)
+        ThemeStore.installedStyles(dir).mapNotNull { (id, m) ->
+            ThemeStore.wallpaper(dir, id, m)?.let { Triple(id, m, it) }
+        }
+    } catch (e: Exception) {
+        emptyList()
+    }
+
+    /** The path under /styles/ (see ArtView) of a pack photograph's image, e.g. "<id>/img/bg.jpg", or null. */
+    fun packPath(ctx: Context, id: String): String? = try {
+        packWallpapers(ctx).firstOrNull { it.first == id }?.third
+            ?.relativeTo(stylesDir(ctx).canonicalFile)?.path?.replace(File.separatorChar, '/')
+    } catch (e: Exception) {
+        null
     }
 }

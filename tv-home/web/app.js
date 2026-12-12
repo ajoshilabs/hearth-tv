@@ -610,7 +610,23 @@
   function ownScenes() {
     var own = (Array.isArray(ST.photos) ? ST.photos : []).filter(function (p) { return p && p.id && (p.file || p.url); })
       .map(function (p, i) { return { id: "p-" + p.id, src: photoSrc(p), own: true, n: i + 1, fg: false, glass: false }; });
-    return own.concat(googlePhotoScenes(own.length));
+    return own.concat(googlePhotoScenes(own.length), packScenes());
+  }
+  // The wallpaper of every installed Theme Store style pack (TVOS.stylePacks() "wallpaper": a path
+  // inside the pack), already on the TV, so each one is a background here too
+  var PKS = { raw: null, list: [] };
+  function packScenes() {
+    var raw = "";
+    try { if (TV && TV.stylePacks) raw = String(TV.stylePacks() || ""); } catch (e) {}
+    if (raw === PKS.raw) return PKS.list;
+    var list = [];
+    try {
+      JSON.parse(raw || "[]").forEach(function (p) {
+        if (p && p.id && p.wallpaper && p.base) list.push({ id: "pk-" + p.id, src: p.base + p.wallpaper.split("/").map(encodeURIComponent).join("/"), own: true, pack: true, name: p.name || p.id, n: 0, fg: false, glass: false });
+      });
+    } catch (e) {}
+    PKS.raw = raw; PKS.list = list;
+    return list;
   }
   // Photos from a Google Photos shared album (GooglePhotos.kt), saved on the TV like own photos
   var GP = null;
@@ -645,6 +661,10 @@
       order = pick.concat(ids.filter(function (id) { return pick.indexOf(id) < 0; }));
       off = builtIn.filter(function (id) { return pick.indexOf(id) < 0; });
     }
+    // a downloaded theme's wallpaper stays out of the turns until someone ticks it
+    ids.forEach(function (id) {
+      if (id.indexOf("pk-") === 0 && off.indexOf(id) < 0 && !(Array.isArray(ST.scene_order) && ST.scene_order.indexOf(id) >= 0)) off.push(id);
+    });
     return { order: order, off: off, all: all };
   }
   function cssUrl(u) { return 'url("' + String(u).replace(/["\\\n]/g, encodeURIComponent) + '")'; }
@@ -3211,16 +3231,16 @@
 
   // Background: the scenes, the household's own photos, a moving background, a solid colour, the TV's screensaver
   function backgroundRows() {
-    var st = sceneState(), rows = [];
+    var st = sceneState(), rows = [], tiles = [];
     rows.push(head(t("scenes_head")));
     st.order.forEach(function (id) {
       var sc = sceneById(id);
       if (!sc) return;
-      var label = sc.own ? t("scene_photo", { n: sc.n }) : sc.mine ? sc.name || t("scene_mine", { n: sc.n }) : t("scene_" + id);
-      rows.push({ kind: "check", key: "scene:" + id, label: label,
-        thumb: sc.own ? sc.src : "backgrounds/" + sc.photo + ".jpg", checked: st.off.indexOf(id) < 0,
-        act: function () { toggleScene(id); }, move: function (d) { moveScene(id, d); } });
+      var label = sc.pack ? sc.name : sc.own ? t("scene_photo", { n: sc.n }) : sc.mine ? sc.name || t("scene_mine", { n: sc.n }) : t("scene_" + id), on = st.off.indexOf(id) < 0;
+      tiles.push({ id: id, name: label, label: on ? "\u2713 " + t("on") : t("off"), state: on ? "on" : "",
+        src: sc.own ? sc.src : "backgrounds/" + sc.photo + ".jpg", act: function () { toggleScene(id); } });
     });
+    if (tiles.length) rows.push({ kind: "grid", key: "scene-grid", tiles: tiles, act: function (j) { if (tiles[j]) tiles[j].act(); } });
     rows.push({ kind: "toggle", key: "sun-sync", label: t("sun_sync"), sub: t("sun_sync_sub"), value: SUN_SYNC ? t("on") : t("off"), act: function () {
       SUN_SYNC = !SUN_SYNC; ST.sun_sync = SUN_SYNC; saveSettings(); if (SUN_SYNC) applySunSync();
     } });
@@ -3919,7 +3939,7 @@
     // when it gets closer, so short lists and their headings never move
     var f = box.querySelector(".srow.focus, .stile.focus");
     if (!f) { box.scrollTop = 0; return; }
-    var top = f.offsetTop + (f.classList.contains("stile") ? f.parentNode.offsetTop : 0), bottom = top + f.offsetHeight, view = box.clientHeight, edge = view / 4;
+    var top = f.offsetTop, bottom = top + f.offsetHeight, view = box.clientHeight, edge = view / 4;
     if (top - edge < box.scrollTop) box.scrollTop = Math.max(0, top - edge);
     else if (bottom + edge > box.scrollTop + view) box.scrollTop = bottom + edge - view;
   }

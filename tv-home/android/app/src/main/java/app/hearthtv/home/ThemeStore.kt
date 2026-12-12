@@ -229,10 +229,20 @@ object ThemeStore {
     fun stylePacksJson(styles: File, host: String): String {
         val a = JSONArray()
         installedStyles(styles).forEach { (id, m) ->
-            a.put(JSONObject().put("id", id).put("name", m.optString("name", id)).put("version", m.optInt("version", 1))
-                .put("base", "http://$host/styles/$id/"))
+            val o = JSONObject().put("id", id).put("name", m.optString("name", id)).put("version", m.optInt("version", 1))
+                .put("base", "http://$host/styles/$id/")
+            wallpaper(styles, id, m)?.let { o.put("wallpaper", it.relativeTo(styles.canonicalFile).path.replace(File.separatorChar, '/')) }
+            a.put(o)
         }
         return a.toString()
+    }
+
+    /** A pack's still wallpaper (style.json background.src, an image inside the pack), or null (an animated pack without a src has none). */
+    fun wallpaper(styles: File, id: String, m: JSONObject): File? {
+        val src = m.optJSONObject("background")?.optString("src", "").orEmpty()
+        val f = if (src.isEmpty()) null else styleFile(styles, id, src)
+        val ext = f?.name?.substringAfterLast('.', "")?.lowercase()
+        return if (f != null && ext in listOf("jpg", "jpeg", "png", "webp")) f else null
     }
 
     /** A file inside an installed style pack, or null for anything that is not safely inside it. */

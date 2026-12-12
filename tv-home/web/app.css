@@ -548,7 +548,8 @@ html.still .tile.focus .face, html.still .tile.focus .face::after { animation: n
 .stile b { display: block; margin-top: 0.625rem; font-size: 1.5rem; line-height: 2rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stile small { display: block; font-size: 1.1875rem; line-height: 1.5rem; color: rgba(255, 255, 255, 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stile.st-have small { color: rgba(255, 255, 255, 0.8); }
-.stile.focus { background: var(--ac, #fff); color: #111; transform: scale(1.03); box-shadow: 0 1.25rem 2.5rem rgba(0, 0, 0, 0.45); }
+.stile.focus { background: var(--ac, #fff); color: #111; transform: scale(1.05); box-shadow: 0 0 0 0.25rem #fff, 0 1.25rem 2.5rem rgba(0, 0, 0, 0.5); position: relative; z-index: 1; }
+.stile.st-on .stile-pic::after { content: "\2713"; position: absolute; top: 0.5rem; right: 0.5rem; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--ac, #fff); color: #111; font-size: 1.5rem; line-height: 2.5rem; text-align: center; font-weight: 700; }
 .stile.focus small { color: rgba(0, 0, 0, 0.6); }
 html.has-pointer #set-rows .stile { cursor: pointer; }
 .shead { flex: none; margin: 1.125rem 0 0.125rem 1.75rem; font-size: 1.25rem; line-height: 1.75rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }

@@ -54,6 +54,7 @@ class ArtView(context: Context, filesRoot: File) : FrameLayout(context) {
     private val cover = View(context)
     private val assets = context.assets
     private val files = FilesHandler(filesRoot)
+    private val styles = FilesHandler(File(context.filesDir, "styles"))   // downloaded style packs' wallpapers
     private var loaded = false
     private var pendingJson: String? = null
     private var light = "{dim:0,warm:0}"
@@ -76,6 +77,7 @@ class ArtView(context: Context, filesRoot: File) : FrameLayout(context) {
                 }
             }
             path.startsWith("/files/") -> files.handle(path.removePrefix("/files/"))
+            path.startsWith("/styles/") -> styles.handle(path.removePrefix("/styles/"))
             else -> null
         }
     }

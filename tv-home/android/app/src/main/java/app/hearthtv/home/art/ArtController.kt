@@ -176,6 +176,8 @@ class ArtController(private val ctx: Context, private val view: ArtView) {
     /** asset:NN.jpg is in the APK's assets, file:<name> is in the household's photos folder. */
     private fun photoUrl(id: String): String = when {
         id.startsWith("asset:") -> ArtView.ORIGIN + "/assets/art/photos/" + Uri.encode(id.removePrefix("asset:"))
+        id.startsWith("pack:") -> ArtView.ORIGIN + "/styles/" +
+            (Art.packPath(ctx, id.removePrefix("pack:")) ?: "").split('/').joinToString("/") { Uri.encode(it) }
         else -> ArtView.FILES + "photos/" + Uri.encode(id.removePrefix("file:"))
     }
 
