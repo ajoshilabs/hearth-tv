@@ -384,11 +384,17 @@
       else resume();
     }
     document.addEventListener("visibilitychange", onVis);
+    // Some TV WebViews start the page while their view is still invisible (document.hidden is true), then
+    // show it without a visibilitychange. A slow watchdog and focus/pageshow start the loop again.
+    var dog = setInterval(function () { if (!stopped && !document.hidden && !raf && !poll && draw) resume(); }, 2000);
+    function wake() { if (!document.hidden) resume(); }
+    window.addEventListener("focus", wake); window.addEventListener("pageshow", wake);
     var assets = {}, need = (sc.needs || []).slice();
     function go() {
       draw = sc.init(ctx, cfg, assets);
       started = performance.now(); base = t0;
-      if (!document.hidden) { try { draw(t0); } catch (e) {} raf = requestAnimationFrame(loop); }
+      try { draw(t0); } catch (e) {}   // a first frame even while hidden, so it is never black
+      if (!document.hidden) raf = requestAnimationFrame(loop);
     }
     if (need.length) loadImg(cfg[need[0]], function (img) { if (stopped) return; assets[need[0]] = img; go(); });
     else go();
@@ -396,6 +402,7 @@
       stop: function () {
         stopped = true; if (raf) cancelAnimationFrame(raf); if (poll) clearTimeout(poll);
         document.removeEventListener("visibilitychange", onVis);
+        clearInterval(dog); window.removeEventListener("focus", wake); window.removeEventListener("pageshow", wake);
         if (cv.parentNode) cv.parentNode.removeChild(cv);
         if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
       },
