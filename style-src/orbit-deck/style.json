@@ -1,46 +1,57 @@
 {
  "kind": "style",
  "id": "orbit-deck",
- "version": 2,
+ "version": 3,
  "name": "Orbit Deck",
- "sub": "A station lounge window onto the slowly turning Earth",
- "category": "Animated",
+ "sub": "A station lounge window onto the Earth",
+ "category": "Scenes",
  "background": {
-  "kind": "anim",
-  "anim": "orbit",
-  "src": "img/bg.jpg",
-  "overlay": "img/frame.webp",
-  "strip": "img/earth-strip.jpg"
+  "kind": "photo",
+  "src": "img/bg.jpg"
  },
  "dim": 0,
  "font": "jost",
- "panel": "bare",
+ "panel": "glass",
  "corner": "square",
  "texture": null,
  "accent": "#6fd3ff",
  "widgets": [
   {
    "type": "message",
-   "x": 520,
-   "y": 22,
-   "w": 900,
-   "h": 82,
+   "x": 560,
+   "y": 128,
+   "w": 800,
+   "h": 60,
    "opts": {
     "row": true,
-    "size": 24
+    "size": 24,
+    "panel": "none",
+    "align": "center"
    }
   },
   {
    "type": "hud-clock",
    "x": 560,
-   "y": 150,
+   "y": 190,
    "w": 800,
-   "h": 330,
+   "h": 320,
    "opts": {
     "label": "STATION TIME",
-    "size": 190
+    "size": 180,
+    "panel": "none"
+   }
+  },
+  {
+   "type": "agenda",
+   "x": 990,
+   "y": 548,
+   "w": 500,
+   "h": 180,
+   "opts": {
+    "count": 3,
+    "size": 22
    }
   }
  ],
- "note": "Original artwork made in code (tools/make_orbit_scene.py); the Earth, clouds and stars move."
+ "note": "Background picture made by the owner (Nano Banana); clock inside the window, calendar on frosted glass over the Earth."
 }

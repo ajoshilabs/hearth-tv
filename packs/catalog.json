@@ -293,12 +293,12 @@
       "id": "orbit-deck",
       "kind": "style",
       "name": "Orbit Deck",
-      "sub": "A station lounge window onto the slowly turning Earth",
-      "category": "Animated",
-      "version": 2,
-      "size": 370369,
-      "sha256": "f3cd170a4846a79852d85c9ee441b13f6fa73d906a9616f74d3865fdf4773308",
-      "url": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/styles/orbit-deck-2.zip",
+      "sub": "A station lounge window onto the Earth",
+      "category": "Scenes",
+      "version": 3,
+      "size": 263053,
+      "sha256": "08a1ae65e6205561d65cc1516aca1a0515c04cf09b40877087b1478260d9f4be",
+      "url": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/styles/orbit-deck-3.zip",
       "preview": "https://raw.githubusercontent.com/ajoshilabs/hearth-tv/main/packs/previews/orbit-deck.jpg"
     },
     {
