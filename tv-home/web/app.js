@@ -3018,10 +3018,13 @@
     if (!window.HearthClocks) return;
     try {
       HearthClocks.render({ st: ST, clock24: CLOCK24, t: t, locale: window.I18N ? window.I18N.locale() : undefined,
-        place: data.weather && data.weather.place ? String(data.weather.place) : "", show: zone !== "settings" });
+        place: ST.clocks_here ? String(ST.clocks_here) : data.weather && data.weather.place ? String(data.weather.place) : "", show: zone !== "settings" });
+      var el = document.getElementById("wclocks");
+      if (el) el.style.setProperty("--wcs", (WC_SIZES[ST.clocks_size] || WC_SIZES.m) + "rem");
     } catch (e) {}
   }
   // The rows under the Clock settings: on/off, each extra clock (OK opens rename, city, move, remove) and Add a clock.
+  var WC_SIZES = { s: 0.9, m: 1.2, l: 1.6, xl: 2.1 }, WC_ORDER = ["s", "m", "l", "xl"];
   function worldClockRows() {
     var HC = window.HearthClocks, rows = [];
     if (!HC) return rows;
@@ -3036,6 +3039,15 @@
       ST.clocks_on = !on; saveSettings(); worldClocksDraw();
     } });
     if (!on) return rows;
+    var sz = WC_SIZES[ST.clocks_size] ? ST.clocks_size : "m";
+    rows.push({ kind: "cycle", key: "wc-size", label: t("wc_size"), sub: t("wc_size_sub"), value: t("wc_size_" + sz), act: function () {
+      ST.clocks_size = WC_ORDER[(WC_ORDER.indexOf(sz) + 1) % WC_ORDER.length]; saveSettings(); worldClocksDraw();
+    } });
+    var herePlace = data.weather && data.weather.place ? String(data.weather.place) : t("wc_here");
+    rows.push({ kind: "input", key: "wc-here", label: t("wc_here_name"), sub: t("wc_here_name_sub"), value: ST.clocks_here || herePlace, act: function () {
+      startTyping({ label: t("wc_here_name"), value: ST.clocks_here || "", submit: function (v) {
+        v = String(v).trim().slice(0, 24); ST.clocks_here = v; saveSettings(); worldClocksDraw(); } });
+    } });
     list.forEach(function (c, i) {
       var open = SET.wcOpen === i;
       rows.push({ kind: "drop", key: "wc:" + i, label: c.label, value: c.tz.split("/").pop().replace(/_/g, " ") + (open ? "  \u25b4" : "  \u25be"), act: function () {

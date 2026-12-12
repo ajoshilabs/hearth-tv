@@ -1165,17 +1165,17 @@ html.bg-col.cf-analogue .scene .gclock .ana .at.q, html.bg-col.cf-analogue .scen
 html.bg-col.cf-alt .scene .gclock .solid { color: #fff; }
 
 /* ---------- world clocks (clocks.js): this clock and up to 3 more, side by side, under the date ---------- */
-#wclocks { display: none; position: fixed; left: 0; right: 0; top: 9.25rem; z-index: 2; justify-content: center; gap: 1.25rem; pointer-events: none; }
+#wclocks { font-size: var(--wcs, 1rem); display: none; position: fixed; left: 0; right: 0; top: 9.25rem; z-index: 2; justify-content: center; gap: 1.25rem; pointer-events: none; }
 #wclocks.on { display: flex; }
 #wclocks .wc1 {
-  display: flex; flex-direction: column; align-items: center; min-width: 9rem; padding: 0.625rem 1.25rem 0.75rem; border-radius: 1.25rem;
+  display: flex; flex-direction: column; align-items: center; min-width: 9em; padding: 0.625em 1.25em 0.75em; border-radius: 1.25em;
   background: rgba(16, 12, 18, 0.4); color: #fff; text-shadow: 0 0.0625rem 0.5rem rgba(0, 0, 0, 0.4);
   -webkit-backdrop-filter: blur(1.25rem) saturate(150%); backdrop-filter: blur(1.25rem) saturate(150%);
   box-shadow: inset 0 0 0 0.0625rem rgba(255, 255, 255, 0.14);
 }
-#wclocks .wcl { font-size: 1.125rem; line-height: 1.5rem; font-weight: 550; opacity: 0.85; white-space: nowrap; }
-#wclocks .wcl em { font-style: normal; font-weight: 400; opacity: 0.7; margin-left: 0.5rem; font-size: 0.9375rem; }
-#wclocks .wct { font-size: 2.25rem; line-height: 2.75rem; font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-#wclocks .wct small { font-size: 1rem; font-weight: 400; margin-left: 0.25rem; letter-spacing: 0; }
+#wclocks .wcl { font-size: 1.125em; line-height: 1.333; font-weight: 550; opacity: 0.85; white-space: nowrap; }
+#wclocks .wcl em { font-style: normal; font-weight: 400; opacity: 0.7; margin-left: 0.5em; font-size: 0.833em; }
+#wclocks .wct { font-size: 2.25em; line-height: 1.22; font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+#wclocks .wct small { font-size: 0.444em; font-weight: 400; margin-left: 0.25em; letter-spacing: 0; }
 html.perf-lite #wclocks .wc1, html.glass-off #wclocks .wc1 { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(16, 12, 18, 0.6); }
 html:not(.theme-night) #wclocks { left: auto; right: 3.5rem; top: 2rem; }
